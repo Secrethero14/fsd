@@ -337,10 +337,11 @@
 
     .grid-scroll-area {
       width: 100%;
+      max-height: 70vh;
       overflow: auto;
       display: flex;
-      justify-content: center;
       padding: 8px 4px;
+      -webkit-overflow-scrolling: touch;
     }
 
     .grid-stage {
@@ -350,7 +351,6 @@
       align-items: center;
       justify-items: center;
       user-select: none;
-      touch-action: none;
       margin: auto;
       position: relative;
     }
@@ -364,6 +364,10 @@
       display: flex;
       flex-direction: column;
       padding-right: 8px;
+      position: sticky;
+      left: 0;
+      z-index: 15;
+      background: var(--paper);
     }
 
     .y-label {
@@ -419,8 +423,16 @@
       border-top: 1.5px solid var(--grid-outer);
       border-left: 1.5px solid var(--grid-outer);
       background: var(--paper);
-      touch-action: none;
+      touch-action: pan-x pan-y;
       position: relative;
+    }
+
+    .weave-grid.pan-mode {
+      cursor: grab;
+    }
+
+    .weave-grid.pan-mode:active {
+      cursor: grabbing;
     }
 
     .cell {
@@ -433,7 +445,7 @@
       position: relative;
       font-weight: 700;
       line-height: 1;
-      touch-action: none;
+      touch-action: pan-x pan-y;
     }
 
     .cell.last-col {
@@ -755,6 +767,7 @@
         <button class="mode-btn is-active" data-mode="cross">✕ ক্রস (Weave)</button>
         <button class="mode-btn" data-mode="cellborder">▢ সেল বর্ডার মার্ক</button>
         <button class="mode-btn" data-mode="draw">✏️ ফ্রি পেন</button>
+        <button class="mode-btn" data-mode="pan">✋ স্ক্রল</button>
       </div>
 
       <div class="zoom-controls" aria-label="Zoom controls">
@@ -945,6 +958,7 @@
     const repeatInput = document.getElementById('repeatInput');
     const applySizeBtn = document.getElementById('applySizeBtn');
     const weaveGrid = document.getElementById('weaveGrid');
+    const gridScrollArea = document.getElementById('gridScrollArea');
     const drawOverlay = document.getElementById('drawOverlay');
     const yAxis = document.getElementById('yAxis');
     const xAxis = document.getElementById('xAxis');
@@ -1266,13 +1280,16 @@
       cellBorderBar.classList.toggle('visible', mode === 'cellborder');
       drawBar.classList.toggle('visible', mode === 'draw');
       drawOverlay.classList.toggle('active', mode === 'draw');
+      weaveGrid.classList.toggle('pan-mode', mode === 'pan');
 
       if (mode === 'cross') {
-        footerHint.textContent = 'টিপস: ঘরে ক্লিক/ড্র্যাগ করে × দিন। একই ঘরে আবার ক্লিক করলে মুছে যাবে।';
+        footerHint.textContent = 'টিপস: মাউস/পেনে ক্লিক ও ড্র্যাগ করে × দিন। মোবাইলে আঙুল দিয়ে ট্যাপ করলে × বসবে, আর সোয়াইপ করলে স্ক্রল হবে।';
       } else if (mode === 'cellborder') {
-        footerHint.textContent = 'টিপস: যেকোনো ঘরের বর্ডার মার্ক করতে ক্লিক/ড্র্যাগ করুন। বাম বা নিচের নম্বরে ক্লিক/ড্র্যাগ করলে পুরো রো বা কলামের বর্ডার মার্ক হবে!';
+        footerHint.textContent = 'টিপস: ঘরের বর্ডার মার্ক করতে ক্লিক করুন। বাম বা নিচের নম্বরে ক্লিক করলে পুরো রো বা কলামের বর্ডার মার্ক হবে!';
+      } else if (mode === 'draw') {
+        footerHint.textContent = 'টিপস: হুনিয়ন ট্যাবের পেন বা আঙুল দিয়ে ডিজাইনের ওপর আঁকুন। স্ক্রল করতে "✋ স্ক্রল" মোডে যান।';
       } else {
-        footerHint.textContent = 'টিপস: হুনিয়ন ট্যাবের পেন বা মাউস দিয়ে ডিজাইনের ওপর মুক্তভাবে আঁকুন। সাইজ স্লাইডার দিয়ে পেন চিকন/মোটা করতে পারবেন।';
+        footerHint.textContent = 'টিপস: এখন গ্রিডের যেকোনো জায়গায় হাত বা মাউস দিয়ে ধরে অনায়াসে স্ক্রল/মুভ করতে পারবেন।';
       }
     }
 
@@ -1326,20 +1343,81 @@
       showToast('পেনের সব দাগ মুছে ফেলা হয়েছে');
     });
 
-    // Grid Interaction (Cross Mode & Cell Border Mode)
+    // Grid Interaction (Cross Mode, Cell Border Mode, Smart Touch Swipe, & Pan Mode)
     let changedInStroke = false;
+    let touchTapCandidate = null;
+    let panDrag = null;
 
     weaveGrid.addEventListener('contextmenu', (e) => e.preventDefault());
 
+    function applySingleCellAction(r, c, button) {
+      if (state.toolMode === 'cross') {
+        const current = state.grid[r][c];
+        if (button === 2 || button === 5) {
+          if (current !== null) {
+            return updateCellMark(r, c, null);
+          } else {
+            const pen = state.activePen === 'erase' ? 'ink' : state.activePen;
+            return updateCellMark(r, c, pen);
+          }
+        }
+        if (state.activePen === 'erase' || current === state.activePen) {
+          return updateCellMark(r, c, null);
+        } else {
+          return updateCellMark(r, c, state.activePen);
+        }
+      } else if (state.toolMode === 'cellborder') {
+        const currentBd = state.borderGrid[r][c];
+        if (button === 2 || state.activeCellBorder === 'none' || currentBd === state.activeCellBorder) {
+          return updateCellBorder(r, c, null);
+        } else {
+          return updateCellBorder(r, c, state.activeCellBorder);
+        }
+      }
+      return false;
+    }
+
     weaveGrid.addEventListener('pointerdown', (e) => {
       if (state.toolMode === 'draw') return;
+
+      // Pan mode: drag with mouse/pen/touch to scroll
+      if (state.toolMode === 'pan') {
+        if (e.pointerType !== 'touch') {
+          e.preventDefault();
+          panDrag = {
+            x: e.clientX,
+            y: e.clientY,
+            scrollLeft: gridScrollArea.scrollLeft,
+            scrollTop: gridScrollArea.scrollTop
+          };
+          try { weaveGrid.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        return;
+      }
+
       const cell = e.target.closest('.cell');
       if (!cell) return;
-      e.preventDefault();
-      try { weaveGrid.setPointerCapture(e.pointerId); } catch (_) {}
 
       const r = parseInt(cell.dataset.r, 10);
       const c = parseInt(cell.dataset.c, 10);
+
+      // For finger touch: allow native swipe/scroll; only toggle cell on a clean tap!
+      if (e.pointerType === 'touch') {
+        touchTapCandidate = {
+          id: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          r,
+          c,
+          moved: false
+        };
+        return;
+      }
+
+      // Mouse & Huion Graphics Tablet Pen: instant paint/drag
+      e.preventDefault();
+      try { weaveGrid.setPointerCapture(e.pointerId); } catch (_) {}
+
       state.isDrawing = true;
       changedInStroke = false;
 
@@ -1376,6 +1454,21 @@
     });
 
     weaveGrid.addEventListener('pointermove', (e) => {
+      if (state.toolMode === 'pan' && panDrag) {
+        gridScrollArea.scrollLeft = panDrag.scrollLeft - (e.clientX - panDrag.x);
+        gridScrollArea.scrollTop = panDrag.scrollTop - (e.clientY - panDrag.y);
+        return;
+      }
+
+      if (touchTapCandidate && e.pointerId === touchTapCandidate.id) {
+        const dx = e.clientX - touchTapCandidate.startX;
+        const dy = e.clientY - touchTapCandidate.startY;
+        if (Math.hypot(dx, dy) > 8) {
+          touchTapCandidate.moved = true;
+        }
+        return;
+      }
+
       if (!state.isDrawing || state.toolMode === 'draw') return;
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const cell = el ? el.closest('.cell') : null;
@@ -1393,7 +1486,20 @@
       }
     });
 
-    function finishGridStroke() {
+    function finishGridStroke(e) {
+      if (panDrag) {
+        panDrag = null;
+        return;
+      }
+      if (touchTapCandidate && e && e.pointerId === touchTapCandidate.id) {
+        if (!touchTapCandidate.moved) {
+          if (applySingleCellAction(touchTapCandidate.r, touchTapCandidate.c, 0)) {
+            pushHistory();
+          }
+        }
+        touchTapCandidate = null;
+        return;
+      }
       if (state.isDrawing && changedInStroke) {
         pushHistory();
       }
@@ -1402,7 +1508,11 @@
     }
 
     weaveGrid.addEventListener('pointerup', finishGridStroke);
-    weaveGrid.addEventListener('pointercancel', finishGridStroke);
+    weaveGrid.addEventListener('pointercancel', () => {
+      panDrag = null;
+      touchTapCandidate = null;
+      finishGridStroke();
+    });
 
     // Whole Row & Whole Column Border Highlight via Axis Numbers
     let axisDragMode = null;
