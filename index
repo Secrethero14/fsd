@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FSD Weave Design Canvas</title>
+  <style>
+    :root {
+      --bg: #f4f4f5;
+      --paper: #ffffff;
+      --surface: #ffffff;
+      --border: #d4d4d8;
+      --grid-line: #111111;
+      --text: #111111;
+      --muted: #52525b;
+      --ink-x: #111111;
+      --accent: #18181b;
+      --accent-text: #ffffff;
+      --btn-hover: #e4e4e7;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      --drawer-shadow: -4px 0 24px rgba(0, 0, 0, 0.12);
+    }
+
+    body.dark {
+      --bg: #09090b;
+      --paper: #121215;
+      --surface: #18181b;
+      --border: #3f3f46;
+      --grid-line: #f4f4f5;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --ink-x: #f4f4f5;
+      --accent: #f4f4f5;
+      --accent-text: #18181b;
+      --btn-hover: #27272a;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+      --drawer-shadow: -4px 0 24px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .toolbar {
+      width: 100%;
+      max-width: 820px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label.label-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .repeat-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="text"], textarea {
+      background: var(--paper);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      font-family: inherit;
+    }
+
+    #repeatInput {
+      width: 112px;
+      text-align: center;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--text);
+    }
+
+    button {
+      background: var(--paper);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.15s, transform 0.08s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: var(--btn-hover);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      opacity: 0.9;
+      background: var(--accent);
+    }
+
+    button.preset-btn {
+      padding: 4px 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pen-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pen-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--paper);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pen-btn.active {
+      border-color: var(--text);
+      box-shadow: 0 0 0 1px var(--text);
+    }
+
+    .pen-swatch {
+      width: 16px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .swatch-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Paper Canvas Area - completely independent of drawer state */
+    .paper-wrapper {
+      width: 100%;
+      max-width: 820px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 16px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .paper-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .design-title-input {
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      border: none !important;
+      border-bottom: 1.5px dashed var(--border) !important;
+      border-radius: 0 !important;
+      font-size: 16px !important;
+      padding: 4px 8px !important;
+      background: transparent !important;
+    }
+
+    /* Three-dot / Steps Floating Toggle Button */
+    .steps-toggle-btn {
+      position: fixed;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 900;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 1px solid var(--accent);
+      box-shadow: var(--shadow);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .steps-toggle-btn:hover {
+      background: var(--accent);
+      opacity: 0.92;
+    }
+
+    /* Floating Steps Drawer (Overlay - never resizes or shifts the grid) */
+    .steps-drawer {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      bottom: 16px;
+      width: 310px;
+      max-width: calc(100vw - 32px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--drawer-shadow);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(calc(100% + 32px));
+      transition: transform 0.22s ease;
+    }
+
+    .steps-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drawer-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .drawer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .drawer-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .steps-textarea {
+      flex: 1;
+      width: 100%;
+      resize: none;
+      font-size: 13.5px;
+      line-height: 1.6;
+      font-weight: 500;
+      padding: 10px;
+      overflow-y: auto;
+    }
+
+    .steps-checklist {
+      flex: 1;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .steps-checklist.active {
+      display: flex;
+    }
+
+    .steps-textarea.hidden {
+      display: none;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--paper);
+      font-size: 13.5px;
+      line-height: 1.45;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .step-item input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .step-item.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .drawer-footer {
+      padding: 8px 12px 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    .grid-stage {
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      grid-template-rows: auto auto;
+      align-items: center;
+      justify-items: center;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .y-axis {
+      display: flex;
+      flex-direction: column;
+      padding-right: 8px;
+    }
+
+    .y-label {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .corner-hash {
+      padding-right: 8px;
+      padding-top: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .x-axis {
+      display: flex;
+      flex-direction: row;
+      padding-top: 6px;
+    }
+
+    .x-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .weave-grid {
+      display: grid;
+      border-top: 1.5px solid var(--grid-line);
+      border-left: 1.5px solid var(--grid-line);
+      background: var(--paper);
+      touch-action: none;
+    }
+
+    .cell {
+      border-right: 1.5px solid var(--grid-line);
+      border-bottom: 1.5px solid var(--grid-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      font-weight: 700;
+      line-height: 1;
+      touch-action: none;
+    }
+
+    .cell:hover {
+      outline: 2px solid rgba(128, 128, 128, 0.35);
+      outline-offset: -2px;
+    }
+
+    .cell.mark-ink { color: var(--ink-x); }
+    .cell.mark-blue { color: #2563eb; }
+    .cell.mark-green { color: #16a34a; }
+    .cell.mark-amber { color: #d97706; }
+    .cell.mark-red { color: #dc2626; }
+    .cell.mark-stitch {
+      background-color: #dc2626;
+    }
+
+    body.dark .cell.mark-blue { color: #60a5fa; }
+    body.dark .cell.mark-green { color: #4ade80; }
+    body.dark .cell.mark-amber { color: #fbbf24; }
+    body.dark .cell.mark-red { color: #f87171; }
+    body.dark .cell.mark-stitch {
+      background-color: #ef4444;
+    }
+
+    .footer-hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      .toolbar {
+        padding: 10px 12px;
+      }
+      .paper-wrapper {
+        padding: 14px 10px 18px;
+      }
+      .steps-toggle-btn {
+        top: auto;
+        bottom: 14px;
+        right: 14px;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <div class="group">
+        <label class="label-text" for="repeatInput">রিপিট সাইজ:</label>
+        <div class="repeat-input-wrap">
+          <input type="text" id="repeatInput" value="8×8" placeholder="যেমন: 8x8 বা ৮×৮" aria-label="Repeat Size" />
+          <button class="primary" id="applySizeBtn">ঘর তৈরি</button>
+        </div>
+        <div class="group" style="gap:4px;">
+          <button class="preset-btn" data-w="4" data-h="4">4×4</button>
+          <button class="preset-btn" data-w="6" data-h="6">6×6</button>
+          <button class="preset-btn" data-w="8" data-h="8">8×8</button>
+          <button class="preset-btn" data-w="10" data-h="10">10×10</button>
+          <button class="preset-btn" data-w="16" data-h="16">16×16</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <button id="undoBtn" title="Undo (Ctrl+Z)">↩ Undo</button>
+        <button id="redoBtn" title="Redo (Ctrl+Y)">↪ Redo</button>
+        <button id="clearBtn">মুছুন</button>
+        <button id="exportBtn">📷 ছবি সেভ</button>
+        <button id="themeBtn">🌙 ডার্ক মোড</button>
+      </div>
+    </div>
+
+    <div class="pen-bar">
+      <span class="label-text" style="margin-right:4px;">কলম:</span>
+      <button class="pen-btn active" data-pen="ink">
+        <span class="pen-swatch" style="color: var(--ink-x);">✕</span> কালো/সাদা
+      </button>
+      <button class="pen-btn" data-pen="blue">
+        <span class="pen-swatch" style="color: #2563eb;">✕</span> নীল
+      </button>
+      <button class="pen-btn" data-pen="green">
+        <span class="pen-swatch" style="color: #16a34a;">✕</span> সবুজ
+      </button>
+      <button class="pen-btn" data-pen="amber">
+        <span class="pen-swatch" style="color: #d97706;">✕</span> হলুদ
+      </button>
+      <button class="pen-btn" data-pen="red">
+        <span class="pen-swatch" style="color: #dc2626;">✕</span> লাল
+      </button>
+      <button class="pen-btn" data-pen="erase">
+        <span class="pen-swatch">◻</span> রাবার
+      </button>
+    </div>
+  </div>
+
+  <div class="paper-wrapper">
+    <div class="paper-header">
+      <input type="text" id="designTitle" class="design-title-input" placeholder="ডিজাইনের নাম লিখুন (যেমন: 8×8 Twill / Honeycomb)" />
+    </div>
+
+    <div class="grid-stage" id="gridStage">
+      <div class="y-axis" id="yAxis"></div>
+      <div class="weave-grid" id="weaveGrid"></div>
+      <div class="corner-hash" id="cornerHash">#</div>
+      <div class="x-axis" id="xAxis"></div>
+    </div>
+
+    <div class="footer-hint">
+      টিপস: মাউস বা গ্রাফিক্স ট্যাব পেন দিয়ে ক্লিক/ড্র্যাগ করে আঁকুন। একই ঘরে আবার ক্লিক করলে (বা রাইট-ক্লিক করলে) মুছে যাবে।
+    </div>
+  </div>
+
+  <!-- Floating Toggle Button (⋮ স্টেপস) -->
+  <button class="steps-toggle-btn" id="stepsToggleBtn" title="ডিজাইনের স্টেপস দেখুন/লিখুন">
+    ⋮ স্টেপস
+  </button>
+
+  <!-- Floating Steps Drawer (Does not resize or push the grid) -->
+  <aside class="steps-drawer" id="stepsDrawer" aria-label="Design Steps">
+    <div class="drawer-header">
+      <span class="drawer-title">📝 ডিজাইনের স্টেপস</span>
+      <div class="drawer-actions">
+        <button id="modeToggleBtn" title="লিখুন বা চেকলিস্ট দেখুন">☑ চেকলিস্ট</button>
+        <button id="closeDrawerBtn" title="বন্ধ করুন">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body">
+      <textarea id="stepsTextarea" class="steps-textarea" placeholder="এখানে ডিজাইনের স্টেপগুলো লিখুন অথবা কপি-পেস্ট করুন...&#10;&#10;যেমন:&#10;1. Bottom left corner থেকে 1/a Z twill আঁকব।&#10;2. Top left থেকে 1 ঘর ডানে 1/a S twill আঁকব।&#10;3. ডায়মন্ডের বাকি অংশ সলিড করব।"></textarea>
+      <div id="stepsChecklist" class="steps-checklist"></div>
+    </div>
+    <div class="drawer-footer">
+      লিখে বা কপি-পেস্ট করে স্ক্রল করে পড়তে পারবেন। মূল ডিজাইনের সাইজ অপরিবর্তিত থাকবে।
+    </div>
+  </aside>
+
+  <script>
+    const state = {
+      cols: 8,
+      rows: 8,
+      activePen: 'ink',
+      grid: [],
+      history: [],
+      historyIndex: -1,
+      isDrawing: false,
+      drawMode: 'paint', // 'paint' | 'erase'
+      checklistMode: false,
+      checkedSteps: {}
+    };
+
+    const repeatInput = document.getElementById('repeatInput');
+    const applySizeBtn = document.getElementById('applySizeBtn');
+    const weaveGrid = document.getElementById('weaveGrid');
+    const yAxis = document.getElementById('yAxis');
+    const xAxis = document.getElementById('xAxis');
+    const cornerHash = document.getElementById('cornerHash');
+    const themeBtn = document.getElementById('themeBtn');
+    const undoBtn = document.getElementById('undoBtn');
+    const redoBtn = document.getElementById('redoBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const designTitle = document.getElementById('designTitle');
+
+    const stepsToggleBtn = document.getElementById('stepsToggleBtn');
+    const stepsDrawer = document.getElementById('stepsDrawer');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const modeToggleBtn = document.getElementById('modeToggleBtn');
+    const stepsTextarea = document.getElementById('stepsTextarea');
+    const stepsChecklist = document.getElementById('stepsChecklist');
+
+    function bnToEnDigits(str) {
+      const bn = '০১২৩৪৫৬৭৮৯';
+      return str.replace(/[০-৯]/g, d => String(bn.indexOf(d)));
+    }
+
+    function parseRepeatSize(raw) {
+      const normalized = bnToEnDigits(String(raw || '').trim());
+      const nums = normalized.match(/\d+/g);
+      if (!nums || nums.length === 0) return null;
+      const w = parseInt(nums[0], 10);
+      const h = nums.length >= 2 ? parseInt(nums[1], 10) : w;
+      if (isNaN(w) || isNaN(h)) return null;
+      return {
+        cols: Math.max(2, Math.min(40, w)),
+        rows: Math.max(2, Math.min(40, h))
+      };
+    }
+
+    function createEmptyGrid(rows, cols) {
+      return Array.from({ length: rows }, () => Array(cols).fill(null));
+    }
+
+    function cloneGrid(g) {
+      return g.map(row => [...row]);
+    }
+
+    function pushHistory() {
+      state.history = state.history.slice(0, state.historyIndex + 1);
+      state.history.push(cloneGrid(state.grid));
+      if (state.history.length > 60) state.history.shift();
+      state.historyIndex = state.history.length - 1;
+    }
+
+    function getCellSize() {
+      const maxWidth = Math.min(window.innerWidth - 80, 680);
+      const maxHeight = Math.min(window.innerHeight - 300, 560);
+      const byWidth = Math.floor(maxWidth / state.cols);
+      const byHeight = Math.floor(maxHeight / state.rows);
+      return Math.max(22, Math.min(44, Math.min(byWidth, byHeight)));
+    }
+
+    function renderGrid() {
+      const cellSize = getCellSize();
+      const fontSize = Math.max(13, Math.floor(cellSize * 0.56));
+      const labelFont = Math.max(11, Math.min(14, Math.floor(cellSize * 0.42)));
+
+      weaveGrid.style.gridTemplateColumns = `repeat(${state.cols}, ${cellSize}px)`;
+      weaveGrid.style.gridTemplateRows = `repeat(${state.rows}, ${cellSize}px)`;
+
+      weaveGrid.innerHTML = '';
+      yAxis.innerHTML = '';
+      xAxis.innerHTML = '';
+
+      // Rows from top (rows-1) down to bottom (0 -> label 1)
+      for (let r = state.rows - 1; r >= 0; r--) {
+        const yLab = document.createElement('div');
+        yLab.className = 'y-label';
+        yLab.style.height = `${cellSize}px`;
+        yLab.style.fontSize = `${labelFont}px`;
+        yLab.textContent = r + 1;
+        yAxis.appendChild(yLab);
+
+        for (let c = 0; c < state.cols; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          cell.style.width = `${cellSize}px`;
+          cell.style.height = `${cellSize}px`;
+          cell.style.fontSize = `${fontSize}px`;
+
+          applyMarkToElement(cell, state.grid[r][c]);
+          weaveGrid.appendChild(cell);
+        }
+      }
+
+      // X-axis left to right: 1..cols
+      for (let c = 0; c < state.cols; c++) {
+        const xLab = document.createElement('div');
+        xLab.className = 'x-label';
+        xLab.style.width = `${cellSize}px`;
+        xLab.style.fontSize = `${labelFont}px`;
+        xLab.textContent = c + 1;
+        xAxis.appendChild(xLab);
+      }
+
+      cornerHash.style.fontSize = `${labelFont}px`;
+    }
+
+    function applyMarkToElement(el, mark) {
+      el.className = 'cell';
+      el.textContent = '';
+      if (!mark) return;
+      if (mark === 'stitch') {
+        el.classList.add('mark-stitch');
+      } else {
+        el.classList.add(`mark-${mark}`);
+        el.textContent = '×';
+      }
+    }
+
+    function updateCell(r, c, newValue) {
+      if (state.grid[r][c] === newValue) return false;
+      state.grid[r][c] = newValue;
+      const el = weaveGrid.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+      if (el) applyMarkToElement(el, newValue);
+      return true;
+    }
+
+    function resizeGrid(newCols, newRows) {
+      const c = Math.max(2, Math.min(40, newCols));
+      const r = Math.max(2, Math.min(40, newRows));
+      repeatInput.value = `${c}×${r}`;
+
+      const nextGrid = createEmptyGrid(r, c);
+      for (let i = 0; i < Math.min(r, state.rows); i++) {
+        for (let j = 0; j < Math.min(c, state.cols); j++) {
+          nextGrid[i][j] = state.grid[i][j];
+        }
+      }
+      state.cols = c;
+      state.rows = r;
+      state.grid = nextGrid;
+      pushHistory();
+      renderGrid();
+    }
+
+    function applyRepeatInput() {
+      const parsed = parseRepeatSize(repeatInput.value);
+      if (parsed) {
+        resizeGrid(parsed.cols, parsed.rows);
+      } else {
+        repeatInput.value = `${state.cols}×${state.rows}`;
+      }
+    }
+
+    applySizeBtn.addEventListener('click', applyRepeatInput);
+    repeatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyRepeatInput();
+        repeatInput.blur();
+      }
+    });
+
+    // Pointer Events for Mouse, Touch, and Huion Graphics Tablet Pen
+    let changedInStroke = false;
+
+    weaveGrid.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    weaveGrid.addEventListener('pointerdown', (e) => {
+      const cell = e.target.closest('.cell');
+      if (!cell) return;
+      e.preventDefault();
+
+      try {
+        weaveGrid.setPointerCapture(e.pointerId);
+      } catch (_) {}
+
+      const r = parseInt(cell.dataset.r, 10);
+      const c = parseInt(cell.dataset.c, 10);
+      const current = state.grid[r][c];
+
+      state.isDrawing = true;
+      changedInStroke = false;
+
+      // Right-click (button 2) or Pen Eraser (button 5): erase if filled, or place active mark if empty
+      if (e.button === 2 || e.button === 5) {
+        if (current !== null) {
+          state.drawMode = 'erase';
+          if (updateCell(r, c, null)) changedInStroke = true;
+        } else {
+          state.drawMode = 'paint';
+          const pen = state.activePen === 'erase' ? 'ink' : state.activePen;
+          if (updateCell(r, c, pen)) changedInStroke = true;
+        }
+        return;
+      }
+
+      // Primary click / Huion Pen tip: toggle if same mark, otherwise paint
+      if (state.activePen === 'erase' || current === state.activePen) {
+        state.drawMode = 'erase';
+        if (updateCell(r, c, null)) changedInStroke = true;
+      } else {
+        state.drawMode = 'paint';
+        if (updateCell(r, c, state.activePen)) changedInStroke = true;
+      }
+    });
+
+    weaveGrid.addEventListener('pointermove', (e) => {
+      if (!state.isDrawing) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const cell = el ? el.closest('.cell') : null;
+      if (!cell) return;
+
+      const r = parseInt(cell.dataset.r, 10);
+      const c = parseInt(cell.dataset.c, 10);
+      const targetVal = state.drawMode === 'erase' ? null : (state.activePen === 'erase' ? 'ink' : state.activePen);
+      if (updateCell(r, c, targetVal)) changedInStroke = true;
+    });
+
+    function finishStroke() {
+      if (state.isDrawing && changedInStroke) {
+        pushHistory();
+      }
+      state.isDrawing = false;
+      changedInStroke = false;
+    }
+
+    weaveGrid.addEventListener('pointerup', finishStroke);
+    weaveGrid.addEventListener('pointercancel', finishStroke);
+
+    // Pen selection
+    document.querySelectorAll('.pen-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pen-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.activePen = btn.dataset.pen;
+      });
+    });
+
+    // Presets
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        resizeGrid(parseInt(btn.dataset.w, 10), parseInt(btn.dataset.h, 10));
+      });
+    });
+
+    // Undo / Redo / Clear
+    function undo() {
+      if (state.historyIndex > 0) {
+        state.historyIndex--;
+        state.grid = cloneGrid(state.history[state.historyIndex]);
+        renderGrid();
+      }
+    }
+
+    function redo() {
+      if (state.historyIndex < state.history.length - 1) {
+        state.historyIndex++;
+        state.grid = cloneGrid(state.history[state.historyIndex]);
+        renderGrid();
+      }
+    }
+
+    undoBtn.addEventListener('click', undo);
+    redoBtn.addEventListener('click', redo);
+
+    clearBtn.addEventListener('click', () => {
+      state.grid = createEmptyGrid(state.rows, state.cols);
+      pushHistory();
+      renderGrid();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) redo();
+        else undo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redo();
+      }
+    });
+
+    // Dark Mode Toggle
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark');
+      themeBtn.textContent = isDark ? '☀️ হোয়াইট মোড' : '🌙 ডার্ক মোড';
+    });
+
+    // Floating Steps Drawer
+    stepsToggleBtn.addEventListener('click', () => {
+      stepsDrawer.classList.toggle('open');
+    });
+
+    closeDrawerBtn.addEventListener('click', () => {
+      stepsDrawer.classList.remove('open');
+    });
+
+    function renderChecklist() {
+      stepsChecklist.innerHTML = '';
+      const lines = stepsTextarea.value.split(/\r?\n/).filter(l => l.trim() !== '');
+      if (lines.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.color = 'var(--muted)';
+        empty.style.fontSize = '13px';
+        empty.textContent = 'কোনো স্টেপ লেখা নেই। "✎ এডিট" এ ক্লিক করে লিখুন বা পেস্ট করুন।';
+        stepsChecklist.appendChild(empty);
+        return;
+      }
+
+      lines.forEach((line, idx) => {
+        const item = document.createElement('label');
+        item.className = 'step-item' + (state.checkedSteps[idx] ? ' done' : '');
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!state.checkedSteps[idx];
+        cb.addEventListener('change', () => {
+          state.checkedSteps[idx] = cb.checked;
+          item.classList.toggle('done', cb.checked);
+        });
+
+        const span = document.createElement('span');
+        span.textContent = line;
+
+        item.appendChild(cb);
+        item.appendChild(span);
+        stepsChecklist.appendChild(item);
+      });
+    }
+
+    modeToggleBtn.addEventListener('click', () => {
+      state.checklistMode = !state.checklistMode;
+      if (state.checklistMode) {
+        renderChecklist();
+        stepsTextarea.classList.add('hidden');
+        stepsChecklist.classList.add('active');
+        modeToggleBtn.textContent = '✎ এডিট';
+      } else {
+        stepsChecklist.classList.remove('active');
+        stepsTextarea.classList.remove('hidden');
+        modeToggleBtn.textContent = '☑ চেকলিস্ট';
+      }
+    });
+
+    // Save steps locally so they persist
+    const SAVED_STEPS_KEY = 'fsd_canvas_steps_v1';
+    stepsTextarea.value = localStorage.getItem(SAVED_STEPS_KEY) || '';
+    stepsTextarea.addEventListener('input', () => {
+      localStorage.setItem(SAVED_STEPS_KEY, stepsTextarea.value);
+    });
+
+    // Export clean PNG
+    exportBtn.addEventListener('click', () => {
+      const isDark = document.body.classList.contains('dark');
+      const cellPx = 40;
+      const padLeft = 48;
+      const padRight = 24;
+      const padTop = designTitle.value.trim() ? 52 : 24;
+      const padBottom = 44;
+
+      const width = padLeft + state.cols * cellPx + padRight;
+      const height = padTop + state.rows * cellPx + padBottom;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width * 2;
+      canvas.height = height * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(2, 2);
+
+      ctx.fillStyle = isDark ? '#121215' : '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      const lineColor = isDark ? '#f4f4f5' : '#111111';
+      const colors = {
+        ink: isDark ? '#f4f4f5' : '#111111',
+        blue: isDark ? '#60a5fa' : '#2563eb',
+        green: isDark ? '#4ade80' : '#16a34a',
+        amber: isDark ? '#fbbf24' : '#d97706',
+        red: isDark ? '#f87171' : '#dc2626',
+        stitch: isDark ? '#ef4444' : '#dc2626'
+      };
+
+      if (designTitle.value.trim()) {
+        ctx.fillStyle = lineColor;
+        ctx.font = '600 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(designTitle.value.trim(), width / 2, 26);
+      }
+
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = lineColor;
+
+      for (let r = 0; r < state.rows; r++) {
+        const y = padTop + (state.rows - 1 - r) * cellPx;
+
+        ctx.fillStyle = lineColor;
+        ctx.font = '600 13px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(r + 1), padLeft - 10, y + cellPx / 2);
+
+        for (let c = 0; c < state.cols; c++) {
+          const x = padLeft + c * cellPx;
+          const mark = state.grid[r][c];
+
+          if (mark === 'stitch') {
+            ctx.fillStyle = colors.stitch;
+            ctx.fillRect(x, y, cellPx, cellPx);
+          }
+
+          ctx.strokeRect(x, y, cellPx, cellPx);
+
+          if (mark && mark !== 'stitch') {
+            ctx.fillStyle = colors[mark];
+            ctx.font = '700 22px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('×', x + cellPx / 2, y + cellPx / 2 + 1);
+          }
+        }
+      }
+
+      const axisY = padTop + state.rows * cellPx + 18;
+      ctx.fillStyle = lineColor;
+      ctx.font = '700 13px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('#', padLeft - 10, axisY);
+
+      ctx.font = '600 13px sans-serif';
+      ctx.textAlign = 'center';
+      for (let c = 0; c < state.cols; c++) {
+        const x = padLeft + c * cellPx + cellPx / 2;
+        ctx.fillText(String(c + 1), x, axisY);
+      }
+
+      const link = document.createElement('a');
+      link.download = (designTitle.value.trim() || `weave-${state.cols}x${state.rows}`) + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    // Init
+    state.grid = createEmptyGrid(state.rows, state.cols);
+    pushHistory();
+    renderGrid();
+    window.addEventListener('resize', renderGrid);
+  </script>
+</body>
+</html>
