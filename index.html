@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>FSD Weave Design Canvas</title>
   <style>
     :root {
@@ -10,15 +10,18 @@
       --paper: #ffffff;
       --surface: #ffffff;
       --border: #d4d4d8;
-      --grid-line: #111111;
-      --text: #111111;
+      --grid-line: #52525b;
+      --grid-outer: #3f3f46;
+      --text: #18181b;
       --muted: #52525b;
-      --ink-x: #111111;
+      --ink-x: #18181b;
       --accent: #18181b;
       --accent-text: #ffffff;
       --btn-hover: #e4e4e7;
+      --active-bg: #18181b;
+      --active-text: #ffffff;
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-      --drawer-shadow: -4px 0 24px rgba(0, 0, 0, 0.12);
+      --drawer-shadow: -4px 0 24px rgba(0, 0, 0, 0.14);
     }
 
     body.dark {
@@ -26,13 +29,16 @@
       --paper: #121215;
       --surface: #18181b;
       --border: #3f3f46;
-      --grid-line: #f4f4f5;
+      --grid-line: #71717a;
+      --grid-outer: #a1a1aa;
       --text: #f4f4f5;
       --muted: #a1a1aa;
       --ink-x: #f4f4f5;
       --accent: #f4f4f5;
       --accent-text: #18181b;
       --btn-hover: #27272a;
+      --active-bg: #f4f4f5;
+      --active-text: #18181b;
       --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
       --drawer-shadow: -4px 0 24px rgba(0, 0, 0, 0.6);
     }
@@ -44,7 +50,7 @@
 
     body {
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
       background-color: var(--bg);
       color: var(--text);
@@ -52,13 +58,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       transition: background-color 0.2s, color 0.2s;
     }
 
     .toolbar {
       width: 100%;
-      max-width: 820px;
+      max-width: 900px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -66,7 +72,7 @@
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .toolbar-row {
@@ -81,11 +87,11 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     label.label-text {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--text);
     }
@@ -100,7 +106,7 @@
       background: var(--paper);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 7px;
       padding: 6px 10px;
       font-size: 14px;
       font-weight: 600;
@@ -109,7 +115,7 @@
     }
 
     #repeatInput {
-      width: 112px;
+      width: 105px;
       text-align: center;
     }
 
@@ -117,11 +123,16 @@
       border-color: var(--text);
     }
 
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     button {
       background: var(--paper);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
       padding: 6px 11px;
       font-size: 13px;
       font-weight: 600;
@@ -129,7 +140,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: background-color 0.15s, transform 0.08s, border-color 0.15s;
+      transition: background-color 0.15s, transform 0.08s, border-color 0.15s, color 0.15s;
     }
 
     button:hover {
@@ -151,33 +162,85 @@
       background: var(--accent);
     }
 
+    button.is-active {
+      background: var(--active-bg);
+      color: var(--active-text);
+      border-color: var(--active-bg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    button.is-active:hover {
+      background: var(--active-bg);
+      opacity: 0.93;
+    }
+
+    button.danger-btn {
+      color: #dc2626;
+      border-color: rgba(220, 38, 38, 0.35);
+    }
+
+    body.dark button.danger-btn {
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
     button.preset-btn {
       padding: 4px 8px;
       font-size: 12px;
       color: var(--muted);
     }
 
-    .pen-bar {
+    button.preset-btn.is-active {
+      color: var(--active-text);
+    }
+
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      padding: 3px 5px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .zoom-controls button {
+      padding: 3px 8px;
+      font-size: 13px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    .zoom-label {
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 42px;
+      text-align: center;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .mode-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       padding-top: 8px;
       border-top: 1px solid var(--border);
     }
 
-    .pen-btn {
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 2px solid var(--border);
-      background: var(--paper);
-      font-size: 13px;
-      font-weight: 600;
+    .sub-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
     }
 
-    .pen-btn.active {
-      border-color: var(--text);
-      box-shadow: 0 0 0 1px var(--text);
+    .sub-bar.visible {
+      display: flex;
     }
 
     .pen-swatch {
@@ -189,29 +252,67 @@
       font-weight: 800;
       font-size: 14px;
       line-height: 1;
+      border-radius: 4px;
     }
 
-    .swatch-box {
+    .color-dot {
       width: 14px;
       height: 14px;
-      border-radius: 2px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.2);
       display: inline-block;
     }
 
-    /* Paper Canvas Area - completely independent of drawer state */
+    .cell-border-chip {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      border-width: 3px;
+      border-style: solid;
+      display: inline-block;
+      background: transparent;
+    }
+
+    .pen-size-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .pen-size-val {
+      min-width: 28px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    button.is-active .swatch-ink { color: var(--active-text) !important; }
+    button.is-active .swatch-colored {
+      background: rgba(255, 255, 255, 0.92);
+    }
+    body.dark button.is-active .swatch-colored {
+      background: rgba(24, 24, 27, 0.9);
+    }
+
+    /* Paper Canvas Area */
     .paper-wrapper {
       width: 100%;
-      max-width: 820px;
+      max-width: 900px;
       background: var(--paper);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px 16px 24px;
+      padding: 18px 16px 22px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
-      overflow-x: auto;
+      gap: 14px;
       position: relative;
     }
 
@@ -220,12 +321,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
     }
 
     .design-title-input {
       width: 100%;
-      max-width: 340px;
+      max-width: 380px;
       text-align: center;
       border: none !important;
       border-bottom: 1.5px dashed var(--border) !important;
@@ -235,38 +335,191 @@
       background: transparent !important;
     }
 
-    /* Three-dot / Steps Floating Toggle Button */
-    .steps-toggle-btn {
+    .grid-scroll-area {
+      width: 100%;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      padding: 8px 4px;
+    }
+
+    .grid-stage {
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      grid-template-rows: auto auto;
+      align-items: center;
+      justify-items: center;
+      user-select: none;
+      touch-action: none;
+      margin: auto;
+      position: relative;
+    }
+
+    .grid-canvas-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .y-axis {
+      display: flex;
+      flex-direction: column;
+      padding-right: 8px;
+    }
+
+    .y-label {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+
+    .y-label:hover {
+      background: var(--btn-hover);
+    }
+
+    .corner-hash {
+      padding-right: 8px;
+      padding-top: 6px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .x-axis {
+      display: flex;
+      flex-direction: row;
+      padding-top: 6px;
+    }
+
+    .x-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .x-label:hover {
+      background: var(--btn-hover);
+    }
+
+    .weave-grid {
+      display: grid;
+      border-top: 1.5px solid var(--grid-outer);
+      border-left: 1.5px solid var(--grid-outer);
+      background: var(--paper);
+      touch-action: none;
+      position: relative;
+    }
+
+    .cell {
+      border-right: 1px solid var(--grid-line);
+      border-bottom: 1px solid var(--grid-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      font-weight: 700;
+      line-height: 1;
+      touch-action: none;
+    }
+
+    .cell.last-col {
+      border-right: 1.5px solid var(--grid-outer);
+    }
+
+    .cell.last-row {
+      border-bottom: 1.5px solid var(--grid-outer);
+    }
+
+    .cell:hover {
+      outline: 2px solid rgba(113, 113, 122, 0.38);
+      outline-offset: -2px;
+    }
+
+    .cell.mark-ink { color: var(--ink-x); }
+    .cell.mark-blue { color: #2563eb; }
+    .cell.mark-green { color: #16a34a; }
+    .cell.mark-amber { color: #d97706; }
+    .cell.mark-red { color: #dc2626; }
+
+    body.dark .cell.mark-blue { color: #60a5fa; }
+    body.dark .cell.mark-green { color: #4ade80; }
+    body.dark .cell.mark-amber { color: #fbbf24; }
+    body.dark .cell.mark-red { color: #f87171; }
+
+    /* Freehand Draw Overlay Canvas */
+    #drawOverlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+      touch-action: none;
+    }
+
+    #drawOverlay.active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    .footer-hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Floating Side Controls (Steps & History) */
+    .floating-dock {
       position: fixed;
       right: 16px;
       top: 50%;
       transform: translateY(-50%);
       z-index: 900;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: var(--accent-text);
-      border: 1px solid var(--accent);
-      box-shadow: var(--shadow);
-      font-size: 14px;
-      font-weight: 700;
       display: flex;
-      align-items: center;
-      gap: 6px;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .steps-toggle-btn:hover {
-      background: var(--accent);
-      opacity: 0.92;
+    .dock-btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+      font-size: 13.5px;
+      font-weight: 700;
+      justify-content: center;
     }
 
-    /* Floating Steps Drawer (Overlay - never resizes or shifts the grid) */
-    .steps-drawer {
+    .dock-btn.is-active {
+      background: var(--active-bg);
+      color: var(--active-text);
+      border-color: var(--active-bg);
+    }
+
+    /* Floating Drawers */
+    .side-drawer {
       position: fixed;
       top: 16px;
       right: 16px;
       bottom: 16px;
-      width: 310px;
+      width: 320px;
       max-width: calc(100vw - 32px);
       background: var(--surface);
       border: 1px solid var(--border);
@@ -275,11 +528,11 @@
       z-index: 1000;
       display: flex;
       flex-direction: column;
-      transform: translateX(calc(100% + 32px));
+      transform: translateX(calc(100% + 36px));
       transition: transform 0.22s ease;
     }
 
-    .steps-drawer.open {
+    .side-drawer.open {
       transform: translateX(0);
     }
 
@@ -309,7 +562,7 @@
       flex-direction: column;
       padding: 12px;
       gap: 10px;
-      overflow: hidden;
+      overflow-y: auto;
     }
 
     .steps-textarea {
@@ -365,6 +618,56 @@
       color: var(--muted);
     }
 
+    /* History Cards */
+    .history-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--paper);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .history-card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .history-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .history-time {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .history-card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .history-card-actions button {
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
     .drawer-footer {
       padding: 8px 12px 12px;
       font-size: 11.5px;
@@ -372,107 +675,27 @@
       border-top: 1px solid var(--border);
     }
 
-    .grid-stage {
-      display: inline-grid;
-      grid-template-columns: auto auto;
-      grid-template-rows: auto auto;
-      align-items: center;
-      justify-items: center;
-      user-select: none;
-      touch-action: none;
-    }
-
-    .y-axis {
-      display: flex;
-      flex-direction: column;
-      padding-right: 8px;
-    }
-
-    .y-label {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent);
+      color: var(--accent-text);
+      padding: 8px 16px;
+      border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 1200;
+      box-shadow: var(--shadow);
     }
 
-    .corner-hash {
-      padding-right: 8px;
-      padding-top: 6px;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      width: 100%;
-    }
-
-    .x-axis {
-      display: flex;
-      flex-direction: row;
-      padding-top: 6px;
-    }
-
-    .x-label {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .weave-grid {
-      display: grid;
-      border-top: 1.5px solid var(--grid-line);
-      border-left: 1.5px solid var(--grid-line);
-      background: var(--paper);
-      touch-action: none;
-    }
-
-    .cell {
-      border-right: 1.5px solid var(--grid-line);
-      border-bottom: 1.5px solid var(--grid-line);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      position: relative;
-      font-weight: 700;
-      line-height: 1;
-      touch-action: none;
-    }
-
-    .cell:hover {
-      outline: 2px solid rgba(128, 128, 128, 0.35);
-      outline-offset: -2px;
-    }
-
-    .cell.mark-ink { color: var(--ink-x); }
-    .cell.mark-blue { color: #2563eb; }
-    .cell.mark-green { color: #16a34a; }
-    .cell.mark-amber { color: #d97706; }
-    .cell.mark-red { color: #dc2626; }
-    .cell.mark-stitch {
-      background-color: #dc2626;
-    }
-
-    body.dark .cell.mark-blue { color: #60a5fa; }
-    body.dark .cell.mark-green { color: #4ade80; }
-    body.dark .cell.mark-amber { color: #fbbf24; }
-    body.dark .cell.mark-red { color: #f87171; }
-    body.dark .cell.mark-stitch {
-      background-color: #ef4444;
-    }
-
-    .footer-hint {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     @media (max-width: 600px) {
@@ -485,11 +708,12 @@
       .paper-wrapper {
         padding: 14px 10px 18px;
       }
-      .steps-toggle-btn {
+      .floating-dock {
         top: auto;
         bottom: 14px;
         right: 14px;
         transform: none;
+        flex-direction: row;
       }
     }
   </style>
@@ -497,6 +721,7 @@
 <body>
 
   <div class="toolbar">
+    <!-- Row 1: Repeat Size & Actions -->
     <div class="toolbar-row">
       <div class="group">
         <label class="label-text" for="repeatInput">রিপিট সাইজ:</label>
@@ -507,7 +732,7 @@
         <div class="group" style="gap:4px;">
           <button class="preset-btn" data-w="4" data-h="4">4×4</button>
           <button class="preset-btn" data-w="6" data-h="6">6×6</button>
-          <button class="preset-btn" data-w="8" data-h="8">8×8</button>
+          <button class="preset-btn is-active" data-w="8" data-h="8">8×8</button>
           <button class="preset-btn" data-w="10" data-h="10">10×10</button>
           <button class="preset-btn" data-w="16" data-h="16">16×16</button>
         </div>
@@ -516,32 +741,83 @@
       <div class="group">
         <button id="undoBtn" title="Undo (Ctrl+Z)">↩ Undo</button>
         <button id="redoBtn" title="Redo (Ctrl+Y)">↪ Redo</button>
-        <button id="clearBtn">মুছুন</button>
-        <button id="exportBtn">📷 ছবি সেভ</button>
-        <button id="themeBtn">🌙 ডার্ক মোড</button>
+        <button id="clearBtn" class="danger-btn" title="এক ক্লিকে সব রিমুভ করুন">🗑 সব মুছুন</button>
+        <button id="saveHistoryBtn" title="হিস্ট্রিতে সেভ করুন">💾 সেভ</button>
+        <button id="exportBtn" title="PNG ছবি ডাউনলোড করুন">📷 ছবি</button>
+        <button id="themeBtn">🌙 ডার্ক</button>
       </div>
     </div>
 
-    <div class="pen-bar">
-      <span class="label-text" style="margin-right:4px;">কলম:</span>
-      <button class="pen-btn active" data-pen="ink">
-        <span class="pen-swatch" style="color: var(--ink-x);">✕</span> কালো/সাদা
+    <!-- Row 2: Main Tool Modes + Zoom -->
+    <div class="mode-bar">
+      <div class="group">
+        <span class="label-text">টুল:</span>
+        <button class="mode-btn is-active" data-mode="cross">✕ ক্রস (Weave)</button>
+        <button class="mode-btn" data-mode="cellborder">▢ সেল বর্ডার মার্ক</button>
+        <button class="mode-btn" data-mode="draw">✏️ ফ্রি পেন</button>
+      </div>
+
+      <div class="zoom-controls" aria-label="Zoom controls">
+        <button id="zoomOutBtn" title="Zoom Out">➖</button>
+        <span class="zoom-label" id="zoomResetBtn" title="রিসেট ১০০%">100%</span>
+        <button id="zoomInBtn" title="Zoom In">➕</button>
+      </div>
+    </div>
+
+    <!-- Sub-bar 1: Cross Pens -->
+    <div class="sub-bar visible" id="crossBar">
+      <span class="label-text">ক্রস কলম:</span>
+      <button class="pen-btn is-active" data-pen="ink">
+        <span class="pen-swatch swatch-ink" style="color: var(--ink-x);">✕</span> কালো/সাদা
       </button>
       <button class="pen-btn" data-pen="blue">
-        <span class="pen-swatch" style="color: #2563eb;">✕</span> নীল
+        <span class="pen-swatch swatch-colored" style="color: #2563eb;">✕</span> নীল
       </button>
       <button class="pen-btn" data-pen="green">
-        <span class="pen-swatch" style="color: #16a34a;">✕</span> সবুজ
+        <span class="pen-swatch swatch-colored" style="color: #16a34a;">✕</span> সবুজ
       </button>
       <button class="pen-btn" data-pen="amber">
-        <span class="pen-swatch" style="color: #d97706;">✕</span> হলুদ
+        <span class="pen-swatch swatch-colored" style="color: #d97706;">✕</span> হলুদ
       </button>
       <button class="pen-btn" data-pen="red">
-        <span class="pen-swatch" style="color: #dc2626;">✕</span> লাল
+        <span class="pen-swatch swatch-colored" style="color: #dc2626;">✕</span> লাল
       </button>
       <button class="pen-btn" data-pen="erase">
         <span class="pen-swatch">◻</span> রাবার
       </button>
+    </div>
+
+    <!-- Sub-bar 2: Cell Border Highlight Colors -->
+    <div class="sub-bar" id="cellBorderBar">
+      <span class="label-text">বর্ডার রং:</span>
+      <button class="cell-bd-btn is-active" data-bd="red"><span class="cell-border-chip" style="border-color:#ef4444;"></span> লাল</button>
+      <button class="cell-bd-btn" data-bd="blue"><span class="cell-border-chip" style="border-color:#2563eb;"></span> নীল</button>
+      <button class="cell-bd-btn" data-bd="green"><span class="cell-border-chip" style="border-color:#16a34a;"></span> সবুজ</button>
+      <button class="cell-bd-btn" data-bd="amber"><span class="cell-border-chip" style="border-color:#d97706;"></span> কমলা</button>
+      <button class="cell-bd-btn" data-bd="purple"><span class="cell-border-chip" style="border-color:#9333ea;"></span> বেগুনি</button>
+      <button class="cell-bd-btn" data-bd="cyan"><span class="cell-border-chip" style="border-color:#0891b2;"></span> আকাশী</button>
+      <button class="cell-bd-btn" data-bd="bold"><span class="cell-border-chip" style="border-color:var(--ink-x);"></span> বোল্ড</button>
+      <button class="cell-bd-btn" data-bd="none">◻ বর্ডার মুছুন</button>
+      <button id="clearCellBdBtn" class="danger-btn" style="margin-left:auto;">সব মার্ক মুছুন</button>
+    </div>
+
+    <!-- Sub-bar 3: Freehand Draw Pen -->
+    <div class="sub-bar" id="drawBar">
+      <span class="label-text">পেন:</span>
+      <button class="draw-pen-btn is-active" data-dcolor="ink"><span class="color-dot" style="background:var(--ink-x);"></span> কালো/সাদা</button>
+      <button class="draw-pen-btn" data-dcolor="red"><span class="color-dot" style="background:#ef4444;"></span> লাল</button>
+      <button class="draw-pen-btn" data-dcolor="blue"><span class="color-dot" style="background:#3b82f6;"></span> নীল</button>
+      <button class="draw-pen-btn" data-dcolor="green"><span class="color-dot" style="background:#22c55e;"></span> সবুজ</button>
+      <button class="draw-pen-btn" data-dcolor="amber"><span class="color-dot" style="background:#f59e0b;"></span> কমলা</button>
+      <button class="draw-pen-btn" data-dcolor="purple"><span class="color-dot" style="background:#a855f7;"></span> বেগুনি</button>
+      <div class="pen-size-wrap" title="পেনের মোটা সাইজ ঠিক করুন">
+        <span>সাইজ:</span>
+        <input type="range" id="penSizeRange" min="1.5" max="6" step="0.5" value="2.5" style="width: 74px;" />
+        <span class="pen-size-val" id="penSizeVal">2.5</span>
+      </div>
+      <button class="draw-pen-btn" data-dcolor="erase">🧽 ইরেজার</button>
+      <button id="drawUndoBtn" title="আঁকা আনডু করুন">↩ Undo</button>
+      <button id="clearDrawBtn" class="danger-btn" style="margin-left:auto;">সব দাগ মুছুন</button>
     </div>
   </div>
 
@@ -550,51 +826,118 @@
       <input type="text" id="designTitle" class="design-title-input" placeholder="ডিজাইনের নাম লিখুন (যেমন: 8×8 Twill / Honeycomb)" />
     </div>
 
-    <div class="grid-stage" id="gridStage">
-      <div class="y-axis" id="yAxis"></div>
-      <div class="weave-grid" id="weaveGrid"></div>
-      <div class="corner-hash" id="cornerHash">#</div>
-      <div class="x-axis" id="xAxis"></div>
+    <div class="grid-scroll-area" id="gridScrollArea">
+      <div class="grid-stage" id="gridStage">
+        <div class="y-axis" id="yAxis"></div>
+        <div class="grid-canvas-wrap" id="gridCanvasWrap">
+          <div class="weave-grid" id="weaveGrid"></div>
+          <canvas id="drawOverlay"></canvas>
+        </div>
+        <div class="corner-hash" id="cornerHash">#</div>
+        <div class="x-axis" id="xAxis"></div>
+      </div>
     </div>
 
-    <div class="footer-hint">
-      টিপস: মাউস বা গ্রাফিক্স ট্যাব পেন দিয়ে ক্লিক/ড্র্যাগ করে আঁকুন। একই ঘরে আবার ক্লিক করলে (বা রাইট-ক্লিক করলে) মুছে যাবে।
+    <div class="footer-hint" id="footerHint">
+      টিপস: ঘরে ক্লিক/ড্র্যাগ করে × দিন। একই ঘরে আবার ক্লিক করলে মুছে যাবে। বাম বা নিচের নম্বরে ক্লিক/ড্র্যাগ করলে পুরো রো/কলাম মার্ক হবে।
     </div>
   </div>
 
-  <!-- Floating Toggle Button (⋮ স্টেপস) -->
-  <button class="steps-toggle-btn" id="stepsToggleBtn" title="ডিজাইনের স্টেপস দেখুন/লিখুন">
-    ⋮ স্টেপস
-  </button>
+  <!-- Floating Side Dock -->
+  <div class="floating-dock">
+    <button class="dock-btn" id="stepsToggleBtn" title="ডিজাইনের স্টেপস দেখুন/লিখুন">⋮ স্টেপস</button>
+    <button class="dock-btn" id="historyToggleBtn" title="সেভ করা ডিজাইনের হিস্ট্রি">🗂️ হিস্ট্রি</button>
+  </div>
 
-  <!-- Floating Steps Drawer (Does not resize or push the grid) -->
-  <aside class="steps-drawer" id="stepsDrawer" aria-label="Design Steps">
+  <!-- Floating Steps Drawer -->
+  <aside class="side-drawer" id="stepsDrawer" aria-label="Design Steps">
     <div class="drawer-header">
       <span class="drawer-title">📝 ডিজাইনের স্টেপস</span>
       <div class="drawer-actions">
         <button id="modeToggleBtn" title="লিখুন বা চেকলিস্ট দেখুন">☑ চেকলিস্ট</button>
-        <button id="closeDrawerBtn" title="বন্ধ করুন">✕</button>
+        <button id="closeStepsBtn" title="বন্ধ করুন">✕</button>
       </div>
     </div>
     <div class="drawer-body">
-      <textarea id="stepsTextarea" class="steps-textarea" placeholder="এখানে ডিজাইনের স্টেপগুলো লিখুন অথবা কপি-পেস্ট করুন...&#10;&#10;যেমন:&#10;1. Bottom left corner থেকে 1/a Z twill আঁকব।&#10;2. Top left থেকে 1 ঘর ডানে 1/a S twill আঁকব।&#10;3. ডায়মন্ডের বাকি অংশ সলিড করব।"></textarea>
+      <textarea id="stepsTextarea" class="steps-textarea" placeholder="এখানে ডিজাইনের স্টেপগুলো লিখুন অথবা কপি-পেস্ট করুন..."></textarea>
       <div id="stepsChecklist" class="steps-checklist"></div>
     </div>
     <div class="drawer-footer">
-      লিখে বা কপি-পেস্ট করে স্ক্রল করে পড়তে পারবেন। মূল ডিজাইনের সাইজ অপরিবর্তিত থাকবে।
+      লিখে বা কপি-পেস্ট করে স্ক্রল করে পড়তে পারবেন। মূল ডিজাইনের সাইজ ফিক্সড থাকবে।
     </div>
   </aside>
 
+  <!-- Floating History Drawer -->
+  <aside class="side-drawer" id="historyDrawer" aria-label="Saved Designs History">
+    <div class="drawer-header">
+      <span class="drawer-title">🗂️ সেভ করা ডিজাইন হিস্ট্রি</span>
+      <div class="drawer-actions">
+        <button id="closeHistoryBtn" title="বন্ধ করুন">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="historyList"></div>
+    <div class="drawer-footer">
+      উপরে "💾 সেভ" বাটনে ক্লিক করলে তারিখ ও সময়সহ ডিজাইন এখানে জমা হবে।
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
   <script>
+    const BORDER_COLORS_LIGHT = {
+      red: '#ef4444',
+      blue: '#2563eb',
+      green: '#16a34a',
+      amber: '#d97706',
+      purple: '#9333ea',
+      cyan: '#0891b2',
+      bold: '#18181b'
+    };
+
+    const BORDER_COLORS_DARK = {
+      red: '#f87171',
+      blue: '#60a5fa',
+      green: '#4ade80',
+      amber: '#fbbf24',
+      purple: '#c084fc',
+      cyan: '#22d3ee',
+      bold: '#f4f4f5'
+    };
+
+    const DRAW_COLORS_LIGHT = {
+      ink: '#18181b',
+      red: '#ef4444',
+      blue: '#2563eb',
+      green: '#16a34a',
+      amber: '#d97706',
+      purple: '#9333ea'
+    };
+
+    const DRAW_COLORS_DARK = {
+      ink: '#f4f4f5',
+      red: '#f87171',
+      blue: '#60a5fa',
+      green: '#4ade80',
+      amber: '#fbbf24',
+      purple: '#c084fc'
+    };
+
     const state = {
       cols: 8,
       rows: 8,
-      activePen: 'ink',
+      zoom: 1.0,
+      toolMode: 'cross',       // 'cross' | 'cellborder' | 'draw'
+      activePen: 'ink',        // 'ink' | 'blue' | 'green' | 'amber' | 'red' | 'erase'
+      activeCellBorder: 'red', // key in BORDER_COLORS_* or 'none'
+      activeDrawColor: 'ink',  // key in DRAW_COLORS_* or 'erase'
+      penWidth: 2.5,
       grid: [],
+      borderGrid: [],
+      strokes: [],             // [{ colorKey, width, points: [{ cx, cy }] }]
       history: [],
       historyIndex: -1,
       isDrawing: false,
-      drawMode: 'paint', // 'paint' | 'erase'
+      drawMode: 'paint',
       checklistMode: false,
       checkedSteps: {}
     };
@@ -602,6 +945,7 @@
     const repeatInput = document.getElementById('repeatInput');
     const applySizeBtn = document.getElementById('applySizeBtn');
     const weaveGrid = document.getElementById('weaveGrid');
+    const drawOverlay = document.getElementById('drawOverlay');
     const yAxis = document.getElementById('yAxis');
     const xAxis = document.getElementById('xAxis');
     const cornerHash = document.getElementById('cornerHash');
@@ -609,15 +953,43 @@
     const undoBtn = document.getElementById('undoBtn');
     const redoBtn = document.getElementById('redoBtn');
     const clearBtn = document.getElementById('clearBtn');
+    const saveHistoryBtn = document.getElementById('saveHistoryBtn');
     const exportBtn = document.getElementById('exportBtn');
     const designTitle = document.getElementById('designTitle');
+    const footerHint = document.getElementById('footerHint');
+
+    const crossBar = document.getElementById('crossBar');
+    const cellBorderBar = document.getElementById('cellBorderBar');
+    const drawBar = document.getElementById('drawBar');
+    const clearCellBdBtn = document.getElementById('clearCellBdBtn');
+    const clearDrawBtn = document.getElementById('clearDrawBtn');
+    const drawUndoBtn = document.getElementById('drawUndoBtn');
+    const penSizeRange = document.getElementById('penSizeRange');
+    const penSizeVal = document.getElementById('penSizeVal');
+
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    const zoomResetBtn = document.getElementById('zoomResetBtn');
 
     const stepsToggleBtn = document.getElementById('stepsToggleBtn');
+    const historyToggleBtn = document.getElementById('historyToggleBtn');
     const stepsDrawer = document.getElementById('stepsDrawer');
-    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+    const historyDrawer = document.getElementById('historyDrawer');
+    const closeStepsBtn = document.getElementById('closeStepsBtn');
+    const closeHistoryBtn = document.getElementById('closeHistoryBtn');
     const modeToggleBtn = document.getElementById('modeToggleBtn');
     const stepsTextarea = document.getElementById('stepsTextarea');
     const stepsChecklist = document.getElementById('stepsChecklist');
+    const historyList = document.getElementById('historyList');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
 
     function bnToEnDigits(str) {
       const bn = '০১২৩৪৫৬৭৮৯';
@@ -645,25 +1017,92 @@
       return g.map(row => [...row]);
     }
 
+    function cloneStrokes(s) {
+      return s.map(st => ({
+        colorKey: st.colorKey,
+        width: st.width || 2.5,
+        points: st.points.map(p => ({ cx: p.cx, cy: p.cy }))
+      }));
+    }
+
     function pushHistory() {
       state.history = state.history.slice(0, state.historyIndex + 1);
-      state.history.push(cloneGrid(state.grid));
+      state.history.push({
+        grid: cloneGrid(state.grid),
+        borderGrid: cloneGrid(state.borderGrid),
+        strokes: cloneStrokes(state.strokes)
+      });
       if (state.history.length > 60) state.history.shift();
       state.historyIndex = state.history.length - 1;
     }
 
-    function getCellSize() {
-      const maxWidth = Math.min(window.innerWidth - 80, 680);
-      const maxHeight = Math.min(window.innerHeight - 300, 560);
+    function getBaseCellSize() {
+      const maxWidth = Math.min(window.innerWidth - 84, 680);
+      const maxHeight = Math.min(window.innerHeight - 340, 520);
       const byWidth = Math.floor(maxWidth / state.cols);
       const byHeight = Math.floor(maxHeight / state.rows);
-      return Math.max(22, Math.min(44, Math.min(byWidth, byHeight)));
+      return Math.max(22, Math.min(42, Math.min(byWidth, byHeight)));
+    }
+
+    function getCellSize() {
+      const base = getBaseCellSize();
+      return Math.max(14, Math.min(84, Math.round(base * state.zoom)));
+    }
+
+    function updateZoomLabel() {
+      zoomResetBtn.textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    function setZoom(nextZoom) {
+      state.zoom = Math.max(0.5, Math.min(2.5, Math.round(nextZoom * 10) / 10));
+      updateZoomLabel();
+      renderGrid();
+    }
+
+    zoomInBtn.addEventListener('click', () => setZoom(state.zoom + 0.15));
+    zoomOutBtn.addEventListener('click', () => setZoom(state.zoom - 0.15));
+    zoomResetBtn.addEventListener('click', () => setZoom(1.0));
+
+    document.getElementById('gridScrollArea').addEventListener('wheel', (e) => {
+      if (e.ctrlKey) {
+        e.preventDefault();
+        setZoom(state.zoom + (e.deltaY < 0 ? 0.1 : -0.1));
+      }
+    }, { passive: false });
+
+    function updatePresetHighlight() {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        const w = parseInt(btn.dataset.w, 10);
+        const h = parseInt(btn.dataset.h, 10);
+        btn.classList.toggle('is-active', w === state.cols && h === state.rows);
+      });
+    }
+
+    function getCellBorderColor(bdKey) {
+      if (!bdKey || bdKey === 'none') return '';
+      const isDark = document.body.classList.contains('dark');
+      return (isDark ? BORDER_COLORS_DARK : BORDER_COLORS_LIGHT)[bdKey] || '';
+    }
+
+    function applyCellVisuals(el, r, c) {
+      const mark = state.grid[r][c];
+      const bdKey = state.borderGrid[r][c];
+
+      el.classList.remove('mark-ink', 'mark-blue', 'mark-green', 'mark-amber', 'mark-red');
+      el.textContent = '';
+      if (mark) {
+        el.classList.add(`mark-${mark}`);
+        el.textContent = '×';
+      }
+
+      const bdColor = getCellBorderColor(bdKey);
+      el.style.boxShadow = bdColor ? `inset 0 0 0 2.5px ${bdColor}` : '';
     }
 
     function renderGrid() {
       const cellSize = getCellSize();
-      const fontSize = Math.max(13, Math.floor(cellSize * 0.56));
-      const labelFont = Math.max(11, Math.min(14, Math.floor(cellSize * 0.42)));
+      const fontSize = Math.max(10, Math.floor(cellSize * 0.56));
+      const labelFont = Math.max(10, Math.min(14, Math.floor(cellSize * 0.4)));
 
       weaveGrid.style.gridTemplateColumns = `repeat(${state.cols}, ${cellSize}px)`;
       weaveGrid.style.gridTemplateRows = `repeat(${state.rows}, ${cellSize}px)`;
@@ -672,59 +1111,109 @@
       yAxis.innerHTML = '';
       xAxis.innerHTML = '';
 
-      // Rows from top (rows-1) down to bottom (0 -> label 1)
       for (let r = state.rows - 1; r >= 0; r--) {
         const yLab = document.createElement('div');
         yLab.className = 'y-label';
+        yLab.dataset.row = r;
         yLab.style.height = `${cellSize}px`;
         yLab.style.fontSize = `${labelFont}px`;
         yLab.textContent = r + 1;
+        yLab.title = `রো ${r + 1} (পুরো রো-র বর্ডার মার্ক করতে ক্লিক বা ড্র্যাগ করুন)`;
         yAxis.appendChild(yLab);
 
         for (let c = 0; c < state.cols; c++) {
           const cell = document.createElement('div');
           cell.className = 'cell';
+          if (c === state.cols - 1) cell.classList.add('last-col');
+          if (r === 0) cell.classList.add('last-row');
           cell.dataset.r = r;
           cell.dataset.c = c;
           cell.style.width = `${cellSize}px`;
           cell.style.height = `${cellSize}px`;
           cell.style.fontSize = `${fontSize}px`;
 
-          applyMarkToElement(cell, state.grid[r][c]);
+          applyCellVisuals(cell, r, c);
           weaveGrid.appendChild(cell);
         }
       }
 
-      // X-axis left to right: 1..cols
       for (let c = 0; c < state.cols; c++) {
         const xLab = document.createElement('div');
         xLab.className = 'x-label';
+        xLab.dataset.col = c;
         xLab.style.width = `${cellSize}px`;
         xLab.style.fontSize = `${labelFont}px`;
         xLab.textContent = c + 1;
+        xLab.title = `কলাম ${c + 1} (পুরো কলামের বর্ডার মার্ক করতে ক্লিক বা ড্র্যাগ করুন)`;
         xAxis.appendChild(xLab);
       }
 
       cornerHash.style.fontSize = `${labelFont}px`;
+      updatePresetHighlight();
+      renderOverlayStrokes();
     }
 
-    function applyMarkToElement(el, mark) {
-      el.className = 'cell';
-      el.textContent = '';
-      if (!mark) return;
-      if (mark === 'stitch') {
-        el.classList.add('mark-stitch');
-      } else {
-        el.classList.add(`mark-${mark}`);
-        el.textContent = '×';
-      }
+    function renderOverlayStrokes() {
+      const cellSize = getCellSize();
+      const baseSize = getBaseCellSize();
+      const w = state.cols * cellSize;
+      const h = state.rows * cellSize;
+      const dpr = window.devicePixelRatio || 1;
+      const zoomRatio = cellSize / baseSize;
+
+      drawOverlay.width = w * dpr;
+      drawOverlay.height = h * dpr;
+      drawOverlay.style.width = `${w}px`;
+      drawOverlay.style.height = `${h}px`;
+
+      const ctx = drawOverlay.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const isDark = document.body.classList.contains('dark');
+      const palette = isDark ? DRAW_COLORS_DARK : DRAW_COLORS_LIGHT;
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      state.strokes.forEach(stroke => {
+        if (!stroke.points || stroke.points.length === 0) return;
+        const strokePx = (stroke.width || 2.5) * zoomRatio;
+        ctx.lineWidth = strokePx;
+        ctx.strokeStyle = palette[stroke.colorKey] || palette.ink;
+        ctx.fillStyle = ctx.strokeStyle;
+
+        if (stroke.points.length === 1) {
+          const p = stroke.points[0];
+          ctx.beginPath();
+          ctx.arc(p.cx * cellSize, p.cy * cellSize, strokePx / 2, 0, Math.PI * 2);
+          ctx.fill();
+          return;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(stroke.points[0].cx * cellSize, stroke.points[0].cy * cellSize);
+        for (let i = 1; i < stroke.points.length; i++) {
+          ctx.lineTo(stroke.points[i].cx * cellSize, stroke.points[i].cy * cellSize);
+        }
+        ctx.stroke();
+      });
     }
 
-    function updateCell(r, c, newValue) {
+    function updateCellMark(r, c, newValue) {
       if (state.grid[r][c] === newValue) return false;
       state.grid[r][c] = newValue;
       const el = weaveGrid.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
-      if (el) applyMarkToElement(el, newValue);
+      if (el) applyCellVisuals(el, r, c);
+      return true;
+    }
+
+    function updateCellBorder(r, c, newBd) {
+      const normalized = newBd === 'none' ? null : newBd;
+      if (state.borderGrid[r][c] === normalized) return false;
+      state.borderGrid[r][c] = normalized;
+      const el = weaveGrid.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+      if (el) applyCellVisuals(el, r, c);
       return true;
     }
 
@@ -734,14 +1223,17 @@
       repeatInput.value = `${c}×${r}`;
 
       const nextGrid = createEmptyGrid(r, c);
+      const nextBd = createEmptyGrid(r, c);
       for (let i = 0; i < Math.min(r, state.rows); i++) {
         for (let j = 0; j < Math.min(c, state.cols); j++) {
           nextGrid[i][j] = state.grid[i][j];
+          nextBd[i][j] = state.borderGrid[i][j];
         }
       }
       state.cols = c;
       state.rows = r;
       state.grid = nextGrid;
+      state.borderGrid = nextBd;
       pushHistory();
       renderGrid();
     }
@@ -764,63 +1256,144 @@
       }
     });
 
-    // Pointer Events for Mouse, Touch, and Huion Graphics Tablet Pen
+    // Mode Switching
+    function setToolMode(mode) {
+      state.toolMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.mode === mode);
+      });
+      crossBar.classList.toggle('visible', mode === 'cross');
+      cellBorderBar.classList.toggle('visible', mode === 'cellborder');
+      drawBar.classList.toggle('visible', mode === 'draw');
+      drawOverlay.classList.toggle('active', mode === 'draw');
+
+      if (mode === 'cross') {
+        footerHint.textContent = 'টিপস: ঘরে ক্লিক/ড্র্যাগ করে × দিন। একই ঘরে আবার ক্লিক করলে মুছে যাবে।';
+      } else if (mode === 'cellborder') {
+        footerHint.textContent = 'টিপস: যেকোনো ঘরের বর্ডার মার্ক করতে ক্লিক/ড্র্যাগ করুন। বাম বা নিচের নম্বরে ক্লিক/ড্র্যাগ করলে পুরো রো বা কলামের বর্ডার মার্ক হবে!';
+      } else {
+        footerHint.textContent = 'টিপস: হুনিয়ন ট্যাবের পেন বা মাউস দিয়ে ডিজাইনের ওপর মুক্তভাবে আঁকুন। সাইজ স্লাইডার দিয়ে পেন চিকন/মোটা করতে পারবেন।';
+      }
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => setToolMode(btn.dataset.mode));
+    });
+
+    // Cross Pen selection
+    document.querySelectorAll('.pen-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pen-btn').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        state.activePen = btn.dataset.pen;
+      });
+    });
+
+    // Cell Border Color selection
+    document.querySelectorAll('.cell-bd-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cell-bd-btn').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        state.activeCellBorder = btn.dataset.bd;
+      });
+    });
+
+    clearCellBdBtn.addEventListener('click', () => {
+      state.borderGrid = createEmptyGrid(state.rows, state.cols);
+      pushHistory();
+      renderGrid();
+      showToast('সব সেলের বর্ডার মার্ক মুছে ফেলা হয়েছে');
+    });
+
+    // Freehand Draw Pen selection & Size
+    document.querySelectorAll('.draw-pen-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.draw-pen-btn').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        state.activeDrawColor = btn.dataset.dcolor;
+      });
+    });
+
+    penSizeRange.addEventListener('input', () => {
+      state.penWidth = parseFloat(penSizeRange.value);
+      penSizeVal.textContent = state.penWidth;
+    });
+
+    clearDrawBtn.addEventListener('click', () => {
+      state.strokes = [];
+      pushHistory();
+      renderOverlayStrokes();
+      showToast('পেনের সব দাগ মুছে ফেলা হয়েছে');
+    });
+
+    // Grid Interaction (Cross Mode & Cell Border Mode)
     let changedInStroke = false;
 
     weaveGrid.addEventListener('contextmenu', (e) => e.preventDefault());
 
     weaveGrid.addEventListener('pointerdown', (e) => {
+      if (state.toolMode === 'draw') return;
       const cell = e.target.closest('.cell');
       if (!cell) return;
       e.preventDefault();
-
-      try {
-        weaveGrid.setPointerCapture(e.pointerId);
-      } catch (_) {}
+      try { weaveGrid.setPointerCapture(e.pointerId); } catch (_) {}
 
       const r = parseInt(cell.dataset.r, 10);
       const c = parseInt(cell.dataset.c, 10);
-      const current = state.grid[r][c];
-
       state.isDrawing = true;
       changedInStroke = false;
 
-      // Right-click (button 2) or Pen Eraser (button 5): erase if filled, or place active mark if empty
-      if (e.button === 2 || e.button === 5) {
-        if (current !== null) {
+      if (state.toolMode === 'cross') {
+        const current = state.grid[r][c];
+        if (e.button === 2 || e.button === 5) {
+          if (current !== null) {
+            state.drawMode = 'erase';
+            if (updateCellMark(r, c, null)) changedInStroke = true;
+          } else {
+            state.drawMode = 'paint';
+            const pen = state.activePen === 'erase' ? 'ink' : state.activePen;
+            if (updateCellMark(r, c, pen)) changedInStroke = true;
+          }
+          return;
+        }
+        if (state.activePen === 'erase' || current === state.activePen) {
           state.drawMode = 'erase';
-          if (updateCell(r, c, null)) changedInStroke = true;
+          if (updateCellMark(r, c, null)) changedInStroke = true;
         } else {
           state.drawMode = 'paint';
-          const pen = state.activePen === 'erase' ? 'ink' : state.activePen;
-          if (updateCell(r, c, pen)) changedInStroke = true;
+          if (updateCellMark(r, c, state.activePen)) changedInStroke = true;
         }
-        return;
-      }
-
-      // Primary click / Huion Pen tip: toggle if same mark, otherwise paint
-      if (state.activePen === 'erase' || current === state.activePen) {
-        state.drawMode = 'erase';
-        if (updateCell(r, c, null)) changedInStroke = true;
-      } else {
-        state.drawMode = 'paint';
-        if (updateCell(r, c, state.activePen)) changedInStroke = true;
+      } else if (state.toolMode === 'cellborder') {
+        const currentBd = state.borderGrid[r][c];
+        if (e.button === 2 || state.activeCellBorder === 'none' || currentBd === state.activeCellBorder) {
+          state.drawMode = 'erase';
+          if (updateCellBorder(r, c, null)) changedInStroke = true;
+        } else {
+          state.drawMode = 'paint';
+          if (updateCellBorder(r, c, state.activeCellBorder)) changedInStroke = true;
+        }
       }
     });
 
     weaveGrid.addEventListener('pointermove', (e) => {
-      if (!state.isDrawing) return;
+      if (!state.isDrawing || state.toolMode === 'draw') return;
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const cell = el ? el.closest('.cell') : null;
       if (!cell) return;
 
       const r = parseInt(cell.dataset.r, 10);
       const c = parseInt(cell.dataset.c, 10);
-      const targetVal = state.drawMode === 'erase' ? null : (state.activePen === 'erase' ? 'ink' : state.activePen);
-      if (updateCell(r, c, targetVal)) changedInStroke = true;
+
+      if (state.toolMode === 'cross') {
+        const targetVal = state.drawMode === 'erase' ? null : (state.activePen === 'erase' ? 'ink' : state.activePen);
+        if (updateCellMark(r, c, targetVal)) changedInStroke = true;
+      } else if (state.toolMode === 'cellborder') {
+        const targetBd = state.drawMode === 'erase' ? null : state.activeCellBorder;
+        if (updateCellBorder(r, c, targetBd)) changedInStroke = true;
+      }
     });
 
-    function finishStroke() {
+    function finishGridStroke() {
       if (state.isDrawing && changedInStroke) {
         pushHistory();
       }
@@ -828,17 +1401,172 @@
       changedInStroke = false;
     }
 
-    weaveGrid.addEventListener('pointerup', finishStroke);
-    weaveGrid.addEventListener('pointercancel', finishStroke);
+    weaveGrid.addEventListener('pointerup', finishGridStroke);
+    weaveGrid.addEventListener('pointercancel', finishGridStroke);
 
-    // Pen selection
-    document.querySelectorAll('.pen-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.pen-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.activePen = btn.dataset.pen;
-      });
+    // Whole Row & Whole Column Border Highlight via Axis Numbers
+    let axisDragMode = null;
+    let axisPaintColor = null;
+    let axisChanged = false;
+
+    function borderWholeRow(r, bdVal) {
+      let changed = false;
+      for (let c = 0; c < state.cols; c++) {
+        if (updateCellBorder(r, c, bdVal)) changed = true;
+      }
+      return changed;
+    }
+
+    function borderWholeCol(c, bdVal) {
+      let changed = false;
+      for (let r = 0; r < state.rows; r++) {
+        if (updateCellBorder(r, c, bdVal)) changed = true;
+      }
+      return changed;
+    }
+
+    yAxis.addEventListener('pointerdown', (e) => {
+      const lab = e.target.closest('.y-label');
+      if (!lab) return;
+      e.preventDefault();
+      try { yAxis.setPointerCapture(e.pointerId); } catch (_) {}
+
+      const r = parseInt(lab.dataset.row, 10);
+      const chosen = state.activeCellBorder === 'none' ? null : state.activeCellBorder;
+      const allAlreadySame = state.borderGrid[r].every(v => v === chosen);
+      axisPaintColor = (e.button === 2 || allAlreadySame) ? null : chosen;
+      axisDragMode = 'row';
+      axisChanged = borderWholeRow(r, axisPaintColor);
     });
+
+    yAxis.addEventListener('pointermove', (e) => {
+      if (axisDragMode !== 'row') return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const lab = el ? el.closest('.y-label') : null;
+      if (!lab) return;
+      const r = parseInt(lab.dataset.row, 10);
+      if (borderWholeRow(r, axisPaintColor)) axisChanged = true;
+    });
+
+    function finishAxisDrag() {
+      if (axisDragMode && axisChanged) pushHistory();
+      axisDragMode = null;
+      axisChanged = false;
+    }
+
+    yAxis.addEventListener('pointerup', finishAxisDrag);
+    yAxis.addEventListener('pointercancel', finishAxisDrag);
+    yAxis.addEventListener('contextmenu', e => e.preventDefault());
+
+    xAxis.addEventListener('pointerdown', (e) => {
+      const lab = e.target.closest('.x-label');
+      if (!lab) return;
+      e.preventDefault();
+      try { xAxis.setPointerCapture(e.pointerId); } catch (_) {}
+
+      const c = parseInt(lab.dataset.col, 10);
+      const chosen = state.activeCellBorder === 'none' ? null : state.activeCellBorder;
+      const allAlreadySame = state.borderGrid.every(row => row[c] === chosen);
+      axisPaintColor = (e.button === 2 || allAlreadySame) ? null : chosen;
+      axisDragMode = 'col';
+      axisChanged = borderWholeCol(c, axisPaintColor);
+    });
+
+    xAxis.addEventListener('pointermove', (e) => {
+      if (axisDragMode !== 'col') return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const lab = el ? el.closest('.x-label') : null;
+      if (!lab) return;
+      const c = parseInt(lab.dataset.col, 10);
+      if (borderWholeCol(c, axisPaintColor)) axisChanged = true;
+    });
+
+    xAxis.addEventListener('pointerup', finishAxisDrag);
+    xAxis.addEventListener('pointercancel', finishAxisDrag);
+    xAxis.addEventListener('contextmenu', e => e.preventDefault());
+
+    // Freehand Draw Overlay Events (Huion Pen & Mouse)
+    let activeStroke = null;
+    let isErasingDraw = false;
+    let drawErasedAny = false;
+
+    function getCellCoords(e) {
+      const rect = drawOverlay.getBoundingClientRect();
+      const cellSize = getCellSize();
+      return {
+        cx: (e.clientX - rect.left) / cellSize,
+        cy: (e.clientY - rect.top) / cellSize
+      };
+    }
+
+    function eraseStrokesNear(pt) {
+      const threshold = 0.35;
+      const before = state.strokes.length;
+      state.strokes = state.strokes.filter(st => {
+        return !st.points.some(p => {
+          const dx = p.cx - pt.cx;
+          const dy = p.cy - pt.cy;
+          return (dx * dx + dy * dy) <= threshold * threshold;
+        });
+      });
+      return state.strokes.length !== before;
+    }
+
+    drawOverlay.addEventListener('contextmenu', e => e.preventDefault());
+
+    drawOverlay.addEventListener('pointerdown', (e) => {
+      if (state.toolMode !== 'draw') return;
+      e.preventDefault();
+      try { drawOverlay.setPointerCapture(e.pointerId); } catch (_) {}
+
+      const pt = getCellCoords(e);
+      if (e.button === 2 || e.button === 5 || state.activeDrawColor === 'erase') {
+        isErasingDraw = true;
+        drawErasedAny = eraseStrokesNear(pt);
+        if (drawErasedAny) renderOverlayStrokes();
+      } else {
+        isErasingDraw = false;
+        activeStroke = {
+          colorKey: state.activeDrawColor,
+          width: state.penWidth,
+          points: [pt]
+        };
+        state.strokes.push(activeStroke);
+        renderOverlayStrokes();
+      }
+    });
+
+    drawOverlay.addEventListener('pointermove', (e) => {
+      if (state.toolMode !== 'draw') return;
+      const pt = getCellCoords(e);
+
+      if (isErasingDraw) {
+        if (eraseStrokesNear(pt)) {
+          drawErasedAny = true;
+          renderOverlayStrokes();
+        }
+        return;
+      }
+
+      if (activeStroke) {
+        activeStroke.points.push(pt);
+        renderOverlayStrokes();
+      }
+    });
+
+    function finishFreehandStroke() {
+      if (isErasingDraw) {
+        if (drawErasedAny) pushHistory();
+        isErasingDraw = false;
+        drawErasedAny = false;
+      } else if (activeStroke) {
+        activeStroke = null;
+        pushHistory();
+      }
+    }
+
+    drawOverlay.addEventListener('pointerup', finishFreehandStroke);
+    drawOverlay.addEventListener('pointercancel', finishFreehandStroke);
 
     // Presets
     document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -847,11 +1575,14 @@
       });
     });
 
-    // Undo / Redo / Clear
+    // Undo / Redo / Clear All
     function undo() {
       if (state.historyIndex > 0) {
         state.historyIndex--;
-        state.grid = cloneGrid(state.history[state.historyIndex]);
+        const snap = state.history[state.historyIndex];
+        state.grid = cloneGrid(snap.grid);
+        state.borderGrid = cloneGrid(snap.borderGrid);
+        state.strokes = cloneStrokes(snap.strokes);
         renderGrid();
       }
     }
@@ -859,18 +1590,25 @@
     function redo() {
       if (state.historyIndex < state.history.length - 1) {
         state.historyIndex++;
-        state.grid = cloneGrid(state.history[state.historyIndex]);
+        const snap = state.history[state.historyIndex];
+        state.grid = cloneGrid(snap.grid);
+        state.borderGrid = cloneGrid(snap.borderGrid);
+        state.strokes = cloneStrokes(snap.strokes);
         renderGrid();
       }
     }
 
     undoBtn.addEventListener('click', undo);
+    drawUndoBtn.addEventListener('click', undo);
     redoBtn.addEventListener('click', redo);
 
     clearBtn.addEventListener('click', () => {
       state.grid = createEmptyGrid(state.rows, state.cols);
+      state.borderGrid = createEmptyGrid(state.rows, state.cols);
+      state.strokes = [];
       pushHistory();
       renderGrid();
+      showToast('সবকিছু মুছে ফেলা হয়েছে');
     });
 
     document.addEventListener('keydown', (e) => {
@@ -888,16 +1626,38 @@
     // Dark Mode Toggle
     themeBtn.addEventListener('click', () => {
       const isDark = document.body.classList.toggle('dark');
-      themeBtn.textContent = isDark ? '☀️ হোয়াইট মোড' : '🌙 ডার্ক মোড';
+      themeBtn.classList.toggle('is-active', isDark);
+      themeBtn.textContent = isDark ? '☀️ হোয়াইট' : '🌙 ডার্ক';
+      renderGrid();
     });
 
-    // Floating Steps Drawer
+    // Floating Drawers
+    function syncDrawerButtons() {
+      stepsToggleBtn.classList.toggle('is-active', stepsDrawer.classList.contains('open'));
+      historyToggleBtn.classList.toggle('is-active', historyDrawer.classList.contains('open'));
+    }
+
     stepsToggleBtn.addEventListener('click', () => {
+      historyDrawer.classList.remove('open');
       stepsDrawer.classList.toggle('open');
+      syncDrawerButtons();
     });
 
-    closeDrawerBtn.addEventListener('click', () => {
+    historyToggleBtn.addEventListener('click', () => {
       stepsDrawer.classList.remove('open');
+      historyDrawer.classList.toggle('open');
+      if (historyDrawer.classList.contains('open')) renderSavedHistory();
+      syncDrawerButtons();
+    });
+
+    closeStepsBtn.addEventListener('click', () => {
+      stepsDrawer.classList.remove('open');
+      syncDrawerButtons();
+    });
+
+    closeHistoryBtn.addEventListener('click', () => {
+      historyDrawer.classList.remove('open');
+      syncDrawerButtons();
     });
 
     function renderChecklist() {
@@ -935,6 +1695,7 @@
 
     modeToggleBtn.addEventListener('click', () => {
       state.checklistMode = !state.checklistMode;
+      modeToggleBtn.classList.toggle('is-active', state.checklistMode);
       if (state.checklistMode) {
         renderChecklist();
         stepsTextarea.classList.add('hidden');
@@ -947,14 +1708,140 @@
       }
     });
 
-    // Save steps locally so they persist
     const SAVED_STEPS_KEY = 'fsd_canvas_steps_v1';
     stepsTextarea.value = localStorage.getItem(SAVED_STEPS_KEY) || '';
     stepsTextarea.addEventListener('input', () => {
       localStorage.setItem(SAVED_STEPS_KEY, stepsTextarea.value);
     });
 
-    // Export clean PNG
+    // Saved Designs History
+    const SAVED_DESIGNS_KEY = 'fsd_saved_designs_v1';
+
+    function getSavedDesigns() {
+      try {
+        return JSON.parse(localStorage.getItem(SAVED_DESIGNS_KEY) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function setSavedDesigns(list) {
+      localStorage.setItem(SAVED_DESIGNS_KEY, JSON.stringify(list));
+    }
+
+    saveHistoryBtn.addEventListener('click', () => {
+      const list = getSavedDesigns();
+      const now = new Date();
+      const formattedTime = now.toLocaleString('bn-BD', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const title = designTitle.value.trim() || `${state.cols}×${state.rows} উইভ ডিজাইন`;
+      const item = {
+        id: Date.now(),
+        title,
+        cols: state.cols,
+        rows: state.rows,
+        grid: cloneGrid(state.grid),
+        borderGrid: cloneGrid(state.borderGrid),
+        strokes: cloneStrokes(state.strokes),
+        steps: stepsTextarea.value,
+        savedAt: formattedTime
+      };
+
+      list.unshift(item);
+      setSavedDesigns(list);
+      if (historyDrawer.classList.contains('open')) renderSavedHistory();
+      showToast('ডিজাইন হিস্ট্রিতে সেভ হয়েছে!');
+    });
+
+    function renderSavedHistory() {
+      const list = getSavedDesigns();
+      historyList.innerHTML = '';
+
+      if (list.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.color = 'var(--muted)';
+        empty.style.fontSize = '13px';
+        empty.style.textAlign = 'center';
+        empty.style.marginTop = '24px';
+        empty.textContent = 'এখনো কোনো ডিজাইন সেভ করা হয়নি। ওপরে "💾 সেভ" বাটনে ক্লিক করে সেভ করুন।';
+        historyList.appendChild(empty);
+        return;
+      }
+
+      list.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'history-card';
+
+        const top = document.createElement('div');
+        top.className = 'history-card-top';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'history-card-title';
+        titleEl.textContent = item.title;
+
+        const badge = document.createElement('span');
+        badge.className = 'history-badge';
+        badge.textContent = `${item.cols}×${item.rows}`;
+
+        top.appendChild(titleEl);
+        top.appendChild(badge);
+
+        const timeEl = document.createElement('div');
+        timeEl.className = 'history-time';
+        timeEl.textContent = `🕒 ${item.savedAt}`;
+
+        const actions = document.createElement('div');
+        actions.className = 'history-card-actions';
+
+        const loadBtn = document.createElement('button');
+        loadBtn.className = 'primary';
+        loadBtn.textContent = 'খুলুন';
+        loadBtn.addEventListener('click', () => {
+          state.cols = item.cols;
+          state.rows = item.rows;
+          state.grid = cloneGrid(item.grid);
+          state.borderGrid = item.borderGrid ? cloneGrid(item.borderGrid) : createEmptyGrid(item.rows, item.cols);
+          state.strokes = item.strokes ? cloneStrokes(item.strokes) : [];
+          repeatInput.value = `${item.cols}×${item.rows}`;
+          designTitle.value = item.title;
+          if (typeof item.steps === 'string') {
+            stepsTextarea.value = item.steps;
+            localStorage.setItem(SAVED_STEPS_KEY, item.steps);
+          }
+          pushHistory();
+          renderGrid();
+          historyDrawer.classList.remove('open');
+          syncDrawerButtons();
+          showToast(`"${item.title}" লোড হয়েছে`);
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'danger-btn';
+        delBtn.textContent = 'ডিলিট';
+        delBtn.addEventListener('click', () => {
+          const updated = getSavedDesigns().filter(x => x.id !== item.id);
+          setSavedDesigns(updated);
+          renderSavedHistory();
+          showToast('হিস্ট্রি থেকে মুছে ফেলা হয়েছে');
+        });
+
+        actions.appendChild(loadBtn);
+        actions.appendChild(delBtn);
+
+        card.appendChild(top);
+        card.appendChild(timeEl);
+        card.appendChild(actions);
+        historyList.appendChild(card);
+      });
+    }
+
+    // Export clean PNG (includes cell border marks, X marks, and freehand drawings)
     exportBtn.addEventListener('click', () => {
       const isDark = document.body.classList.contains('dark');
       const cellPx = 40;
@@ -975,31 +1862,31 @@
       ctx.fillStyle = isDark ? '#121215' : '#ffffff';
       ctx.fillRect(0, 0, width, height);
 
-      const lineColor = isDark ? '#f4f4f5' : '#111111';
+      const lineColor = isDark ? '#71717a' : '#52525b';
+      const outerColor = isDark ? '#a1a1aa' : '#3f3f46';
+      const textColor = isDark ? '#f4f4f5' : '#18181b';
       const colors = {
-        ink: isDark ? '#f4f4f5' : '#111111',
+        ink: isDark ? '#f4f4f5' : '#18181b',
         blue: isDark ? '#60a5fa' : '#2563eb',
         green: isDark ? '#4ade80' : '#16a34a',
         amber: isDark ? '#fbbf24' : '#d97706',
-        red: isDark ? '#f87171' : '#dc2626',
-        stitch: isDark ? '#ef4444' : '#dc2626'
+        red: isDark ? '#f87171' : '#dc2626'
       };
+      const bdPalette = isDark ? BORDER_COLORS_DARK : BORDER_COLORS_LIGHT;
+      const drawPalette = isDark ? DRAW_COLORS_DARK : DRAW_COLORS_LIGHT;
 
       if (designTitle.value.trim()) {
-        ctx.fillStyle = lineColor;
+        ctx.fillStyle = textColor;
         ctx.font = '600 16px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(designTitle.value.trim(), width / 2, 26);
       }
 
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = lineColor;
-
       for (let r = 0; r < state.rows; r++) {
         const y = padTop + (state.rows - 1 - r) * cellPx;
 
-        ctx.fillStyle = lineColor;
+        ctx.fillStyle = textColor;
         ctx.font = '600 13px sans-serif';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
@@ -1007,16 +1894,20 @@
 
         for (let c = 0; c < state.cols; c++) {
           const x = padLeft + c * cellPx;
+          const bdKey = state.borderGrid[r][c];
           const mark = state.grid[r][c];
 
-          if (mark === 'stitch') {
-            ctx.fillStyle = colors.stitch;
-            ctx.fillRect(x, y, cellPx, cellPx);
-          }
-
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = lineColor;
           ctx.strokeRect(x, y, cellPx, cellPx);
 
-          if (mark && mark !== 'stitch') {
+          if (bdKey && bdPalette[bdKey]) {
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = bdPalette[bdKey];
+            ctx.strokeRect(x + 2, y + 2, cellPx - 4, cellPx - 4);
+          }
+
+          if (mark) {
             ctx.fillStyle = colors[mark];
             ctx.font = '700 22px sans-serif';
             ctx.textAlign = 'center';
@@ -1026,8 +1917,38 @@
         }
       }
 
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = outerColor;
+      ctx.strokeRect(padLeft, padTop, state.cols * cellPx, state.rows * cellPx);
+
+      // Draw freehand strokes
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      state.strokes.forEach(stroke => {
+        if (!stroke.points || stroke.points.length === 0) return;
+        const strokePx = (stroke.width || 2.5) * 1.1;
+        ctx.lineWidth = strokePx;
+        ctx.strokeStyle = drawPalette[stroke.colorKey] || drawPalette.ink;
+        ctx.fillStyle = ctx.strokeStyle;
+
+        if (stroke.points.length === 1) {
+          const p = stroke.points[0];
+          ctx.beginPath();
+          ctx.arc(padLeft + p.cx * cellPx, padTop + p.cy * cellPx, strokePx / 2, 0, Math.PI * 2);
+          ctx.fill();
+          return;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(padLeft + stroke.points[0].cx * cellPx, padTop + stroke.points[0].cy * cellPx);
+        for (let i = 1; i < stroke.points.length; i++) {
+          ctx.lineTo(padLeft + stroke.points[i].cx * cellPx, padTop + stroke.points[i].cy * cellPx);
+        }
+        ctx.stroke();
+      });
+
       const axisY = padTop + state.rows * cellPx + 18;
-      ctx.fillStyle = lineColor;
+      ctx.fillStyle = textColor;
       ctx.font = '700 13px sans-serif';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -1048,7 +1969,9 @@
 
     // Init
     state.grid = createEmptyGrid(state.rows, state.cols);
+    state.borderGrid = createEmptyGrid(state.rows, state.cols);
     pushHistory();
+    updateZoomLabel();
     renderGrid();
     window.addEventListener('resize', renderGrid);
   </script>
