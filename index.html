@@ -1330,7 +1330,7 @@
         <label class="label-text" for="axisModeSelect">নাম্বারিং</label>
         <select id="axisModeSelect" title="ডিজাইনের ধরন অনুযায়ী নাম্বারিং ও ৪-ভাগ দাগ">
           <option value="normal">সাধারণ (1, 2, 3...)</option>
-          <option value="diamond">ডায়মন্ড (1..4 | 4..1)</option>
+          <option value="diamond">ডায়মন্ড (1..4 | 3..1, 4)</option>
           <option value="diaper">ডায়াপার (1..4 | 4'..1')</option>
           <option value="quarters">৪ ভাগ দাগ (Huckaback)</option>
         </select>
@@ -1782,6 +1782,16 @@
       });
     }
 
+    // Helper: maps index i in [0..total-1] to base index [0..half-1] for Diamond (1,2,3,4, 3,2,1,4)
+    function getDiamondSourceIndex(idx, total) {
+      const half = Math.ceil(total / 2);
+      if (idx < half) return idx;
+      if (total % 2 === 0 && idx === total - 1) return half - 1;
+      const offset = idx - half; // 0, 1, 2...
+      return Math.max(0, half - 2 - offset);
+    }
+
+    // Dynamic Axis Labels for Normal, Diamond, Diaper, Quarters (works for ANY N, even or odd!)
     function getAxisLabel(idx, total, isX) {
       const customMap = isX ? state.customXLabels : state.customYLabels;
       if (customMap && customMap[idx] !== undefined && customMap[idx] !== '') {
@@ -1790,13 +1800,16 @@
       if (state.axisMode === 'normal' || state.axisMode === 'quarters') {
         return String(idx + 1);
       }
+      if (state.axisMode === 'diamond') {
+        return String(getDiamondSourceIndex(idx, total) + 1);
+      }
       const half = Math.ceil(total / 2);
       if (idx < half) {
         return String(idx + 1);
       }
       const mirrorIdx = total - 1 - idx;
       const num = mirrorIdx + 1;
-      return state.axisMode === 'diaper' ? `${num}'` : String(num);
+      return `${num}'`;
     }
 
     function hasSplitLines() {
@@ -1895,16 +1908,30 @@
       const baseCols = Math.ceil(state.cols / 2);
       const baseRows = Math.ceil(state.rows / 2);
 
-      for (let r = 0; r < state.rows; r++) {
-        for (let c = 0; c < state.cols; c++) {
-          if (r < baseRows && c < baseCols) continue;
-          const srcR = r < baseRows ? r : (state.rows - 1 - r);
-          const srcC = c < baseCols ? c : (state.cols - 1 - c);
-          const srcVal = state.grid[srcR][srcC];
-
-          if (!invertReverse) {
-            state.grid[r][c] = srcVal;
-          } else {
+      if (!invertReverse) {
+        // Diamond:
+        // Step 1: Bottom-right mirrors base columns using Diamond mapping (1..4 | 3,2,1,4)
+        for (let r = 0; r < baseRows; r++) {
+          for (let c = baseCols; c < state.cols; c++) {
+            const srcC = getDiamondSourceIndex(c, state.cols);
+            state.grid[r][c] = state.grid[r][srcC];
+          }
+        }
+        // Step 2: Top half copies entire mapped base rows (3,2,1,4) across all columns
+        for (let r = baseRows; r < state.rows; r++) {
+          const srcR = getDiamondSourceIndex(r, state.rows);
+          for (let c = 0; c < state.cols; c++) {
+            state.grid[r][c] = state.grid[srcR][c];
+          }
+        }
+      } else {
+        // Diaper: Reverse (Up->Down, Down->Up)
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            if (r < baseRows && c < baseCols) continue;
+            const srcR = r < baseRows ? r : (state.rows - 1 - r);
+            const srcC = c < baseCols ? c : (state.cols - 1 - c);
+            const srcVal = state.grid[srcR][srcC];
             const flipH = c >= baseCols;
             const flipV = r >= baseRows;
             const shouldInvert = flipH !== flipV;
