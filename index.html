@@ -781,13 +781,32 @@
     }
 
     .modal-body {
-      padding: 18px;
-      overflow: auto;
+      padding: 14px;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 14px;
+      align-items: stretch;
+      gap: 12px;
       -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-svg-scroll {
+      width: 100%;
+      max-height: 68vh;
+      overflow: auto;
+      display: flex;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: var(--paper);
+    }
+
+    .modal-svg-scroll svg {
+      flex-shrink: 0;
+      margin: auto;
+      display: block;
     }
 
     .modal-info {
@@ -2254,7 +2273,10 @@
       }
 
       const { svg, shafts, hasAnyMark } = renderThreeBoxSVG(mode);
-      planModalBody.appendChild(svg);
+      const scrollWrap = document.createElement('div');
+      scrollWrap.className = 'modal-svg-scroll';
+      scrollWrap.appendChild(svg);
+      planModalBody.appendChild(scrollWrap);
 
       const info = document.createElement('div');
       info.className = 'modal-info';
