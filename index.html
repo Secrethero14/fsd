@@ -621,6 +621,123 @@
       gap: 10px;
     }
 
+    /* Left Navigation Drawer (Tools & Settings) */
+    .nav-menu-btn {
+      position: fixed;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 900;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .nav-menu-btn.is-active {
+      background: var(--active-bg);
+      color: var(--active-text);
+      border-color: var(--active-bg);
+    }
+
+    .left-drawer {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      bottom: 16px;
+      width: 290px;
+      max-width: calc(100vw - 32px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(calc(-100% - 36px));
+      transition: transform 0.2s ease;
+    }
+
+    .left-drawer.open {
+      transform: translateX(0);
+    }
+
+    .nav-toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--paper);
+      cursor: pointer;
+    }
+
+    .nav-toggle-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-toggle-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .nav-toggle-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border-strong);
+      border-radius: 999px;
+      transition: background-color 0.18s;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background: var(--paper);
+      border-radius: 50%;
+      transition: transform 0.18s;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(16px);
+    }
+
     /* Floating Side Controls (Steps & History) */
     .floating-dock {
       position: fixed;
@@ -947,6 +1064,12 @@
         transform: none;
         flex-direction: row;
       }
+      .nav-menu-btn {
+        top: auto;
+        bottom: 12px;
+        left: 12px;
+        transform: none;
+      }
     }
   </style>
 </head>
@@ -1022,10 +1145,6 @@
             স্ক্রল
           </button>
         </div>
-        <button id="toggleTeacherToolsBtn" title="ক্লাসে বোঝানোর জন্য সেল বর্ডার ও ফ্রি পেন যোগ/হাইড করুন">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-          ক্লাস টুলস
-        </button>
       </div>
 
       <div class="zoom-controls" aria-label="Zoom controls">
@@ -1159,6 +1278,51 @@
       </button>
     </div>
   </div>
+
+  <!-- Left Side Navigation Toggle Button -->
+  <button class="nav-menu-btn" id="navMenuBtn" title="অতিরিক্ত টুলস যোগ/হাইড করুন">
+    <svg class="icon" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+    মেনু
+  </button>
+
+  <!-- Left Side Navigation Drawer -->
+  <aside class="left-drawer" id="leftNavDrawer" aria-label="Tools Navigation">
+    <div class="drawer-header">
+      <span class="drawer-title">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        টুলস কাস্টমাইজ
+      </span>
+      <button id="closeLeftNavBtn" title="বন্ধ করুন">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <label class="nav-toggle-item">
+        <div class="nav-toggle-info">
+          <span class="nav-toggle-title">সেল বর্ডার মার্ক</span>
+          <span class="nav-toggle-desc">ঘর, রো বা কলামের বর্ডার কালার করে বোঝাতে</span>
+        </div>
+        <span class="switch">
+          <input type="checkbox" id="toggleCellBorderSwitch" />
+          <span class="slider"></span>
+        </span>
+      </label>
+
+      <label class="nav-toggle-item">
+        <div class="nav-toggle-info">
+          <span class="nav-toggle-title">ফ্রি পেন (Draw)</span>
+          <span class="nav-toggle-desc">ডিজাইনের ওপর পেন/মাউস দিয়ে এঁকে বোঝাতে</span>
+        </div>
+        <span class="switch">
+          <input type="checkbox" id="toggleFreePenSwitch" />
+          <span class="slider"></span>
+        </span>
+      </label>
+    </div>
+    <div class="drawer-footer">
+      প্রয়োজন অনুযায়ী যেকোনো টুল অন বা অফ করতে পারেন। আপনার ব্রাউজারে সেভ থাকবে।
+    </div>
+  </aside>
 
   <!-- Floating Side Dock -->
   <div class="floating-dock">
@@ -2898,27 +3062,57 @@
       link.click();
     });
 
-    const toggleTeacherToolsBtn = document.getElementById('toggleTeacherToolsBtn');
-    const TEACHER_TOOLS_KEY = 'fsd_teacher_tools_enabled_v1';
+    const navMenuBtn = document.getElementById('navMenuBtn');
+    const leftNavDrawer = document.getElementById('leftNavDrawer');
+    const closeLeftNavBtn = document.getElementById('closeLeftNavBtn');
+    const toggleCellBorderSwitch = document.getElementById('toggleCellBorderSwitch');
+    const toggleFreePenSwitch = document.getElementById('toggleFreePenSwitch');
 
-    function setTeacherToolsVisible(visible) {
-      document.querySelectorAll('.teacher-tool').forEach(el => {
-        el.style.display = visible ? 'inline-flex' : 'none';
-      });
-      toggleTeacherToolsBtn.classList.toggle('is-active', visible);
-      toggleTeacherToolsBtn.innerHTML = visible
-        ? '<svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/></svg> ক্লাস টুলস'
-        : '<svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg> ক্লাস টুলস';
-      localStorage.setItem(TEACHER_TOOLS_KEY, visible ? '1' : '0');
-      if (!visible && (state.toolMode === 'cellborder' || state.toolMode === 'draw')) {
+    const NAV_TOOLS_KEY = 'fsd_nav_tools_v1';
+
+    function getNavToolsState() {
+      try {
+        return JSON.parse(localStorage.getItem(NAV_TOOLS_KEY) || '{"cellborder":false,"draw":false}');
+      } catch (_) {
+        return { cellborder: false, draw: false };
+      }
+    }
+
+    function applyNavToolsState(cfg) {
+      const cbBtn = document.querySelector('.mode-btn[data-mode="cellborder"]');
+      const drawBtn = document.querySelector('.mode-btn[data-mode="draw"]');
+
+      if (cbBtn) cbBtn.style.display = cfg.cellborder ? 'inline-flex' : 'none';
+      if (drawBtn) drawBtn.style.display = cfg.draw ? 'inline-flex' : 'none';
+
+      toggleCellBorderSwitch.checked = !!cfg.cellborder;
+      toggleFreePenSwitch.checked = !!cfg.draw;
+
+      if ((!cfg.cellborder && state.toolMode === 'cellborder') || (!cfg.draw && state.toolMode === 'draw')) {
         setToolMode('cross');
       }
     }
 
-    toggleTeacherToolsBtn.addEventListener('click', () => {
-      const next = localStorage.getItem(TEACHER_TOOLS_KEY) !== '1';
-      setTeacherToolsVisible(next);
-      showToast(next ? 'ক্লাস টুলস (সেল বর্ডার ও ফ্রি পেন) চালু হয়েছে' : 'ক্লাস টুলস হাইড করা হয়েছে');
+    function saveAndApplyNavTools() {
+      const cfg = {
+        cellborder: toggleCellBorderSwitch.checked,
+        draw: toggleFreePenSwitch.checked
+      };
+      localStorage.setItem(NAV_TOOLS_KEY, JSON.stringify(cfg));
+      applyNavToolsState(cfg);
+    }
+
+    toggleCellBorderSwitch.addEventListener('change', saveAndApplyNavTools);
+    toggleFreePenSwitch.addEventListener('change', saveAndApplyNavTools);
+
+    navMenuBtn.addEventListener('click', () => {
+      leftNavDrawer.classList.toggle('open');
+      navMenuBtn.classList.toggle('is-active', leftNavDrawer.classList.contains('open'));
+    });
+
+    closeLeftNavBtn.addEventListener('click', () => {
+      leftNavDrawer.classList.remove('open');
+      navMenuBtn.classList.remove('is-active');
     });
 
     // Init
@@ -2926,7 +3120,7 @@
     state.borderGrid = createEmptyGrid(state.rows, state.cols);
     pushHistory();
     updateZoomLabel();
-    setTeacherToolsVisible(localStorage.getItem(TEACHER_TOOLS_KEY) === '1');
+    applyNavToolsState(getNavToolsState());
     renderGrid();
     window.addEventListener('resize', renderGrid);
   </script>
