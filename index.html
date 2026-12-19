@@ -3,44 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>FSD Weave Design Canvas</title>
+  <title>FSD Weave Studio</title>
   <style>
     :root {
-      --bg: #f4f4f5;
+      --bg: #f5f5f6;
       --paper: #ffffff;
       --surface: #ffffff;
-      --border: #d4d4d8;
-      --grid-line: #52525b;
-      --grid-outer: #3f3f46;
-      --text: #18181b;
-      --muted: #52525b;
-      --ink-x: #18181b;
-      --accent: #18181b;
+      --subtle: #f0f0f2;
+      --border: #e2e2e6;
+      --border-strong: #c8c8d0;
+      --grid-line: #64646e;
+      --grid-outer: #27272a;
+      --text: #111113;
+      --muted: #666670;
+      --ink-x: #111113;
+      --accent: #111113;
       --accent-text: #ffffff;
-      --btn-hover: #e4e4e7;
-      --active-bg: #18181b;
+      --btn-hover: #ebebef;
+      --active-bg: #111113;
       --active-text: #ffffff;
-      --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-      --drawer-shadow: -4px 0 24px rgba(0, 0, 0, 0.14);
+      --danger: #dc2626;
+      --danger-border: rgba(220, 38, 38, 0.28);
+      --danger-bg: rgba(220, 38, 38, 0.06);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.12);
     }
 
     body.dark {
-      --bg: #09090b;
-      --paper: #121215;
-      --surface: #18181b;
-      --border: #3f3f46;
-      --grid-line: #71717a;
+      --bg: #0c0c0e;
+      --paper: #141417;
+      --surface: #18181c;
+      --subtle: #202026;
+      --border: #2c2c34;
+      --border-strong: #3f3f48;
+      --grid-line: #6e6e78;
       --grid-outer: #a1a1aa;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
-      --ink-x: #f4f4f5;
-      --accent: #f4f4f5;
-      --accent-text: #18181b;
-      --btn-hover: #27272a;
-      --active-bg: #f4f4f5;
-      --active-text: #18181b;
-      --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
-      --drawer-shadow: -4px 0 24px rgba(0, 0, 0, 0.6);
+      --text: #f4f4f6;
+      --muted: #9898a4;
+      --ink-x: #f4f4f6;
+      --accent: #f4f4f6;
+      --accent-text: #111113;
+      --btn-hover: #25252c;
+      --active-bg: #f4f4f6;
+      --active-text: #111113;
+      --danger: #f87171;
+      --danger-border: rgba(248, 113, 113, 0.28);
+      --danger-bg: rgba(248, 113, 113, 0.08);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
     }
 
     * {
@@ -50,8 +60,8 @@
 
     body {
       margin: 0;
-      padding: 14px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -59,17 +69,29 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      transition: background-color 0.2s, color 0.2s;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .toolbar {
       width: 100%;
-      max-width: 940px;
+      max-width: 960px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 16px;
-      box-shadow: var(--shadow);
+      border-radius: 10px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -87,36 +109,46 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
+    }
+
+    .v-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
     }
 
     label.label-text {
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 600;
-      color: var(--text);
+      color: var(--muted);
+      letter-spacing: 0.01em;
     }
 
     .repeat-input-wrap {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     input[type="text"], textarea, select {
       background: var(--paper);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 6px 10px;
-      font-size: 13.5px;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 13px;
       font-weight: 600;
       outline: none;
       font-family: inherit;
+      transition: border-color 0.15s;
     }
 
     #repeatInput {
-      width: 96px;
+      width: 86px;
       text-align: center;
+      font-variant-numeric: tabular-nums;
     }
 
     input[type="text"]:focus, textarea:focus, select:focus {
@@ -131,24 +163,27 @@
     button {
       background: var(--paper);
       color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12.5px;
       font-weight: 600;
+      font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: background-color 0.15s, transform 0.08s, border-color 0.15s, color 0.15s;
+      transition: background-color 0.12s, border-color 0.12s, color 0.12s, transform 0.08s;
+      white-space: nowrap;
     }
 
     button:hover {
       background: var(--btn-hover);
+      border-color: var(--border-strong);
     }
 
     button:active {
-      transform: scale(0.97);
+      transform: scale(0.98);
     }
 
     button.primary {
@@ -160,64 +195,103 @@
     button.primary:hover {
       opacity: 0.9;
       background: var(--accent);
+      border-color: var(--accent);
     }
 
     button.is-active {
       background: var(--active-bg);
       color: var(--active-text);
       border-color: var(--active-bg);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
     }
 
     button.is-active:hover {
       background: var(--active-bg);
-      opacity: 0.93;
+      border-color: var(--active-bg);
+      opacity: 0.92;
     }
 
     button.danger-btn {
-      color: #dc2626;
-      border-color: rgba(220, 38, 38, 0.35);
+      color: var(--danger);
+      border-color: var(--danger-border);
     }
 
-    body.dark button.danger-btn {
-      color: #f87171;
-      border-color: rgba(248, 113, 113, 0.35);
+    button.danger-btn:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    /* Segmented Control for Tool Modes & Presets */
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--subtle);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 12.5px;
+    }
+
+    .segmented button:hover {
+      color: var(--text);
+      background: rgba(128, 128, 128, 0.08);
+    }
+
+    .segmented button.is-active {
+      background: var(--paper);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    body.dark .segmented button.is-active {
+      background: var(--surface);
+      color: var(--text);
     }
 
     button.preset-btn {
-      padding: 4px 8px;
+      padding: 3px 7px;
       font-size: 12px;
-      color: var(--muted);
-    }
-
-    button.preset-btn.is-active {
-      color: var(--active-text);
+      font-variant-numeric: tabular-nums;
     }
 
     .zoom-controls {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      background: var(--bg);
-      padding: 3px 5px;
-      border-radius: 8px;
+      gap: 2px;
+      background: var(--subtle);
+      padding: 2px 4px;
+      border-radius: 7px;
       border: 1px solid var(--border);
     }
 
     .zoom-controls button {
-      padding: 3px 8px;
-      font-size: 13px;
-      border-radius: 6px;
-      border: 1px solid transparent;
+      padding: 3px 6px;
+      border: none;
+      background: transparent;
+      border-radius: 5px;
+    }
+
+    .zoom-controls button:hover {
+      background: var(--paper);
     }
 
     .zoom-label {
       font-size: 12px;
       font-weight: 700;
-      min-width: 42px;
+      min-width: 40px;
       text-align: center;
-      color: var(--muted);
+      color: var(--text);
       cursor: pointer;
+      font-variant-numeric: tabular-nums;
     }
 
     .mode-bar {
@@ -234,7 +308,7 @@
       display: none;
       flex-wrap: wrap;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       padding-top: 8px;
       border-top: 1px dashed var(--border);
     }
@@ -244,30 +318,30 @@
     }
 
     .pen-swatch {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1;
-      border-radius: 4px;
+      border-radius: 3px;
     }
 
     .color-dot {
-      width: 14px;
-      height: 14px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
       border: 1px solid rgba(0, 0, 0, 0.2);
       display: inline-block;
     }
 
     .cell-border-chip {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
       border-radius: 3px;
-      border-width: 3px;
+      border-width: 2.5px;
       border-style: solid;
       display: inline-block;
       background: transparent;
@@ -277,38 +351,39 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--bg);
-      padding: 4px 9px;
-      border-radius: 8px;
+      background: var(--subtle);
+      padding: 3px 8px;
+      border-radius: 6px;
       border: 1px solid var(--border);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
+      color: var(--muted);
     }
 
     .pen-size-val {
-      min-width: 28px;
+      min-width: 24px;
       text-align: center;
       font-variant-numeric: tabular-nums;
-      color: var(--muted);
+      color: var(--text);
     }
 
     button.is-active .swatch-ink { color: var(--active-text) !important; }
     button.is-active .swatch-colored {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
     }
     body.dark button.is-active .swatch-colored {
-      background: rgba(24, 24, 27, 0.9);
+      background: rgba(20, 20, 23, 0.92);
     }
 
     /* Paper Canvas Area */
     .paper-wrapper {
       width: 100%;
-      max-width: 940px;
+      max-width: 960px;
       background: var(--paper);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 16px 20px;
-      box-shadow: var(--shadow);
+      border-radius: 10px;
+      padding: 16px 16px 18px;
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -323,20 +398,25 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
 
     .design-title-input {
       flex: 1;
       min-width: 200px;
-      max-width: 380px;
-      text-align: center;
-      border: none !important;
-      border-bottom: 1.5px dashed var(--border) !important;
-      border-radius: 0 !important;
-      font-size: 16px !important;
-      padding: 4px 8px !important;
+      max-width: 360px;
+      border: 1px solid transparent !important;
+      border-radius: 6px !important;
+      font-size: 14.5px !important;
+      font-weight: 700 !important;
+      padding: 5px 8px !important;
       background: transparent !important;
-      margin: 0 auto;
+    }
+
+    .design-title-input:hover, .design-title-input:focus {
+      background: var(--subtle) !important;
+      border-color: var(--border) !important;
     }
 
     .axis-controls {
@@ -344,7 +424,6 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      justify-content: center;
     }
 
     .grid-scroll-area {
@@ -387,7 +466,7 @@
       align-items: center;
       justify-content: flex-end;
       font-weight: 600;
-      color: var(--text);
+      color: var(--muted);
       font-variant-numeric: tabular-nums;
       cursor: pointer;
       border-radius: 4px;
@@ -396,13 +475,14 @@
 
     .y-label:hover {
       background: var(--btn-hover);
+      color: var(--text);
     }
 
     .corner-hash {
       padding-right: 8px;
       padding-top: 6px;
       font-weight: 700;
-      color: var(--text);
+      color: var(--muted);
       display: flex;
       align-items: center;
       justify-content: flex-end;
@@ -429,7 +509,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 600;
-      color: var(--text);
+      color: var(--muted);
       font-variant-numeric: tabular-nums;
       cursor: pointer;
       border-radius: 4px;
@@ -437,6 +517,7 @@
 
     .x-label:hover {
       background: var(--btn-hover);
+      color: var(--text);
     }
 
     .weave-grid {
@@ -477,7 +558,6 @@
       border-bottom: 1.5px solid var(--grid-outer);
     }
 
-    /* Bold Quadrant Divider Lines for Diamond / Diaper / 4-Part */
     .cell.split-right {
       border-right: 2.5px solid var(--grid-outer);
     }
@@ -487,7 +567,7 @@
     }
 
     .cell:hover {
-      outline: 2px solid rgba(113, 113, 122, 0.38);
+      outline: 2px solid rgba(113, 113, 122, 0.32);
       outline-offset: -2px;
     }
 
@@ -528,12 +608,12 @@
     /* Hidden-by-default Drafting & Lifting Trigger Bar */
     .plan-trigger-bar {
       width: 100%;
-      max-width: 940px;
+      max-width: 960px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 16px;
-      box-shadow: var(--shadow);
+      border-radius: 10px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -550,18 +630,18 @@
       z-index: 900;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .dock-btn {
-      padding: 9px 12px;
-      border-radius: 10px;
+      padding: 8px 11px;
+      border-radius: 8px;
       background: var(--surface);
       color: var(--text);
-      border: 1.5px solid var(--border);
-      box-shadow: var(--shadow);
-      font-size: 13.5px;
-      font-weight: 700;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 12.5px;
+      font-weight: 600;
       justify-content: center;
     }
 
@@ -581,13 +661,13 @@
       max-width: calc(100vw - 32px);
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: var(--drawer-shadow);
+      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
       z-index: 1000;
       display: flex;
       flex-direction: column;
       transform: translateX(calc(100% + 36px));
-      transition: transform 0.22s ease;
+      transition: transform 0.2s ease;
     }
 
     .side-drawer.open {
@@ -604,8 +684,11 @@
     }
 
     .drawer-title {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .drawer-actions {
@@ -627,7 +710,7 @@
       flex: 1;
       width: 100%;
       resize: none;
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.6;
       font-weight: 500;
       padding: 10px;
@@ -659,7 +742,7 @@
       border: 1px solid var(--border);
       border-radius: 7px;
       background: var(--paper);
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.45;
       cursor: pointer;
       user-select: none;
@@ -679,7 +762,7 @@
     /* History Cards */
     .history-card {
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 8px;
       background: var(--paper);
       padding: 10px 12px;
       display: flex;
@@ -695,7 +778,7 @@
     }
 
     .history-card-title {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       word-break: break-word;
     }
@@ -705,9 +788,10 @@
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 5px;
-      background: var(--bg);
+      background: var(--subtle);
       border: 1px solid var(--border);
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .history-time {
@@ -737,7 +821,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.52);
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(2px);
       z-index: 1100;
       display: none;
       align-items: center;
@@ -753,14 +838,14 @@
       background: var(--paper);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       max-width: 96vw;
       max-height: 92vh;
       width: auto;
       min-width: min(360px, 94vw);
       display: flex;
       flex-direction: column;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+      box-shadow: var(--shadow-lg);
       overflow: hidden;
     }
 
@@ -776,8 +861,11 @@
     }
 
     .modal-title {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .modal-body {
@@ -799,7 +887,7 @@
       touch-action: pan-x pan-y;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px;
+      padding: 10px;
       background: var(--paper);
     }
 
@@ -810,7 +898,7 @@
     }
 
     .modal-info {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
       text-align: center;
     }
@@ -819,18 +907,18 @@
       position: fixed;
       bottom: 20px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
+      transform: translateX(-50%) translateY(16px);
       background: var(--accent);
       color: var(--accent-text);
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 13px;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
+      transition: opacity 0.18s, transform 0.18s;
       z-index: 1200;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-lg);
     }
 
     .toast.show {
@@ -838,21 +926,24 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       body {
         padding: 10px;
-        padding-bottom: 70px;
+        padding-bottom: 68px;
       }
       .toolbar {
         padding: 10px 12px;
       }
       .paper-wrapper {
-        padding: 14px 10px 16px;
+        padding: 12px 10px 14px;
+      }
+      .v-sep {
+        display: none;
       }
       .floating-dock {
         top: auto;
-        bottom: 14px;
-        right: 14px;
+        bottom: 12px;
+        right: 12px;
         transform: none;
         flex-direction: row;
       }
@@ -865,12 +956,12 @@
     <!-- Row 1: Repeat Size & Actions -->
     <div class="toolbar-row">
       <div class="group">
-        <label class="label-text" for="repeatInput">রিপিট সাইজ:</label>
+        <label class="label-text" for="repeatInput">রিপিট সাইজ</label>
         <div class="repeat-input-wrap">
-          <input type="text" id="repeatInput" value="8×8" placeholder="যেমন: 8x8 বা ৮×৮" aria-label="Repeat Size" />
+          <input type="text" id="repeatInput" value="8×8" placeholder="8x8 বা ৮×৮" aria-label="Repeat Size" />
           <button class="primary" id="applySizeBtn">ঘর তৈরি</button>
         </div>
-        <div class="group" style="gap:4px;">
+        <div class="segmented" style="gap: 1px;">
           <button class="preset-btn" data-w="4" data-h="4">4×4</button>
           <button class="preset-btn" data-w="6" data-h="6">6×6</button>
           <button class="preset-btn is-active" data-w="8" data-h="8">8×8</button>
@@ -881,58 +972,96 @@
       </div>
 
       <div class="group">
-        <button id="undoBtn" title="Undo (Ctrl+Z)">↩ Undo</button>
-        <button id="redoBtn" title="Redo (Ctrl+Y)">↪ Redo</button>
-        <button id="clearBtn" class="danger-btn" title="এক ক্লিকে সব রিমুভ করুন">🗑 সব মুছুন</button>
-        <button id="saveHistoryBtn" title="হিস্ট্রিতে সেভ করুন">💾 সেভ</button>
-        <button id="exportBtn" title="PNG ছবি ডাউনলোড করুন">📷 ছবি</button>
-        <button id="themeBtn">🌙 ডার্ক</button>
+        <button id="undoBtn" title="Undo (Ctrl+Z)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+          Undo
+        </button>
+        <button id="redoBtn" title="Redo (Ctrl+Y)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+          Redo
+        </button>
+        <button id="clearBtn" class="danger-btn" title="এক ক্লিকে সব রিমুভ করুন">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          সব মুছুন
+        </button>
+        <span class="v-sep"></span>
+        <button id="saveHistoryBtn" title="হিস্ট্রিতে সেভ করুন">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          সেভ
+        </button>
+        <button id="exportBtn" title="PNG ছবি ডাউনলোড করুন">
+          <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          ছবি
+        </button>
+        <button id="themeBtn" title="হোয়াইট / ডার্ক মোড">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          ডার্ক
+        </button>
       </div>
     </div>
 
     <!-- Row 2: Main Tool Modes + Zoom -->
     <div class="mode-bar">
       <div class="group">
-        <span class="label-text">টুল:</span>
-        <button class="mode-btn is-active" data-mode="cross">✕ ক্রস (Weave)</button>
-        <button class="mode-btn" data-mode="cellborder">▢ সেল বর্ডার মার্ক</button>
-        <button class="mode-btn" data-mode="draw">✏️ ফ্রি পেন</button>
-        <button class="mode-btn" data-mode="pan">✋ স্ক্রল</button>
+        <span class="label-text">টুল</span>
+        <div class="segmented">
+          <button class="mode-btn is-active" data-mode="cross">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            ক্রস (Weave)
+          </button>
+          <button class="mode-btn" data-mode="cellborder">
+            <svg class="icon" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/></svg>
+            সেল বর্ডার
+          </button>
+          <button class="mode-btn" data-mode="draw">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            ফ্রি পেন
+          </button>
+          <button class="mode-btn" data-mode="pan">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+            স্ক্রল
+          </button>
+        </div>
       </div>
 
       <div class="zoom-controls" aria-label="Zoom controls">
-        <button id="zoomOutBtn" title="Zoom Out">➖</button>
+        <button id="zoomOutBtn" title="Zoom Out">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+        </button>
         <span class="zoom-label" id="zoomResetBtn" title="রিসেট ১০০%">100%</span>
-        <button id="zoomInBtn" title="Zoom In">➕</button>
+        <button id="zoomInBtn" title="Zoom In">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </button>
       </div>
     </div>
 
     <!-- Sub-bar 1: Cross Pens -->
     <div class="sub-bar visible" id="crossBar">
-      <span class="label-text">ক্রস কলম:</span>
+      <span class="label-text">ক্রস কলম</span>
       <button class="pen-btn is-active" data-pen="ink">
-        <span class="pen-swatch swatch-ink" style="color: var(--ink-x);">✕</span> কালো/সাদা
+        <span class="pen-swatch swatch-ink" style="color: var(--ink-x);">×</span> কালো/সাদা
       </button>
       <button class="pen-btn" data-pen="blue">
-        <span class="pen-swatch swatch-colored" style="color: #2563eb;">✕</span> নীল
+        <span class="pen-swatch swatch-colored" style="color: #2563eb;">×</span> নীল
       </button>
       <button class="pen-btn" data-pen="green">
-        <span class="pen-swatch swatch-colored" style="color: #16a34a;">✕</span> সবুজ
+        <span class="pen-swatch swatch-colored" style="color: #16a34a;">×</span> সবুজ
       </button>
       <button class="pen-btn" data-pen="amber">
-        <span class="pen-swatch swatch-colored" style="color: #d97706;">✕</span> হলুদ
+        <span class="pen-swatch swatch-colored" style="color: #d97706;">×</span> হলুদ
       </button>
       <button class="pen-btn" data-pen="red">
-        <span class="pen-swatch swatch-colored" style="color: #dc2626;">✕</span> লাল
+        <span class="pen-swatch swatch-colored" style="color: #dc2626;">×</span> লাল
       </button>
       <button class="pen-btn" data-pen="erase">
-        <span class="pen-swatch">◻</span> রাবার
+        <svg class="icon" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+        রাবার
       </button>
     </div>
 
     <!-- Sub-bar 2: Cell Border Highlight Colors -->
     <div class="sub-bar" id="cellBorderBar">
-      <span class="label-text">বর্ডার রং:</span>
+      <span class="label-text">বর্ডার রং</span>
       <button class="cell-bd-btn is-active" data-bd="red"><span class="cell-border-chip" style="border-color:#ef4444;"></span> লাল</button>
       <button class="cell-bd-btn" data-bd="blue"><span class="cell-border-chip" style="border-color:#2563eb;"></span> নীল</button>
       <button class="cell-bd-btn" data-bd="green"><span class="cell-border-chip" style="border-color:#16a34a;"></span> সবুজ</button>
@@ -940,13 +1069,13 @@
       <button class="cell-bd-btn" data-bd="purple"><span class="cell-border-chip" style="border-color:#9333ea;"></span> বেগুনি</button>
       <button class="cell-bd-btn" data-bd="cyan"><span class="cell-border-chip" style="border-color:#0891b2;"></span> আকাশী</button>
       <button class="cell-bd-btn" data-bd="bold"><span class="cell-border-chip" style="border-color:var(--ink-x);"></span> বোল্ড</button>
-      <button class="cell-bd-btn" data-bd="none">◻ বর্ডার মুছুন</button>
+      <button class="cell-bd-btn" data-bd="none">বর্ডার মুছুন</button>
       <button id="clearCellBdBtn" class="danger-btn" style="margin-left:auto;">সব মার্ক মুছুন</button>
     </div>
 
     <!-- Sub-bar 3: Freehand Draw Pen -->
     <div class="sub-bar" id="drawBar">
-      <span class="label-text">পেন:</span>
+      <span class="label-text">পেন</span>
       <button class="draw-pen-btn is-active" data-dcolor="ink"><span class="color-dot" style="background:var(--ink-x);"></span> কালো/সাদা</button>
       <button class="draw-pen-btn" data-dcolor="red"><span class="color-dot" style="background:#ef4444;"></span> লাল</button>
       <button class="draw-pen-btn" data-dcolor="blue"><span class="color-dot" style="background:#3b82f6;"></span> নীল</button>
@@ -954,12 +1083,18 @@
       <button class="draw-pen-btn" data-dcolor="amber"><span class="color-dot" style="background:#f59e0b;"></span> কমলা</button>
       <button class="draw-pen-btn" data-dcolor="purple"><span class="color-dot" style="background:#a855f7;"></span> বেগুনি</button>
       <div class="pen-size-wrap" title="পেনের মোটা সাইজ ঠিক করুন">
-        <span>সাইজ:</span>
-        <input type="range" id="penSizeRange" min="1.5" max="6" step="0.5" value="2.5" style="width: 74px;" />
+        <span>সাইজ</span>
+        <input type="range" id="penSizeRange" min="1.5" max="6" step="0.5" value="2.5" style="width: 68px;" />
         <span class="pen-size-val" id="penSizeVal">2.5</span>
       </div>
-      <button class="draw-pen-btn" data-dcolor="erase">🧽 ইরেজার</button>
-      <button id="drawUndoBtn" title="আঁকা আনডু করুন">↩ Undo</button>
+      <button class="draw-pen-btn" data-dcolor="erase">
+        <svg class="icon" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/></svg>
+        ইরেজার
+      </button>
+      <button id="drawUndoBtn" title="আঁকা আনডু করুন">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+        Undo
+      </button>
       <button id="clearDrawBtn" class="danger-btn" style="margin-left:auto;">সব দাগ মুছুন</button>
     </div>
   </div>
@@ -967,18 +1102,18 @@
   <!-- Main Paper Workspace -->
   <div class="paper-wrapper">
     <div class="paper-header">
-      <input type="text" id="designTitle" class="design-title-input" placeholder="ডিজাইনের নাম লিখুন (যেমন: 8×8 Diaper / Diamond)" />
+      <input type="text" id="designTitle" class="design-title-input" placeholder="ডিজাইনের নাম (যেমন: 8×8 Diaper / Diamond)" />
 
       <div class="axis-controls">
-        <label class="label-text" for="axisModeSelect">নাম্বারিং:</label>
+        <label class="label-text" for="axisModeSelect">নাম্বারিং</label>
         <select id="axisModeSelect" title="ডিজাইনের ধরন অনুযায়ী নাম্বারিং ও ৪-ভাগ দাগ">
           <option value="normal">সাধারণ (1, 2, 3...)</option>
           <option value="diamond">ডায়মন্ড (1..4 | 4..1)</option>
           <option value="diaper">ডায়াপার (1..4 | 4'..1')</option>
           <option value="quarters">৪ ভাগ দাগ (Huckaback)</option>
         </select>
-        <button id="autoDiamondBtn" style="display:none;" title="নিচে-বামের বেস ইউনিট থেকে বাকি ৩ ভাগ মিরর (Diamond) করুন">❖ মিরর (Diamond)</button>
-        <button id="autoDiaperBtn" style="display:none;" title="নিচে-বামের বেস ইউনিট থেকে বাকি ৩ ভাগ রিভার্স (Diaper) করুন">⇄ রিভার্স (Diaper)</button>
+        <button id="autoDiamondBtn" style="display:none;" title="নিচে-বামের বেস ইউনিট থেকে বাকি ৩ ভাগ মিরর (Diamond) করুন">মিরর (Diamond)</button>
+        <button id="autoDiaperBtn" style="display:none;" title="নিচে-বামের বেস ইউনিট থেকে বাকি ৩ ভাগ রিভার্স (Diaper) করুন">রিভার্স (Diaper)</button>
       </div>
     </div>
 
@@ -1002,29 +1137,49 @@
   <!-- Hidden-by-default Drafting & Lifting Trigger Bar -->
   <div class="plan-trigger-bar">
     <div class="group">
-      <span class="label-text">অটো প্ল্যান (হাইড করা):</span>
-      <span style="font-size: 12.5px; color: var(--muted);">আপনার আঁকা ডিজাইন অনুযায়ী তীরচিহ্নসহ অটোমেটিক তৈরি হবে</span>
+      <span class="label-text">অটো প্ল্যান</span>
+      <span style="font-size: 12px; color: var(--muted);">ডিজাইন অনুযায়ী তীরচিহ্নসহ অটোমেটিক ড্রাফটিং ও লিফটিং</span>
     </div>
     <div class="group">
-      <button id="openDraftBtn">📐 ড্রাফটিং দেখুন</button>
-      <button id="openLiftBtn">🪜 লিফটিং দেখুন</button>
-      <button class="primary" id="openFullPlanBtn">📋 ৩-বক্স প্ল্যান (তীরচিহ্নসহ)</button>
+      <button id="openDraftBtn">
+        <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="7" x="3" y="4" rx="1"/><path d="M3 16h18"/><path d="M7 16v4"/><path d="M12 16v4"/><path d="M17 16v4"/></svg>
+        ড্রাফটিং
+      </button>
+      <button id="openLiftBtn">
+        <svg class="icon" viewBox="0 0 24 24"><rect width="7" height="18" x="13" y="3" rx="1"/><path d="M4 7h4"/><path d="M4 12h4"/><path d="M4 17h4"/></svg>
+        লিফটিং
+      </button>
+      <button class="primary" id="openFullPlanBtn">
+        <svg class="icon" viewBox="0 0 24 24"><rect width="9" height="6" x="3" y="3" rx="1"/><rect width="9" height="9" x="3" y="12" rx="1"/><rect width="6" height="9" x="15" y="12" rx="1"/></svg>
+        ৩-বক্স প্ল্যান
+      </button>
     </div>
   </div>
 
   <!-- Floating Side Dock -->
   <div class="floating-dock">
-    <button class="dock-btn" id="stepsToggleBtn" title="ডিজাইনের স্টেপস দেখুন/লিখুন">⋮ স্টেপস</button>
-    <button class="dock-btn" id="historyToggleBtn" title="সেভ করা ডিজাইনের হিস্ট্রি">🗂️ হিস্ট্রি</button>
+    <button class="dock-btn" id="stepsToggleBtn" title="ডিজাইনের স্টেপস দেখুন/লিখুন">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+      স্টেপস
+    </button>
+    <button class="dock-btn" id="historyToggleBtn" title="সেভ করা ডিজাইনের হিস্ট্রি">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      হিস্ট্রি
+    </button>
   </div>
 
   <!-- Floating Steps Drawer -->
   <aside class="side-drawer" id="stepsDrawer" aria-label="Design Steps">
     <div class="drawer-header">
-      <span class="drawer-title">📝 ডিজাইনের স্টেপস</span>
+      <span class="drawer-title">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+        ডিজাইনের স্টেপস
+      </span>
       <div class="drawer-actions">
-        <button id="modeToggleBtn" title="লিখুন বা চেকলিস্ট দেখুন">☑ চেকলিস্ট</button>
-        <button id="closeStepsBtn" title="বন্ধ করুন">✕</button>
+        <button id="modeToggleBtn" title="লিখুন বা চেকলিস্ট দেখুন">চেকলিস্ট</button>
+        <button id="closeStepsBtn" title="বন্ধ করুন">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
     </div>
     <div class="drawer-body">
@@ -1039,14 +1194,19 @@
   <!-- Floating History Drawer -->
   <aside class="side-drawer" id="historyDrawer" aria-label="Saved Designs History">
     <div class="drawer-header">
-      <span class="drawer-title">🗂️ সেভ করা ডিজাইন হিস্ট্রি</span>
+      <span class="drawer-title">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        সেভ করা ডিজাইন হিস্ট্রি
+      </span>
       <div class="drawer-actions">
-        <button id="closeHistoryBtn" title="বন্ধ করুন">✕</button>
+        <button id="closeHistoryBtn" title="বন্ধ করুন">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
     </div>
     <div class="drawer-body" id="historyList"></div>
     <div class="drawer-footer">
-      উপরে "💾 সেভ" বাটনে ক্লিক করলে তারিখ ও সময়সহ ডিজাইন এখানে জমা হবে।
+      ওপরের "সেভ" বাটনে ক্লিক করলে তারিখ ও সময়সহ ডিজাইন এখানে জমা হবে।
     </div>
   </aside>
 
@@ -1061,8 +1221,14 @@
             <option value="straight">Straight Draft</option>
             <option value="skip">Skip Draft (4-Shaft)</option>
           </select>
-          <button id="exportPlanPngBtn" style="display:none;">📷 প্ল্যান সেভ</button>
-          <button id="closePlanModalBtn">✕ বন্ধ</button>
+          <button id="exportPlanPngBtn" style="display:none;">
+            <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            প্ল্যান সেভ
+          </button>
+          <button id="closePlanModalBtn">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            বন্ধ
+          </button>
         </div>
       </div>
       <div class="modal-body" id="planModalBody"></div>
@@ -1079,7 +1245,7 @@
       amber: '#d97706',
       purple: '#9333ea',
       cyan: '#0891b2',
-      bold: '#18181b'
+      bold: '#111113'
     };
 
     const BORDER_COLORS_DARK = {
@@ -1089,11 +1255,11 @@
       amber: '#fbbf24',
       purple: '#c084fc',
       cyan: '#22d3ee',
-      bold: '#f4f4f5'
+      bold: '#f4f4f6'
     };
 
     const DRAW_COLORS_LIGHT = {
-      ink: '#18181b',
+      ink: '#111113',
       red: '#ef4444',
       blue: '#2563eb',
       green: '#16a34a',
@@ -1102,7 +1268,7 @@
     };
 
     const DRAW_COLORS_DARK = {
-      ink: '#f4f4f5',
+      ink: '#f4f4f6',
       red: '#f87171',
       blue: '#60a5fa',
       green: '#4ade80',
@@ -1114,13 +1280,13 @@
       cols: 8,
       rows: 8,
       zoom: 1.0,
-      axisMode: 'normal',      // 'normal' | 'diamond' | 'diaper' | 'quarters'
-      customXLabels: {},       // { colIdx: string }
-      customYLabels: {},       // { rowIdx: string }
-      toolMode: 'cross',       // 'cross' | 'cellborder' | 'draw' | 'pan'
-      activePen: 'ink',        // 'ink' | 'blue' | 'green' | 'amber' | 'red' | 'erase'
-      activeCellBorder: 'red', // key in BORDER_COLORS_* or 'none'
-      activeDrawColor: 'ink',  // key in DRAW_COLORS_* or 'erase'
+      axisMode: 'normal',
+      customXLabels: {},
+      customYLabels: {},
+      toolMode: 'cross',
+      activePen: 'ink',
+      activeCellBorder: 'red',
+      activeDrawColor: 'ink',
       penWidth: 2.5,
       grid: [],
       borderGrid: [],
@@ -1131,8 +1297,8 @@
       drawMode: 'paint',
       checklistMode: false,
       checkedSteps: {},
-      currentPlanModal: null,  // 'draft' | 'lift' | 'full' | null
-      draftType: 'auto'        // 'auto' | 'straight' | 'skip'
+      currentPlanModal: null,
+      draftType: 'auto'
     };
 
     const repeatInput = document.getElementById('repeatInput');
@@ -1181,7 +1347,6 @@
     const historyList = document.getElementById('historyList');
     const toastEl = document.getElementById('toast');
 
-    // Plan Modal Elements
     const openDraftBtn = document.getElementById('openDraftBtn');
     const openLiftBtn = document.getElementById('openLiftBtn');
     const openFullPlanBtn = document.getElementById('openFullPlanBtn');
@@ -1287,7 +1452,6 @@
       });
     }
 
-    // Dynamic Axis Labels for Normal, Diamond, Diaper, Quarters (works for ANY N, even or odd!)
     function getAxisLabel(idx, total, isX) {
       const customMap = isX ? state.customXLabels : state.customYLabels;
       if (customMap && customMap[idx] !== undefined && customMap[idx] !== '') {
@@ -1300,7 +1464,7 @@
       if (idx < half) {
         return String(idx + 1);
       }
-      const mirrorIdx = total - 1 - idx; // 0-indexed from base
+      const mirrorIdx = total - 1 - idx;
       const num = mirrorIdx + 1;
       return state.axisMode === 'diaper' ? `${num}'` : String(num);
     }
@@ -1333,10 +1497,10 @@
     function renderGrid() {
       const cellSize = getCellSize();
       const fontSize = Math.max(10, Math.floor(cellSize * 0.56));
-      const labelFont = Math.max(10, Math.min(14, Math.floor(cellSize * 0.4)));
+      const labelFont = Math.max(10, Math.min(13.5, Math.floor(cellSize * 0.38)));
 
       const splitCol = hasSplitLines() ? Math.ceil(state.cols / 2) - 1 : -1;
-      const splitRow = hasSplitLines() ? Math.floor(state.rows / 2) : -1; // bottom half ends at splitRow
+      const splitRow = hasSplitLines() ? Math.floor(state.rows / 2) : -1;
 
       weaveGrid.style.gridTemplateColumns = `repeat(${state.cols}, ${cellSize}px)`;
       weaveGrid.style.gridTemplateRows = `repeat(${state.rows}, ${cellSize}px)`;
@@ -1390,7 +1554,6 @@
       renderOverlayStrokes();
     }
 
-    // Axis Mode & Diamond / Diaper Auto-Fill Helpers
     axisModeSelect.addEventListener('change', () => {
       state.axisMode = axisModeSelect.value;
       autoDiamondBtn.style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
@@ -1402,7 +1565,6 @@
       const baseCols = Math.ceil(state.cols / 2);
       const baseRows = Math.ceil(state.rows / 2);
 
-      // Copy bottom-left (0..baseRows-1, 0..baseCols-1) into other 3 quadrants
       for (let r = 0; r < state.rows; r++) {
         for (let c = 0; c < state.cols; c++) {
           if (r < baseRows && c < baseCols) continue;
@@ -1411,11 +1573,8 @@
           const srcVal = state.grid[srcR][srcC];
 
           if (!invertReverse) {
-            // Diamond: Mirror exact same marks
             state.grid[r][c] = srcVal;
           } else {
-            // Diaper: Reverse (Up->Down, Down->Up) when mirrored across one axis,
-            // and double-reversed (back to original) in top-right diagonal quadrant
             const flipH = c >= baseCols;
             const flipV = r >= baseRows;
             const shouldInvert = flipH !== flipV;
@@ -1425,13 +1584,12 @@
       }
       pushHistory();
       renderGrid();
-      showToast(invertReverse ? 'ডায়াপার (Reverse) ৪-ভাগ তৈরি হয়েছে!' : 'ডায়মন্ড (Mirror) ৪-ভাগ তৈরি হয়েছে!');
+      showToast(invertReverse ? 'ডায়াপার (Reverse) ৪-ভাগ তৈরি হয়েছে' : 'ডায়মন্ড (Mirror) ৪-ভাগ তৈরি হয়েছে');
     }
 
     autoDiamondBtn.addEventListener('click', () => fillQuadrants(false));
     autoDiaperBtn.addEventListener('click', () => fillQuadrants(true));
 
-    // Double-click axis label to set custom label (e.g., g, s, C, a, b)
     yAxis.addEventListener('dblclick', (e) => {
       const lab = e.target.closest('.y-label');
       if (!lab) return;
@@ -1561,7 +1719,6 @@
       }
     });
 
-    // Mode Switching
     function setToolMode(mode) {
       state.toolMode = mode;
       document.querySelectorAll('.mode-btn').forEach(b => {
@@ -1576,9 +1733,9 @@
       if (mode === 'cross') {
         footerHint.textContent = 'টিপস: মাউস/পেনে ক্লিক ও ড্র্যাগ করে × দিন। মোবাইলে আঙুল দিয়ে ট্যাপ করলে × বসবে, আর সোয়াইপ করলে স্ক্রল হবে।';
       } else if (mode === 'cellborder') {
-        footerHint.textContent = 'টিপস: ঘরের বর্ডার মার্ক করতে ক্লিক করুন। বাম বা নিচের নম্বরে ক্লিক করলে পুরো রো বা কলামের বর্ডার মার্ক হবে!';
+        footerHint.textContent = 'টিপস: ঘরের বর্ডার মার্ক করতে ক্লিক করুন। বাম বা নিচের নম্বরে ক্লিক করলে পুরো রো বা কলামের বর্ডার মার্ক হবে।';
       } else if (mode === 'draw') {
-        footerHint.textContent = 'টিপস: হুনিয়ন ট্যাবের পেন বা আঙুল দিয়ে ডিজাইনের ওপর আঁকুন। স্ক্রল করতে "✋ স্ক্রল" মোডে যান।';
+        footerHint.textContent = 'টিপস: হুনিয়ন ট্যাবের পেন বা আঙুল দিয়ে ডিজাইনের ওপর আঁকুন। স্ক্রল করতে "স্ক্রল" মোডে যান।';
       } else {
         footerHint.textContent = 'টিপস: এখন গ্রিডের যেকোনো জায়গায় হাত বা মাউস দিয়ে ধরে অনায়াসে স্ক্রল/মুভ করতে পারবেন।';
       }
@@ -1588,7 +1745,6 @@
       btn.addEventListener('click', () => setToolMode(btn.dataset.mode));
     });
 
-    // Cross Pen selection
     document.querySelectorAll('.pen-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.pen-btn').forEach(b => b.classList.remove('is-active'));
@@ -1597,7 +1753,6 @@
       });
     });
 
-    // Cell Border Color selection
     document.querySelectorAll('.cell-bd-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.cell-bd-btn').forEach(b => b.classList.remove('is-active'));
@@ -1613,7 +1768,6 @@
       showToast('সব সেলের বর্ডার মার্ক মুছে ফেলা হয়েছে');
     });
 
-    // Freehand Draw Pen selection & Size
     document.querySelectorAll('.draw-pen-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.draw-pen-btn').forEach(b => b.classList.remove('is-active'));
@@ -1634,7 +1788,6 @@
       showToast('পেনের সব দাগ মুছে ফেলা হয়েছে');
     });
 
-    // Grid Interaction (Cross Mode, Cell Border Mode, Smart Touch Swipe, & Pan Mode)
     let changedInStroke = false;
     let touchTapCandidate = null;
     let panDrag = null;
@@ -1797,7 +1950,6 @@
       finishGridStroke();
     });
 
-    // Whole Row & Whole Column Border Highlight via Axis Numbers
     let axisDragMode = null;
     let axisPaintColor = null;
     let axisChanged = false;
@@ -1880,7 +2032,6 @@
     xAxis.addEventListener('pointercancel', finishAxisDrag);
     xAxis.addEventListener('contextmenu', e => e.preventDefault());
 
-    // Freehand Draw Overlay Events
     let activeStroke = null;
     let isErasingDraw = false;
     let drawErasedAny = false;
@@ -1963,14 +2114,10 @@
     drawOverlay.addEventListener('pointerup', finishFreehandStroke);
     drawOverlay.addEventListener('pointercancel', finishFreehandStroke);
 
-    // =========================================================================
-    // AUTO DRAFTING & LIFTING ENGINE (Exact Textile Logic + Exam Arrows)
-    // =========================================================================
     function computeDraftAndLift(draftType) {
       const cols = state.cols;
       const rows = state.rows;
 
-      // Check if grid has any marks
       let hasAnyMark = false;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -1982,14 +2129,13 @@
         if (hasAnyMark) break;
       }
 
-      let draft = []; // draft[c] = shaft index (0-based, 0 = bottom frame #1)
+      let draft = [];
       let shafts = 0;
 
       if (!hasAnyMark || draftType === 'straight') {
         shafts = cols;
         for (let c = 0; c < cols; c++) draft.push(c);
       } else if (draftType === 'skip') {
-        // 4-frame skip draft for plain/matt, or falls back to grouping if > 2 unique patterns
         const sigMap = new Map();
         const minDraft = [];
         for (let c = 0; c < cols; c++) {
@@ -2001,9 +2147,8 @@
         if (sigMap.size <= 2) {
           shafts = 4;
           for (let c = 0; c < cols; c++) {
-            const base = minDraft[c]; // 0 or 1
+            const base = minDraft[c];
             const occ = Math.floor(c / 2) % 2;
-            // Standard 4-shaft skip order: 1, 3, 2, 4 (0, 2, 1, 3)
             draft.push(base === 0 ? (occ === 0 ? 0 : 1) : (occ === 0 ? 2 : 3));
           }
         } else {
@@ -2011,7 +2156,6 @@
           draft = minDraft;
         }
       } else {
-        // 'auto': Logical Minimum / Natural Draft (identical warp patterns share shaft)
         const sigMap = new Map();
         for (let c = 0; c < cols; c++) {
           let sig = '';
@@ -2022,7 +2166,6 @@
         shafts = sigMap.size;
       }
 
-      // Compute Lifting / Peg Plan: lift[r][s]
       const lift = Array.from({ length: rows }, () => Array(shafts).fill(false));
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -2038,14 +2181,14 @@
     function renderThreeBoxSVG(mode) {
       const { draft, shafts, lift, hasAnyMark } = computeDraftAndLift(state.draftType);
       const isDark = document.body.classList.contains('dark');
-      const bg = isDark ? '#121215' : '#ffffff';
-      const lineColor = isDark ? '#71717a' : '#52525b';
-      const outerColor = isDark ? '#a1a1aa' : '#18181b';
-      const textColor = isDark ? '#f4f4f5' : '#18181b';
+      const bg = isDark ? '#141417' : '#ffffff';
+      const lineColor = isDark ? '#6e6e78' : '#64646e';
+      const outerColor = isDark ? '#a1a1aa' : '#27272a';
+      const textColor = isDark ? '#f4f4f6' : '#111113';
       const arrowColor = isDark ? '#a1a1aa' : '#3f3f46';
 
       const markPalette = {
-        ink: isDark ? '#f4f4f5' : '#18181b',
+        ink: isDark ? '#f4f4f6' : '#111113',
         blue: isDark ? '#60a5fa' : '#2563eb',
         green: isDark ? '#4ade80' : '#16a34a',
         amber: isDark ? '#fbbf24' : '#d97706',
@@ -2077,7 +2220,6 @@
           }, titleTop);
         }
 
-        // Cells
         for (let r = 0; r < rowsCount; r++) {
           const y = oy + (rowsCount - 1 - r) * cell;
           if (getYLabel) {
@@ -2103,13 +2245,11 @@
           }
         }
 
-        // Outer box
         addEl('rect', {
           x: ox, y: oy, width: w, height: h,
           fill: 'none', stroke: outerColor, 'stroke-width': 1.5
         });
 
-        // X Labels
         if (getXLabel) {
           for (let c = 0; c < colsCount; c++) {
             addEl('text', {
@@ -2162,9 +2302,8 @@
           null
         );
       } else {
-        // FULL 3-BOX EXAM VIEW WITH ARROWS (Part-A Page 21 & 25 exact layout!)
-        const arrowGapV = 36; // vertical gap between Drafting (top) and Weave (bottom) for ↑ arrows
-        const arrowGapH = 44; // horizontal gap between Weave (left) and Lifting (right)
+        const arrowGapV = 36;
+        const arrowGapH = 44;
         const oxWeave = 46;
         const oyDraft = 34;
         const draftH = shafts * cell;
@@ -2184,7 +2323,6 @@
         svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
         addEl('rect', { x: 0, y: 0, width: totalW, height: totalH, fill: bg });
 
-        // Arrowhead marker
         const defs = document.createElementNS(svgNS, 'defs');
         const marker = document.createElementNS(svgNS, 'marker');
         marker.setAttribute('id', 'examArrow');
@@ -2200,7 +2338,6 @@
         defs.appendChild(marker);
         svg.appendChild(defs);
 
-        // 1. Drafting Plan (Top-Left)
         drawGridBox(
           oxWeave, oyDraft, state.cols, shafts,
           (r, c) => draft[c] === r,
@@ -2210,7 +2347,6 @@
           `Drafting Plan (${shafts} Shafts)`
         );
 
-        // 2. Weave Design (Bottom-Left)
         drawGridBox(
           oxWeave, oyWeave, state.cols, state.rows,
           (r, c) => state.grid[r][c],
@@ -2220,7 +2356,6 @@
           null
         );
 
-        // 3. Lifting Plan (Bottom-Right)
         drawGridBox(
           oxLift, oyLift, shafts, state.rows,
           (r, c) => lift[r][c],
@@ -2230,7 +2365,6 @@
           null
         );
 
-        // 4. Vertical Arrows (Weave -> Drafting: ↑)
         for (let c = 0; c < state.cols; c++) {
           const cx = oxWeave + c * cell + cell / 2;
           const yStart = oyWeave - 4;
@@ -2241,7 +2375,6 @@
           });
         }
 
-        // 5. Right-then-Down Arrows (Drafting shafts -> Lifting columns: ──┐↓)
         for (let s = 0; s < shafts; s++) {
           const sy = oyDraft + (shafts - 1 - s) * cell + cell / 2;
           const xStart = oxWeave + weaveW + 4;
@@ -2262,13 +2395,13 @@
       planModalBody.innerHTML = '';
 
       if (mode === 'draft') {
-        planModalTitle.textContent = '📐 অটো ড্রাফটিং প্ল্যান (Drafting Plan)';
+        planModalTitle.textContent = 'অটো ড্রাফটিং প্ল্যান (Drafting Plan)';
         exportPlanPngBtn.style.display = 'none';
       } else if (mode === 'lift') {
-        planModalTitle.textContent = '🪜 অটো লিফটিং / পেগ প্ল্যান (Lifting Plan)';
+        planModalTitle.textContent = 'অটো লিফটিং / পেগ প্ল্যান (Lifting Plan)';
         exportPlanPngBtn.style.display = 'none';
       } else {
-        planModalTitle.textContent = '📋 ৩-বক্স পরীক্ষার প্ল্যান (তীরচিহ্নসহ)';
+        planModalTitle.textContent = '৩-বক্স পরীক্ষার প্ল্যান (তীরচিহ্নসহ)';
         exportPlanPngBtn.style.display = 'inline-flex';
       }
 
@@ -2281,7 +2414,7 @@
       const info = document.createElement('div');
       info.className = 'modal-info';
       if (!hasAnyMark) {
-        info.textContent = 'আপনি এখনো ডিজাইনে কোনো × দেননি, তাই প্লেসহোল্ডার হিসেবে Straight দেখানো হচ্ছে। ডিজাইন আঁকলেই অটোমেটিক আপডেট হবে!';
+        info.textContent = 'আপনি এখনো ডিজাইনে কোনো × দেননি, তাই প্লেসহোল্ডার হিসেবে Straight দেখানো হচ্ছে। ডিজাইন আঁকলেই অটোমেটিক আপডেট হবে।';
       } else {
         info.textContent = `মোট হিল্ড ফ্রেম (Shafts) লাগবে: ${shafts}টি | ড্রাফট: ${draftTypeSelect.options[draftTypeSelect.selectedIndex].text}`;
       }
@@ -2336,14 +2469,12 @@
       img.src = url;
     });
 
-    // Presets
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         resizeGrid(parseInt(btn.dataset.w, 10), parseInt(btn.dataset.h, 10));
       });
     });
 
-    // Undo / Redo / Clear All
     function undo() {
       if (state.historyIndex > 0) {
         state.historyIndex--;
@@ -2391,16 +2522,16 @@
       }
     });
 
-    // Dark Mode Toggle
     themeBtn.addEventListener('click', () => {
       const isDark = document.body.classList.toggle('dark');
       themeBtn.classList.toggle('is-active', isDark);
-      themeBtn.textContent = isDark ? '☀️ হোয়াইট' : '🌙 ডার্ক';
+      themeBtn.innerHTML = isDark
+        ? '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg> হোয়াইট'
+        : '<svg class="icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> ডার্ক';
       renderGrid();
       if (state.currentPlanModal) openPlanModal(state.currentPlanModal);
     });
 
-    // Floating Drawers
     function syncDrawerButtons() {
       stepsToggleBtn.classList.toggle('is-active', stepsDrawer.classList.contains('open'));
       historyToggleBtn.classList.toggle('is-active', historyDrawer.classList.contains('open'));
@@ -2436,7 +2567,7 @@
         const empty = document.createElement('div');
         empty.style.color = 'var(--muted)';
         empty.style.fontSize = '13px';
-        empty.textContent = 'কোনো স্টেপ লেখা নেই। "✎ এডিট" এ ক্লিক করে লিখুন বা পেস্ট করুন।';
+        empty.textContent = 'কোনো স্টেপ লেখা নেই। "এডিট" এ ক্লিক করে লিখুন বা পেস্ট করুন।';
         stepsChecklist.appendChild(empty);
         return;
       }
@@ -2469,11 +2600,11 @@
         renderChecklist();
         stepsTextarea.classList.add('hidden');
         stepsChecklist.classList.add('active');
-        modeToggleBtn.textContent = '✎ এডিট';
+        modeToggleBtn.textContent = 'এডিট';
       } else {
         stepsChecklist.classList.remove('active');
         stepsTextarea.classList.remove('hidden');
-        modeToggleBtn.textContent = '☑ চেকলিস্ট';
+        modeToggleBtn.textContent = 'চেকলিস্ট';
       }
     });
 
@@ -2483,7 +2614,6 @@
       localStorage.setItem(SAVED_STEPS_KEY, stepsTextarea.value);
     });
 
-    // Saved Designs History
     const SAVED_DESIGNS_KEY = 'fsd_saved_designs_v1';
 
     function getSavedDesigns() {
@@ -2528,7 +2658,7 @@
       list.unshift(item);
       setSavedDesigns(list);
       if (historyDrawer.classList.contains('open')) renderSavedHistory();
-      showToast('ডিজাইন হিস্ট্রিতে সেভ হয়েছে!');
+      showToast('ডিজাইন হিস্ট্রিতে সেভ হয়েছে');
     });
 
     function renderSavedHistory() {
@@ -2541,7 +2671,7 @@
         empty.style.fontSize = '13px';
         empty.style.textAlign = 'center';
         empty.style.marginTop = '24px';
-        empty.textContent = 'এখনো কোনো ডিজাইন সেভ করা হয়নি। ওপরে "💾 সেভ" বাটনে ক্লিক করে সেভ করুন।';
+        empty.textContent = 'এখনো কোনো ডিজাইন সেভ করা হয়নি। ওপরে "সেভ" বাটনে ক্লিক করে সেভ করুন।';
         historyList.appendChild(empty);
         return;
       }
@@ -2566,7 +2696,7 @@
 
         const timeEl = document.createElement('div');
         timeEl.className = 'history-time';
-        timeEl.textContent = `🕒 ${item.savedAt}`;
+        timeEl.textContent = item.savedAt;
 
         const actions = document.createElement('div');
         actions.className = 'history-card-actions';
@@ -2619,7 +2749,6 @@
       });
     }
 
-    // Export clean PNG (includes axis mode, divider lines, cell borders, X marks, and freehand drawings)
     exportBtn.addEventListener('click', () => {
       const isDark = document.body.classList.contains('dark');
       const cellPx = 40;
@@ -2637,14 +2766,14 @@
       const ctx = canvas.getContext('2d');
       ctx.scale(2, 2);
 
-      ctx.fillStyle = isDark ? '#121215' : '#ffffff';
+      ctx.fillStyle = isDark ? '#141417' : '#ffffff';
       ctx.fillRect(0, 0, width, height);
 
-      const lineColor = isDark ? '#71717a' : '#52525b';
-      const outerColor = isDark ? '#a1a1aa' : '#3f3f46';
-      const textColor = isDark ? '#f4f4f5' : '#18181b';
+      const lineColor = isDark ? '#6e6e78' : '#64646e';
+      const outerColor = isDark ? '#a1a1aa' : '#27272a';
+      const textColor = isDark ? '#f4f4f6' : '#111113';
       const colors = {
-        ink: isDark ? '#f4f4f5' : '#18181b',
+        ink: isDark ? '#f4f4f6' : '#111113',
         blue: isDark ? '#60a5fa' : '#2563eb',
         green: isDark ? '#4ade80' : '#16a34a',
         amber: isDark ? '#fbbf24' : '#d97706',
@@ -2695,7 +2824,6 @@
         }
       }
 
-      // Bold quadrant split lines if active
       if (hasSplitLines()) {
         const splitCol = Math.ceil(state.cols / 2);
         const splitRow = Math.ceil(state.rows / 2);
@@ -2721,7 +2849,6 @@
       ctx.strokeStyle = outerColor;
       ctx.strokeRect(padLeft, padTop, state.cols * cellPx, state.rows * cellPx);
 
-      // Draw freehand strokes
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       state.strokes.forEach(stroke => {
