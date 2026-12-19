@@ -64,7 +64,7 @@
 
     .toolbar {
       width: 100%;
-      max-width: 900px;
+      max-width: 940px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -102,24 +102,24 @@
       gap: 6px;
     }
 
-    input[type="text"], textarea {
+    input[type="text"], textarea, select {
       background: var(--paper);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 7px;
       padding: 6px 10px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       outline: none;
       font-family: inherit;
     }
 
     #repeatInput {
-      width: 105px;
+      width: 96px;
       text-align: center;
     }
 
-    input[type="text"]:focus, textarea:focus {
+    input[type="text"]:focus, textarea:focus, select:focus {
       border-color: var(--text);
     }
 
@@ -303,28 +303,31 @@
     /* Paper Canvas Area */
     .paper-wrapper {
       width: 100%;
-      max-width: 900px;
+      max-width: 940px;
       background: var(--paper);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px 16px 22px;
+      padding: 18px 16px 20px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       position: relative;
     }
 
     .paper-header {
       width: 100%;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .design-title-input {
-      width: 100%;
+      flex: 1;
+      min-width: 200px;
       max-width: 380px;
       text-align: center;
       border: none !important;
@@ -333,6 +336,15 @@
       font-size: 16px !important;
       padding: 4px 8px !important;
       background: transparent !important;
+      margin: 0 auto;
+    }
+
+    .axis-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      justify-content: center;
     }
 
     .grid-scroll-area {
@@ -395,12 +407,21 @@
       align-items: center;
       justify-content: flex-end;
       width: 100%;
+      position: sticky;
+      left: 0;
+      bottom: 0;
+      z-index: 16;
+      background: var(--paper);
     }
 
     .x-axis {
       display: flex;
       flex-direction: row;
       padding-top: 6px;
+      position: sticky;
+      bottom: 0;
+      z-index: 14;
+      background: var(--paper);
     }
 
     .x-label {
@@ -456,6 +477,15 @@
       border-bottom: 1.5px solid var(--grid-outer);
     }
 
+    /* Bold Quadrant Divider Lines for Diamond / Diaper / 4-Part */
+    .cell.split-right {
+      border-right: 2.5px solid var(--grid-outer);
+    }
+
+    .cell.split-bottom {
+      border-bottom: 2.5px solid var(--grid-outer);
+    }
+
     .cell:hover {
       outline: 2px solid rgba(113, 113, 122, 0.38);
       outline-offset: -2px;
@@ -493,6 +523,22 @@
       font-size: 12px;
       color: var(--muted);
       text-align: center;
+    }
+
+    /* Hidden-by-default Drafting & Lifting Trigger Bar */
+    .plan-trigger-bar {
+      width: 100%;
+      max-width: 940px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     /* Floating Side Controls (Steps & History) */
@@ -687,6 +733,69 @@
       border-top: 1px solid var(--border);
     }
 
+    /* Popup Modal for Drafting / Lifting / 3-Box Plan */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      z-index: 1100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--paper);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 96vw;
+      max-height: 92vh;
+      width: auto;
+      min-width: min(360px, 94vw);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-info {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
     .toast {
       position: fixed;
       bottom: 20px;
@@ -713,12 +822,13 @@
     @media (max-width: 600px) {
       body {
         padding: 10px;
+        padding-bottom: 70px;
       }
       .toolbar {
         padding: 10px 12px;
       }
       .paper-wrapper {
-        padding: 14px 10px 18px;
+        padding: 14px 10px 16px;
       }
       .floating-dock {
         top: auto;
@@ -747,6 +857,7 @@
           <button class="preset-btn is-active" data-w="8" data-h="8">8×8</button>
           <button class="preset-btn" data-w="10" data-h="10">10×10</button>
           <button class="preset-btn" data-w="16" data-h="16">16×16</button>
+          <button class="preset-btn" data-w="20" data-h="20">20×20</button>
         </div>
       </div>
 
@@ -834,9 +945,22 @@
     </div>
   </div>
 
+  <!-- Main Paper Workspace -->
   <div class="paper-wrapper">
     <div class="paper-header">
-      <input type="text" id="designTitle" class="design-title-input" placeholder="ডিজাইনের নাম লিখুন (যেমন: 8×8 Twill / Honeycomb)" />
+      <input type="text" id="designTitle" class="design-title-input" placeholder="ডিজাইনের নাম লিখুন (যেমন: 8×8 Diaper / Diamond)" />
+
+      <div class="axis-controls">
+        <label class="label-text" for="axisModeSelect">নাম্বারিং:</label>
+        <select id="axisModeSelect" title="ডিজাইনের ধরন অনুযায়ী নাম্বারিং ও ৪-ভাগ দাগ">
+          <option value="normal">সাধারণ (1, 2, 3...)</option>
+          <option value="diamond">ডায়মন্ড (1..4 | 4..1)</option>
+          <option value="diaper">ডায়াপার (1..4 | 4'..1')</option>
+          <option value="quarters">৪ ভাগ দাগ (Huckaback)</option>
+        </select>
+        <button id="autoDiamondBtn" style="display:none;" title="নিচে-বামের বেস ইউনিট থেকে বাকি ৩ ভাগ মিরর (Diamond) করুন">❖ মিরর (Diamond)</button>
+        <button id="autoDiaperBtn" style="display:none;" title="নিচে-বামের বেস ইউনিট থেকে বাকি ৩ ভাগ রিভার্স (Diaper) করুন">⇄ রিভার্স (Diaper)</button>
+      </div>
     </div>
 
     <div class="grid-scroll-area" id="gridScrollArea">
@@ -852,7 +976,20 @@
     </div>
 
     <div class="footer-hint" id="footerHint">
-      টিপস: ঘরে ক্লিক/ড্র্যাগ করে × দিন। একই ঘরে আবার ক্লিক করলে মুছে যাবে। বাম বা নিচের নম্বরে ক্লিক/ড্র্যাগ করলে পুরো রো/কলাম মার্ক হবে।
+      টিপস: মাউস/পেনে ক্লিক ও ড্র্যাগ করে × দিন। মোবাইলে আঙুল দিয়ে ট্যাপ করলে × বসবে, আর সোয়াইপ করলে স্ক্রল হবে।
+    </div>
+  </div>
+
+  <!-- Hidden-by-default Drafting & Lifting Trigger Bar -->
+  <div class="plan-trigger-bar">
+    <div class="group">
+      <span class="label-text">অটো প্ল্যান (হাইড করা):</span>
+      <span style="font-size: 12.5px; color: var(--muted);">আপনার আঁকা ডিজাইন অনুযায়ী তীরচিহ্নসহ অটোমেটিক তৈরি হবে</span>
+    </div>
+    <div class="group">
+      <button id="openDraftBtn">📐 ড্রাফটিং দেখুন</button>
+      <button id="openLiftBtn">🪜 লিফটিং দেখুন</button>
+      <button class="primary" id="openFullPlanBtn">📋 ৩-বক্স প্ল্যান (তীরচিহ্নসহ)</button>
     </div>
   </div>
 
@@ -893,6 +1030,25 @@
       উপরে "💾 সেভ" বাটনে ক্লিক করলে তারিখ ও সময়সহ ডিজাইন এখানে জমা হবে।
     </div>
   </aside>
+
+  <!-- Drafting / Lifting / 3-Box Plan Popup Modal -->
+  <div class="modal-backdrop" id="planModalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title" id="planModalTitle">ড্রাফটিং প্ল্যান</span>
+        <div class="group">
+          <select id="draftTypeSelect" title="ড্রাফটিং পদ্ধতি">
+            <option value="auto">Auto (ডিজাইনের লজিক)</option>
+            <option value="straight">Straight Draft</option>
+            <option value="skip">Skip Draft (4-Shaft)</option>
+          </select>
+          <button id="exportPlanPngBtn" style="display:none;">📷 প্ল্যান সেভ</button>
+          <button id="closePlanModalBtn">✕ বন্ধ</button>
+        </div>
+      </div>
+      <div class="modal-body" id="planModalBody"></div>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 
@@ -939,20 +1095,25 @@
       cols: 8,
       rows: 8,
       zoom: 1.0,
-      toolMode: 'cross',       // 'cross' | 'cellborder' | 'draw'
+      axisMode: 'normal',      // 'normal' | 'diamond' | 'diaper' | 'quarters'
+      customXLabels: {},       // { colIdx: string }
+      customYLabels: {},       // { rowIdx: string }
+      toolMode: 'cross',       // 'cross' | 'cellborder' | 'draw' | 'pan'
       activePen: 'ink',        // 'ink' | 'blue' | 'green' | 'amber' | 'red' | 'erase'
       activeCellBorder: 'red', // key in BORDER_COLORS_* or 'none'
       activeDrawColor: 'ink',  // key in DRAW_COLORS_* or 'erase'
       penWidth: 2.5,
       grid: [],
       borderGrid: [],
-      strokes: [],             // [{ colorKey, width, points: [{ cx, cy }] }]
+      strokes: [],
       history: [],
       historyIndex: -1,
       isDrawing: false,
       drawMode: 'paint',
       checklistMode: false,
-      checkedSteps: {}
+      checkedSteps: {},
+      currentPlanModal: null,  // 'draft' | 'lift' | 'full' | null
+      draftType: 'auto'        // 'auto' | 'straight' | 'skip'
     };
 
     const repeatInput = document.getElementById('repeatInput');
@@ -971,6 +1132,10 @@
     const exportBtn = document.getElementById('exportBtn');
     const designTitle = document.getElementById('designTitle');
     const footerHint = document.getElementById('footerHint');
+
+    const axisModeSelect = document.getElementById('axisModeSelect');
+    const autoDiamondBtn = document.getElementById('autoDiamondBtn');
+    const autoDiaperBtn = document.getElementById('autoDiaperBtn');
 
     const crossBar = document.getElementById('crossBar');
     const cellBorderBar = document.getElementById('cellBorderBar');
@@ -996,6 +1161,17 @@
     const stepsChecklist = document.getElementById('stepsChecklist');
     const historyList = document.getElementById('historyList');
     const toastEl = document.getElementById('toast');
+
+    // Plan Modal Elements
+    const openDraftBtn = document.getElementById('openDraftBtn');
+    const openLiftBtn = document.getElementById('openLiftBtn');
+    const openFullPlanBtn = document.getElementById('openFullPlanBtn');
+    const planModalBackdrop = document.getElementById('planModalBackdrop');
+    const planModalTitle = document.getElementById('planModalTitle');
+    const planModalBody = document.getElementById('planModalBody');
+    const draftTypeSelect = document.getElementById('draftTypeSelect');
+    const exportPlanPngBtn = document.getElementById('exportPlanPngBtn');
+    const closePlanModalBtn = document.getElementById('closePlanModalBtn');
 
     let toastTimer = null;
     function showToast(msg) {
@@ -1077,7 +1253,7 @@
     zoomOutBtn.addEventListener('click', () => setZoom(state.zoom - 0.15));
     zoomResetBtn.addEventListener('click', () => setZoom(1.0));
 
-    document.getElementById('gridScrollArea').addEventListener('wheel', (e) => {
+    gridScrollArea.addEventListener('wheel', (e) => {
       if (e.ctrlKey) {
         e.preventDefault();
         setZoom(state.zoom + (e.deltaY < 0 ? 0.1 : -0.1));
@@ -1090,6 +1266,28 @@
         const h = parseInt(btn.dataset.h, 10);
         btn.classList.toggle('is-active', w === state.cols && h === state.rows);
       });
+    }
+
+    // Dynamic Axis Labels for Normal, Diamond, Diaper, Quarters (works for ANY N, even or odd!)
+    function getAxisLabel(idx, total, isX) {
+      const customMap = isX ? state.customXLabels : state.customYLabels;
+      if (customMap && customMap[idx] !== undefined && customMap[idx] !== '') {
+        return customMap[idx];
+      }
+      if (state.axisMode === 'normal' || state.axisMode === 'quarters') {
+        return String(idx + 1);
+      }
+      const half = Math.ceil(total / 2);
+      if (idx < half) {
+        return String(idx + 1);
+      }
+      const mirrorIdx = total - 1 - idx; // 0-indexed from base
+      const num = mirrorIdx + 1;
+      return state.axisMode === 'diaper' ? `${num}'` : String(num);
+    }
+
+    function hasSplitLines() {
+      return state.axisMode === 'diamond' || state.axisMode === 'diaper' || state.axisMode === 'quarters';
     }
 
     function getCellBorderColor(bdKey) {
@@ -1118,6 +1316,9 @@
       const fontSize = Math.max(10, Math.floor(cellSize * 0.56));
       const labelFont = Math.max(10, Math.min(14, Math.floor(cellSize * 0.4)));
 
+      const splitCol = hasSplitLines() ? Math.ceil(state.cols / 2) - 1 : -1;
+      const splitRow = hasSplitLines() ? Math.floor(state.rows / 2) : -1; // bottom half ends at splitRow
+
       weaveGrid.style.gridTemplateColumns = `repeat(${state.cols}, ${cellSize}px)`;
       weaveGrid.style.gridTemplateRows = `repeat(${state.rows}, ${cellSize}px)`;
 
@@ -1131,8 +1332,8 @@
         yLab.dataset.row = r;
         yLab.style.height = `${cellSize}px`;
         yLab.style.fontSize = `${labelFont}px`;
-        yLab.textContent = r + 1;
-        yLab.title = `রো ${r + 1} (পুরো রো-র বর্ডার মার্ক করতে ক্লিক বা ড্র্যাগ করুন)`;
+        yLab.textContent = getAxisLabel(r, state.rows, false);
+        yLab.title = `রো ${r + 1} (ডাবল-ক্লিক: নাম্বার বদলান | সেল-বর্ডার মোডে ক্লিক: পুরো রো মার্ক)`;
         yAxis.appendChild(yLab);
 
         for (let c = 0; c < state.cols; c++) {
@@ -1140,6 +1341,9 @@
           cell.className = 'cell';
           if (c === state.cols - 1) cell.classList.add('last-col');
           if (r === 0) cell.classList.add('last-row');
+          if (c === splitCol && c < state.cols - 1) cell.classList.add('split-right');
+          if (r === splitRow && r > 0) cell.classList.add('split-bottom');
+
           cell.dataset.r = r;
           cell.dataset.c = c;
           cell.style.width = `${cellSize}px`;
@@ -1157,8 +1361,8 @@
         xLab.dataset.col = c;
         xLab.style.width = `${cellSize}px`;
         xLab.style.fontSize = `${labelFont}px`;
-        xLab.textContent = c + 1;
-        xLab.title = `কলাম ${c + 1} (পুরো কলামের বর্ডার মার্ক করতে ক্লিক বা ড্র্যাগ করুন)`;
+        xLab.textContent = getAxisLabel(c, state.cols, true);
+        xLab.title = `কলাম ${c + 1} (ডাবল-ক্লিক: নাম্বার বদলান | সেল-বর্ডার মোডে ক্লিক: পুরো কলাম মার্ক)`;
         xAxis.appendChild(xLab);
       }
 
@@ -1166,6 +1370,72 @@
       updatePresetHighlight();
       renderOverlayStrokes();
     }
+
+    // Axis Mode & Diamond / Diaper Auto-Fill Helpers
+    axisModeSelect.addEventListener('change', () => {
+      state.axisMode = axisModeSelect.value;
+      autoDiamondBtn.style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
+      autoDiaperBtn.style.display = state.axisMode === 'diaper' ? 'inline-flex' : 'none';
+      renderGrid();
+    });
+
+    function fillQuadrants(invertReverse) {
+      const baseCols = Math.ceil(state.cols / 2);
+      const baseRows = Math.ceil(state.rows / 2);
+
+      // Copy bottom-left (0..baseRows-1, 0..baseCols-1) into other 3 quadrants
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          if (r < baseRows && c < baseCols) continue;
+          const srcR = r < baseRows ? r : (state.rows - 1 - r);
+          const srcC = c < baseCols ? c : (state.cols - 1 - c);
+          const srcVal = state.grid[srcR][srcC];
+
+          if (!invertReverse) {
+            // Diamond: Mirror exact same marks
+            state.grid[r][c] = srcVal;
+          } else {
+            // Diaper: Reverse (Up->Down, Down->Up) when mirrored across one axis,
+            // and double-reversed (back to original) in top-right diagonal quadrant
+            const flipH = c >= baseCols;
+            const flipV = r >= baseRows;
+            const shouldInvert = flipH !== flipV;
+            state.grid[r][c] = shouldInvert ? (srcVal ? null : 'ink') : srcVal;
+          }
+        }
+      }
+      pushHistory();
+      renderGrid();
+      showToast(invertReverse ? 'ডায়াপার (Reverse) ৪-ভাগ তৈরি হয়েছে!' : 'ডায়মন্ড (Mirror) ৪-ভাগ তৈরি হয়েছে!');
+    }
+
+    autoDiamondBtn.addEventListener('click', () => fillQuadrants(false));
+    autoDiaperBtn.addEventListener('click', () => fillQuadrants(true));
+
+    // Double-click axis label to set custom label (e.g., g, s, C, a, b)
+    yAxis.addEventListener('dblclick', (e) => {
+      const lab = e.target.closest('.y-label');
+      if (!lab) return;
+      const r = parseInt(lab.dataset.row, 10);
+      const val = prompt(`রো ${r + 1}-এর কাস্টম লেবেল লিখুন (খালি রাখলে আগের মতো হবে):`, state.customYLabels[r] || '');
+      if (val !== null) {
+        if (val.trim() === '') delete state.customYLabels[r];
+        else state.customYLabels[r] = val.trim();
+        renderGrid();
+      }
+    });
+
+    xAxis.addEventListener('dblclick', (e) => {
+      const lab = e.target.closest('.x-label');
+      if (!lab) return;
+      const c = parseInt(lab.dataset.col, 10);
+      const val = prompt(`কলাম ${c + 1}-এর কাস্টম লেবেল লিখুন (যেমন: g, s, C — খালি রাখলে আগের মতো হবে):`, state.customXLabels[c] || '');
+      if (val !== null) {
+        if (val.trim() === '') delete state.customXLabels[c];
+        else state.customXLabels[c] = val.trim();
+        renderGrid();
+      }
+    });
 
     function renderOverlayStrokes() {
       const cellSize = getCellSize();
@@ -1248,6 +1518,8 @@
       state.rows = r;
       state.grid = nextGrid;
       state.borderGrid = nextBd;
+      state.customXLabels = {};
+      state.customYLabels = {};
       pushHistory();
       renderGrid();
     }
@@ -1354,25 +1626,20 @@
       if (state.toolMode === 'cross') {
         const current = state.grid[r][c];
         if (button === 2 || button === 5) {
-          if (current !== null) {
-            return updateCellMark(r, c, null);
-          } else {
-            const pen = state.activePen === 'erase' ? 'ink' : state.activePen;
-            return updateCellMark(r, c, pen);
-          }
+          if (current !== null) return updateCellMark(r, c, null);
+          const pen = state.activePen === 'erase' ? 'ink' : state.activePen;
+          return updateCellMark(r, c, pen);
         }
         if (state.activePen === 'erase' || current === state.activePen) {
           return updateCellMark(r, c, null);
-        } else {
-          return updateCellMark(r, c, state.activePen);
         }
+        return updateCellMark(r, c, state.activePen);
       } else if (state.toolMode === 'cellborder') {
         const currentBd = state.borderGrid[r][c];
         if (button === 2 || state.activeCellBorder === 'none' || currentBd === state.activeCellBorder) {
           return updateCellBorder(r, c, null);
-        } else {
-          return updateCellBorder(r, c, state.activeCellBorder);
         }
+        return updateCellBorder(r, c, state.activeCellBorder);
       }
       return false;
     }
@@ -1380,7 +1647,6 @@
     weaveGrid.addEventListener('pointerdown', (e) => {
       if (state.toolMode === 'draw') return;
 
-      // Pan mode: drag with mouse/pen/touch to scroll
       if (state.toolMode === 'pan') {
         if (e.pointerType !== 'touch') {
           e.preventDefault();
@@ -1401,7 +1667,6 @@
       const r = parseInt(cell.dataset.r, 10);
       const c = parseInt(cell.dataset.c, 10);
 
-      // For finger touch: allow native swipe/scroll; only toggle cell on a clean tap!
       if (e.pointerType === 'touch') {
         touchTapCandidate = {
           id: e.pointerId,
@@ -1414,7 +1679,6 @@
         return;
       }
 
-      // Mouse & Huion Graphics Tablet Pen: instant paint/drag
       e.preventDefault();
       try { weaveGrid.setPointerCapture(e.pointerId); } catch (_) {}
 
@@ -1536,6 +1800,7 @@
     }
 
     yAxis.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' && state.toolMode !== 'cellborder') return;
       const lab = e.target.closest('.y-label');
       if (!lab) return;
       e.preventDefault();
@@ -1569,6 +1834,7 @@
     yAxis.addEventListener('contextmenu', e => e.preventDefault());
 
     xAxis.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' && state.toolMode !== 'cellborder') return;
       const lab = e.target.closest('.x-label');
       if (!lab) return;
       e.preventDefault();
@@ -1595,7 +1861,7 @@
     xAxis.addEventListener('pointercancel', finishAxisDrag);
     xAxis.addEventListener('contextmenu', e => e.preventDefault());
 
-    // Freehand Draw Overlay Events (Huion Pen & Mouse)
+    // Freehand Draw Overlay Events
     let activeStroke = null;
     let isErasingDraw = false;
     let drawErasedAny = false;
@@ -1678,6 +1944,376 @@
     drawOverlay.addEventListener('pointerup', finishFreehandStroke);
     drawOverlay.addEventListener('pointercancel', finishFreehandStroke);
 
+    // =========================================================================
+    // AUTO DRAFTING & LIFTING ENGINE (Exact Textile Logic + Exam Arrows)
+    // =========================================================================
+    function computeDraftAndLift(draftType) {
+      const cols = state.cols;
+      const rows = state.rows;
+
+      // Check if grid has any marks
+      let hasAnyMark = false;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (state.grid[r][c] !== null) {
+            hasAnyMark = true;
+            break;
+          }
+        }
+        if (hasAnyMark) break;
+      }
+
+      let draft = []; // draft[c] = shaft index (0-based, 0 = bottom frame #1)
+      let shafts = 0;
+
+      if (!hasAnyMark || draftType === 'straight') {
+        shafts = cols;
+        for (let c = 0; c < cols; c++) draft.push(c);
+      } else if (draftType === 'skip') {
+        // 4-frame skip draft for plain/matt, or falls back to grouping if > 2 unique patterns
+        const sigMap = new Map();
+        const minDraft = [];
+        for (let c = 0; c < cols; c++) {
+          let sig = '';
+          for (let r = 0; r < rows; r++) sig += state.grid[r][c] !== null ? '1' : '0';
+          if (!sigMap.has(sig)) sigMap.set(sig, sigMap.size);
+          minDraft.push(sigMap.get(sig));
+        }
+        if (sigMap.size <= 2) {
+          shafts = 4;
+          for (let c = 0; c < cols; c++) {
+            const base = minDraft[c]; // 0 or 1
+            const occ = Math.floor(c / 2) % 2;
+            // Standard 4-shaft skip order: 1, 3, 2, 4 (0, 2, 1, 3)
+            draft.push(base === 0 ? (occ === 0 ? 0 : 1) : (occ === 0 ? 2 : 3));
+          }
+        } else {
+          shafts = sigMap.size;
+          draft = minDraft;
+        }
+      } else {
+        // 'auto': Logical Minimum / Natural Draft (identical warp patterns share shaft)
+        const sigMap = new Map();
+        for (let c = 0; c < cols; c++) {
+          let sig = '';
+          for (let r = 0; r < rows; r++) sig += state.grid[r][c] !== null ? '1' : '0';
+          if (!sigMap.has(sig)) sigMap.set(sig, sigMap.size);
+          draft.push(sigMap.get(sig));
+        }
+        shafts = sigMap.size;
+      }
+
+      // Compute Lifting / Peg Plan: lift[r][s]
+      const lift = Array.from({ length: rows }, () => Array(shafts).fill(false));
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (state.grid[r][c] !== null) {
+            lift[r][draft[c]] = true;
+          }
+        }
+      }
+
+      return { draft, shafts, lift, hasAnyMark };
+    }
+
+    function renderThreeBoxSVG(mode) {
+      const { draft, shafts, lift, hasAnyMark } = computeDraftAndLift(state.draftType);
+      const isDark = document.body.classList.contains('dark');
+      const bg = isDark ? '#121215' : '#ffffff';
+      const lineColor = isDark ? '#71717a' : '#52525b';
+      const outerColor = isDark ? '#a1a1aa' : '#18181b';
+      const textColor = isDark ? '#f4f4f5' : '#18181b';
+      const arrowColor = isDark ? '#a1a1aa' : '#3f3f46';
+
+      const markPalette = {
+        ink: isDark ? '#f4f4f5' : '#18181b',
+        blue: isDark ? '#60a5fa' : '#2563eb',
+        green: isDark ? '#4ade80' : '#16a34a',
+        amber: isDark ? '#fbbf24' : '#d97706',
+        red: isDark ? '#f87171' : '#dc2626'
+      };
+
+      const maxDim = mode === 'full' ? (state.cols + shafts) : Math.max(state.cols, shafts, state.rows);
+      const cell = maxDim > 22 ? 22 : (maxDim > 14 ? 26 : 30);
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+
+      function addEl(tag, attrs, textContent) {
+        const el = document.createElementNS(svgNS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        if (textContent !== undefined) el.textContent = textContent;
+        svg.appendChild(el);
+        return el;
+      }
+
+      function drawGridBox(ox, oy, colsCount, rowsCount, getMark, getXLabel, getYLabel, titleBottom, titleTop) {
+        const w = colsCount * cell;
+        const h = rowsCount * cell;
+
+        if (titleTop) {
+          addEl('text', {
+            x: ox + w / 2, y: oy - 10,
+            'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: textColor
+          }, titleTop);
+        }
+
+        // Cells
+        for (let r = 0; r < rowsCount; r++) {
+          const y = oy + (rowsCount - 1 - r) * cell;
+          if (getYLabel) {
+            addEl('text', {
+              x: ox - 7, y: y + cell / 2 + 4,
+              'text-anchor': 'end', 'font-size': 11, 'font-weight': 600, fill: textColor
+            }, getYLabel(r));
+          }
+          for (let c = 0; c < colsCount; c++) {
+            const x = ox + c * cell;
+            addEl('rect', {
+              x, y, width: cell, height: cell,
+              fill: 'none', stroke: lineColor, 'stroke-width': 1
+            });
+            const m = getMark(r, c);
+            if (m) {
+              addEl('text', {
+                x: x + cell / 2, y: y + cell / 2 + cell * 0.2,
+                'text-anchor': 'middle', 'font-size': Math.round(cell * 0.62), 'font-weight': 700,
+                fill: typeof m === 'string' ? (markPalette[m] || textColor) : textColor
+              }, '×');
+            }
+          }
+        }
+
+        // Outer box
+        addEl('rect', {
+          x: ox, y: oy, width: w, height: h,
+          fill: 'none', stroke: outerColor, 'stroke-width': 1.5
+        });
+
+        // X Labels
+        if (getXLabel) {
+          for (let c = 0; c < colsCount; c++) {
+            addEl('text', {
+              x: ox + c * cell + cell / 2, y: oy + h + 15,
+              'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600, fill: textColor
+            }, getXLabel(c));
+          }
+        }
+
+        if (titleBottom) {
+          addEl('text', {
+            x: ox + w / 2, y: oy + h + (getXLabel ? 34 : 18),
+            'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: textColor
+          }, titleBottom);
+        }
+      }
+
+      if (mode === 'draft') {
+        const ox = 42, oy = 32;
+        const totalW = ox + state.cols * cell + 24;
+        const totalH = oy + shafts * cell + 46;
+        svg.setAttribute('width', totalW);
+        svg.setAttribute('height', totalH);
+        svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+        addEl('rect', { x: 0, y: 0, width: totalW, height: totalH, fill: bg });
+
+        drawGridBox(
+          ox, oy, state.cols, shafts,
+          (r, c) => draft[c] === r,
+          (c) => getAxisLabel(c, state.cols, true),
+          (r) => String(r + 1),
+          `Drafting Plan (${shafts} Heald Shafts)`,
+          null
+        );
+      } else if (mode === 'lift') {
+        const ox = 42, oy = 32;
+        const totalW = ox + shafts * cell + 24;
+        const totalH = oy + state.rows * cell + 46;
+        svg.setAttribute('width', totalW);
+        svg.setAttribute('height', totalH);
+        svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+        addEl('rect', { x: 0, y: 0, width: totalW, height: totalH, fill: bg });
+
+        drawGridBox(
+          ox, oy, shafts, state.rows,
+          (r, c) => lift[r][c],
+          (c) => String(c + 1),
+          (r) => getAxisLabel(r, state.rows, false),
+          `Lifting / Peg Plan (${shafts}×${state.rows})`,
+          null
+        );
+      } else {
+        // FULL 3-BOX EXAM VIEW WITH ARROWS (Part-A Page 21 & 25 exact layout!)
+        const arrowGapV = 36; // vertical gap between Drafting (top) and Weave (bottom) for ↑ arrows
+        const arrowGapH = 44; // horizontal gap between Weave (left) and Lifting (right)
+        const oxWeave = 46;
+        const oyDraft = 34;
+        const draftH = shafts * cell;
+        const weaveW = state.cols * cell;
+        const weaveH = state.rows * cell;
+        const liftW = shafts * cell;
+
+        const oyWeave = oyDraft + draftH + arrowGapV;
+        const oxLift = oxWeave + weaveW + arrowGapH;
+        const oyLift = oyWeave;
+
+        const totalW = oxLift + liftW + 34;
+        const totalH = oyWeave + weaveH + 54;
+
+        svg.setAttribute('width', totalW);
+        svg.setAttribute('height', totalH);
+        svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+        addEl('rect', { x: 0, y: 0, width: totalW, height: totalH, fill: bg });
+
+        // Arrowhead marker
+        const defs = document.createElementNS(svgNS, 'defs');
+        const marker = document.createElementNS(svgNS, 'marker');
+        marker.setAttribute('id', 'examArrow');
+        marker.setAttribute('markerWidth', '7');
+        marker.setAttribute('markerHeight', '7');
+        marker.setAttribute('refX', '5');
+        marker.setAttribute('refY', '3.5');
+        marker.setAttribute('orient', 'auto');
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', 'M0,0 L7,3.5 L0,7 Z');
+        path.setAttribute('fill', arrowColor);
+        marker.appendChild(path);
+        defs.appendChild(marker);
+        svg.appendChild(defs);
+
+        // 1. Drafting Plan (Top-Left)
+        drawGridBox(
+          oxWeave, oyDraft, state.cols, shafts,
+          (r, c) => draft[c] === r,
+          null,
+          (r) => String(r + 1),
+          null,
+          `Drafting Plan (${shafts} Shafts)`
+        );
+
+        // 2. Weave Design (Bottom-Left)
+        drawGridBox(
+          oxWeave, oyWeave, state.cols, state.rows,
+          (r, c) => state.grid[r][c],
+          (c) => getAxisLabel(c, state.cols, true),
+          (r) => getAxisLabel(r, state.rows, false),
+          `Weave Design (${state.cols}×${state.rows})`,
+          null
+        );
+
+        // 3. Lifting Plan (Bottom-Right)
+        drawGridBox(
+          oxLift, oyLift, shafts, state.rows,
+          (r, c) => lift[r][c],
+          (c) => String(c + 1),
+          null,
+          `Lifting Plan (${shafts}×${state.rows})`,
+          null
+        );
+
+        // 4. Vertical Arrows (Weave -> Drafting: ↑)
+        for (let c = 0; c < state.cols; c++) {
+          const cx = oxWeave + c * cell + cell / 2;
+          const yStart = oyWeave - 4;
+          const yEnd = oyDraft + draftH + 6;
+          addEl('line', {
+            x1: cx, y1: yStart, x2: cx, y2: yEnd,
+            stroke: arrowColor, 'stroke-width': 1.3, 'marker-end': 'url(#examArrow)'
+          });
+        }
+
+        // 5. Right-then-Down Arrows (Drafting shafts -> Lifting columns: ──┐↓)
+        for (let s = 0; s < shafts; s++) {
+          const sy = oyDraft + (shafts - 1 - s) * cell + cell / 2;
+          const xStart = oxWeave + weaveW + 4;
+          const xEnd = oxLift + s * cell + cell / 2;
+          const yEnd = oyLift - 6;
+          addEl('polyline', {
+            points: `${xStart},${sy} ${xEnd},${sy} ${xEnd},${yEnd}`,
+            fill: 'none', stroke: arrowColor, 'stroke-width': 1.3, 'marker-end': 'url(#examArrow)'
+          });
+        }
+      }
+
+      return { svg, shafts, hasAnyMark };
+    }
+
+    function openPlanModal(mode) {
+      state.currentPlanModal = mode;
+      planModalBody.innerHTML = '';
+
+      if (mode === 'draft') {
+        planModalTitle.textContent = '📐 অটো ড্রাফটিং প্ল্যান (Drafting Plan)';
+        exportPlanPngBtn.style.display = 'none';
+      } else if (mode === 'lift') {
+        planModalTitle.textContent = '🪜 অটো লিফটিং / পেগ প্ল্যান (Lifting Plan)';
+        exportPlanPngBtn.style.display = 'none';
+      } else {
+        planModalTitle.textContent = '📋 ৩-বক্স পরীক্ষার প্ল্যান (তীরচিহ্নসহ)';
+        exportPlanPngBtn.style.display = 'inline-flex';
+      }
+
+      const { svg, shafts, hasAnyMark } = renderThreeBoxSVG(mode);
+      planModalBody.appendChild(svg);
+
+      const info = document.createElement('div');
+      info.className = 'modal-info';
+      if (!hasAnyMark) {
+        info.textContent = 'আপনি এখনো ডিজাইনে কোনো × দেননি, তাই প্লেসহোল্ডার হিসেবে Straight দেখানো হচ্ছে। ডিজাইন আঁকলেই অটোমেটিক আপডেট হবে!';
+      } else {
+        info.textContent = `মোট হিল্ড ফ্রেম (Shafts) লাগবে: ${shafts}টি | ড্রাফট: ${draftTypeSelect.options[draftTypeSelect.selectedIndex].text}`;
+      }
+      planModalBody.appendChild(info);
+      planModalBackdrop.classList.add('open');
+    }
+
+    openDraftBtn.addEventListener('click', () => openPlanModal('draft'));
+    openLiftBtn.addEventListener('click', () => openPlanModal('lift'));
+    openFullPlanBtn.addEventListener('click', () => openPlanModal('full'));
+
+    draftTypeSelect.addEventListener('change', () => {
+      state.draftType = draftTypeSelect.value;
+      if (state.currentPlanModal) openPlanModal(state.currentPlanModal);
+    });
+
+    closePlanModalBtn.addEventListener('click', () => {
+      planModalBackdrop.classList.remove('open');
+      state.currentPlanModal = null;
+    });
+
+    planModalBackdrop.addEventListener('click', (e) => {
+      if (e.target === planModalBackdrop) {
+        planModalBackdrop.classList.remove('open');
+        state.currentPlanModal = null;
+      }
+    });
+
+    exportPlanPngBtn.addEventListener('click', () => {
+      const svgEl = planModalBody.querySelector('svg');
+      if (!svgEl) return;
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svgEl);
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const w = parseInt(svgEl.getAttribute('width'), 10);
+        const h = parseInt(svgEl.getAttribute('height'), 10);
+        const canvas = document.createElement('canvas');
+        canvas.width = w * 2;
+        canvas.height = h * 2;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(2, 2);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        const link = document.createElement('a');
+        link.download = (designTitle.value.trim() || `fsd-3box-plan-${state.cols}x${state.rows}`) + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      };
+      img.src = url;
+    });
+
     // Presets
     document.querySelectorAll('.preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1739,6 +2375,7 @@
       themeBtn.classList.toggle('is-active', isDark);
       themeBtn.textContent = isDark ? '☀️ হোয়াইট' : '🌙 ডার্ক';
       renderGrid();
+      if (state.currentPlanModal) openPlanModal(state.currentPlanModal);
     });
 
     // Floating Drawers
@@ -1856,6 +2493,9 @@
         title,
         cols: state.cols,
         rows: state.rows,
+        axisMode: state.axisMode,
+        customXLabels: { ...state.customXLabels },
+        customYLabels: { ...state.customYLabels },
         grid: cloneGrid(state.grid),
         borderGrid: cloneGrid(state.borderGrid),
         strokes: cloneStrokes(state.strokes),
@@ -1915,6 +2555,12 @@
         loadBtn.addEventListener('click', () => {
           state.cols = item.cols;
           state.rows = item.rows;
+          state.axisMode = item.axisMode || 'normal';
+          axisModeSelect.value = state.axisMode;
+          autoDiamondBtn.style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
+          autoDiaperBtn.style.display = state.axisMode === 'diaper' ? 'inline-flex' : 'none';
+          state.customXLabels = item.customXLabels ? { ...item.customXLabels } : {};
+          state.customYLabels = item.customYLabels ? { ...item.customYLabels } : {};
           state.grid = cloneGrid(item.grid);
           state.borderGrid = item.borderGrid ? cloneGrid(item.borderGrid) : createEmptyGrid(item.rows, item.cols);
           state.strokes = item.strokes ? cloneStrokes(item.strokes) : [];
@@ -1951,7 +2597,7 @@
       });
     }
 
-    // Export clean PNG (includes cell border marks, X marks, and freehand drawings)
+    // Export clean PNG (includes axis mode, divider lines, cell borders, X marks, and freehand drawings)
     exportBtn.addEventListener('click', () => {
       const isDark = document.body.classList.contains('dark');
       const cellPx = 40;
@@ -2000,7 +2646,7 @@
         ctx.font = '600 13px sans-serif';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillText(String(r + 1), padLeft - 10, y + cellPx / 2);
+        ctx.fillText(getAxisLabel(r, state.rows, false), padLeft - 10, y + cellPx / 2);
 
         for (let c = 0; c < state.cols; c++) {
           const x = padLeft + c * cellPx;
@@ -2024,6 +2670,28 @@
             ctx.textBaseline = 'middle';
             ctx.fillText('×', x + cellPx / 2, y + cellPx / 2 + 1);
           }
+        }
+      }
+
+      // Bold quadrant split lines if active
+      if (hasSplitLines()) {
+        const splitCol = Math.ceil(state.cols / 2);
+        const splitRow = Math.ceil(state.rows / 2);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = outerColor;
+        if (splitCol < state.cols) {
+          const sx = padLeft + splitCol * cellPx;
+          ctx.beginPath();
+          ctx.moveTo(sx, padTop);
+          ctx.lineTo(sx, padTop + state.rows * cellPx);
+          ctx.stroke();
+        }
+        if (splitRow < state.rows) {
+          const sy = padTop + (state.rows - Math.floor(state.rows / 2) - 1) * cellPx + cellPx;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, sy);
+          ctx.lineTo(padLeft + state.cols * cellPx, sy);
+          ctx.stroke();
         }
       }
 
@@ -2068,7 +2736,7 @@
       ctx.textAlign = 'center';
       for (let c = 0; c < state.cols; c++) {
         const x = padLeft + c * cellPx + cellPx / 2;
-        ctx.fillText(String(c + 1), x, axisY);
+        ctx.fillText(getAxisLabel(c, state.cols, true), x, axisY);
       }
 
       const link = document.createElement('a');
