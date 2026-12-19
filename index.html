@@ -1739,6 +1739,41 @@
       }
     }, { passive: false });
 
+    // Two-finger Pinch-to-Zoom on mobile for Main Grid
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1.0;
+
+    gridScrollArea.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        pinchStartDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        pinchStartZoom = state.zoom;
+        touchTapCandidate = null;
+      }
+    }, { passive: true });
+
+    gridScrollArea.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const nextZoom = Math.max(0.5, Math.min(2.5, Math.round((pinchStartZoom * (dist / pinchStartDist)) * 20) / 20));
+        if (Math.abs(nextZoom - state.zoom) >= 0.05) {
+          state.zoom = nextZoom;
+          updateZoomLabel();
+          renderGrid();
+        }
+      }
+    }, { passive: false });
+
+    gridScrollArea.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) pinchStartDist = 0;
+    }, { passive: true });
+
     function updatePresetHighlight() {
       document.querySelectorAll('.preset-btn').forEach(btn => {
         const w = parseInt(btn.dataset.w, 10);
@@ -2764,6 +2799,39 @@
       state.planZoom = 1.0;
       applyPlanZoom();
     });
+
+    // Two-finger Pinch-to-Zoom on mobile for Full-Page Plan View
+    let planPinchStartDist = 0;
+    let planPinchStartZoom = 1.0;
+
+    planModalBody.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        planPinchStartDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        planPinchStartZoom = state.planZoom;
+      }
+    }, { passive: true });
+
+    planModalBody.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && planPinchStartDist > 0) {
+        e.preventDefault();
+        const dist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const nextZoom = Math.max(0.35, Math.min(2.5, Math.round((planPinchStartZoom * (dist / planPinchStartDist)) * 20) / 20));
+        if (Math.abs(nextZoom - state.planZoom) >= 0.05) {
+          state.planZoom = nextZoom;
+          applyPlanZoom();
+        }
+      }
+    }, { passive: false });
+
+    planModalBody.addEventListener('touchend', (e) => {
+      if (e.touches.length < 2) planPinchStartDist = 0;
+    }, { passive: true });
 
     openDraftBtn.addEventListener('click', () => openPlanModal('draft'));
     openLiftBtn.addEventListener('click', () => openPlanModal('lift'));
