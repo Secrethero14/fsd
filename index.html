@@ -1009,11 +1009,11 @@
             <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             ক্রস (Weave)
           </button>
-          <button class="mode-btn" data-mode="cellborder">
+          <button class="mode-btn teacher-tool" data-mode="cellborder" style="display:none;">
             <svg class="icon" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/></svg>
             সেল বর্ডার
           </button>
-          <button class="mode-btn" data-mode="draw">
+          <button class="mode-btn teacher-tool" data-mode="draw" style="display:none;">
             <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             ফ্রি পেন
           </button>
@@ -1022,6 +1022,10 @@
             স্ক্রল
           </button>
         </div>
+        <button id="toggleTeacherToolsBtn" title="ক্লাসে বোঝানোর জন্য সেল বর্ডার ও ফ্রি পেন যোগ/হাইড করুন">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          ক্লাস টুলস
+        </button>
       </div>
 
       <div class="zoom-controls" aria-label="Zoom controls">
@@ -2894,11 +2898,35 @@
       link.click();
     });
 
+    const toggleTeacherToolsBtn = document.getElementById('toggleTeacherToolsBtn');
+    const TEACHER_TOOLS_KEY = 'fsd_teacher_tools_enabled_v1';
+
+    function setTeacherToolsVisible(visible) {
+      document.querySelectorAll('.teacher-tool').forEach(el => {
+        el.style.display = visible ? 'inline-flex' : 'none';
+      });
+      toggleTeacherToolsBtn.classList.toggle('is-active', visible);
+      toggleTeacherToolsBtn.innerHTML = visible
+        ? '<svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/></svg> ক্লাস টুলস'
+        : '<svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg> ক্লাস টুলস';
+      localStorage.setItem(TEACHER_TOOLS_KEY, visible ? '1' : '0');
+      if (!visible && (state.toolMode === 'cellborder' || state.toolMode === 'draw')) {
+        setToolMode('cross');
+      }
+    }
+
+    toggleTeacherToolsBtn.addEventListener('click', () => {
+      const next = localStorage.getItem(TEACHER_TOOLS_KEY) !== '1';
+      setTeacherToolsVisible(next);
+      showToast(next ? 'ক্লাস টুলস (সেল বর্ডার ও ফ্রি পেন) চালু হয়েছে' : 'ক্লাস টুলস হাইড করা হয়েছে');
+    });
+
     // Init
     state.grid = createEmptyGrid(state.rows, state.cols);
     state.borderGrid = createEmptyGrid(state.rows, state.cols);
     pushHistory();
     updateZoomLabel();
+    setTeacherToolsVisible(localStorage.getItem(TEACHER_TOOLS_KEY) === '1');
     renderGrid();
     window.addEventListener('resize', renderGrid);
   </script>
