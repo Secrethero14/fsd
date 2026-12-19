@@ -666,6 +666,77 @@
       transform: translateX(0);
     }
 
+    /* Base / Rough Helper Grids (for Re-arranged Twill, Combined Twill, Corkscrew, Crepe, Pique) */
+    .base-grids-panel {
+      width: 100%;
+      max-width: 960px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .base-grids-panel.open {
+      display: flex;
+    }
+
+    .base-grids-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .base-box-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .base-box-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .base-mini-grid {
+      display: grid;
+      border-top: 1.5px solid var(--grid-outer);
+      border-left: 1.5px solid var(--grid-outer);
+      background: var(--paper);
+      user-select: none;
+    }
+
+    .base-mini-cell {
+      width: 24px;
+      height: 24px;
+      border-right: 1px solid var(--grid-line);
+      border-bottom: 1px solid var(--grid-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink-x);
+    }
+
+    .base-mini-cell:hover {
+      background: var(--btn-hover);
+    }
+
     .nav-toggle-item {
       display: flex;
       align-items: center;
@@ -1212,6 +1283,44 @@
     </div>
   </div>
 
+  <!-- Optional Base / Helper Grids Panel (Hidden by Default) -->
+  <section class="base-grids-panel" id="baseGridsPanel" aria-label="Base Helper Designs">
+    <div class="toolbar-row">
+      <div class="group">
+        <span class="label-text" style="color: var(--text);">বেস / রাফ ডিজাইন বক্স (২টি ডিজাইন এঁকে মেইন গ্রিডে বসান)</span>
+      </div>
+      <div class="group">
+        <button id="mergeInterleaveBtn" title="Base A এবং Base B-এর কলামগুলো ১টা পর ১টা (A1, B1, A2, B2...) মেইন গ্রিডে কম্বাইন করুন">
+          A + B কম্বাইন (1 পর 1)
+        </button>
+        <button id="copyAToMainBtn" title="Base A মেইন গ্রিডে কপি করুন">A → মেইন</button>
+      </div>
+    </div>
+    <div class="base-grids-row">
+      <div class="base-box-card">
+        <div class="base-box-head">
+          <span class="label-text" style="color:var(--text);">Base Design A</span>
+          <div class="group">
+            <input type="text" id="baseARepeat" value="4×4" style="width:62px; text-align:center; padding:3px 6px;" title="Base A সাইজ" />
+            <button id="baseAClearBtn" style="padding:3px 7px; font-size:11.5px;">মুছুন</button>
+          </div>
+        </div>
+        <div class="base-mini-grid" id="baseAGridEl"></div>
+      </div>
+
+      <div class="base-box-card">
+        <div class="base-box-head">
+          <span class="label-text" style="color:var(--text);">Base Design B</span>
+          <div class="group">
+            <input type="text" id="baseBRepeat" value="4×4" style="width:62px; text-align:center; padding:3px 6px;" title="Base B সাইজ" />
+            <button id="baseBClearBtn" style="padding:3px 7px; font-size:11.5px;">মুছুন</button>
+          </div>
+        </div>
+        <div class="base-mini-grid" id="baseBGridEl"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Main Paper Workspace -->
   <div class="paper-wrapper">
     <div class="paper-header">
@@ -1305,6 +1414,17 @@
         </div>
         <span class="switch">
           <input type="checkbox" id="toggleFreePenSwitch" />
+          <span class="slider"></span>
+        </span>
+      </label>
+
+      <label class="nav-toggle-item">
+        <div class="nav-toggle-info">
+          <span class="nav-toggle-title">রাফ / বেস বক্স (২টি ডিজাইন)</span>
+          <span class="nav-toggle-desc">রিয়ারেঞ্জ, কম্বাইন্ড টুইল বা ককস্ক্রু-র জন্য</span>
+        </div>
+        <span class="switch">
+          <input type="checkbox" id="toggleBaseGridsSwitch" />
           <span class="slider"></span>
         </span>
       </label>
@@ -1765,28 +1885,44 @@
     autoDiamondBtn.addEventListener('click', () => fillQuadrants(false));
     autoDiaperBtn.addEventListener('click', () => fillQuadrants(true));
 
-    yAxis.addEventListener('dblclick', (e) => {
-      const lab = e.target.closest('.y-label');
-      if (!lab) return;
-      const r = parseInt(lab.dataset.row, 10);
+    function promptEditYLabel(r) {
       const val = prompt(`রো ${r + 1}-এর কাস্টম লেবেল লিখুন (খালি রাখলে আগের মতো হবে):`, state.customYLabels[r] || '');
       if (val !== null) {
         if (val.trim() === '') delete state.customYLabels[r];
         else state.customYLabels[r] = val.trim();
         renderGrid();
       }
-    });
+    }
 
-    xAxis.addEventListener('dblclick', (e) => {
-      const lab = e.target.closest('.x-label');
-      if (!lab) return;
-      const c = parseInt(lab.dataset.col, 10);
-      const val = prompt(`কলাম ${c + 1}-এর কাস্টম লেবেল লিখুন (যেমন: g, s, C — খালি রাখলে আগের মতো হবে):`, state.customXLabels[c] || '');
+    function promptEditXLabel(c) {
+      const val = prompt(`কলাম ${c + 1}-এর কাস্টম লেবেল লিখুন (যেমন: a, b, g, s, C — খালি রাখলে আগের মতো হবে):`, state.customXLabels[c] || '');
       if (val !== null) {
         if (val.trim() === '') delete state.customXLabels[c];
         else state.customXLabels[c] = val.trim();
         renderGrid();
       }
+    }
+
+    yAxis.addEventListener('click', (e) => {
+      if (state.toolMode === 'cellborder') return;
+      const lab = e.target.closest('.y-label');
+      if (lab) promptEditYLabel(parseInt(lab.dataset.row, 10));
+    });
+
+    xAxis.addEventListener('click', (e) => {
+      if (state.toolMode === 'cellborder') return;
+      const lab = e.target.closest('.x-label');
+      if (lab) promptEditXLabel(parseInt(lab.dataset.col, 10));
+    });
+
+    yAxis.addEventListener('dblclick', (e) => {
+      const lab = e.target.closest('.y-label');
+      if (lab) promptEditYLabel(parseInt(lab.dataset.row, 10));
+    });
+
+    xAxis.addEventListener('dblclick', (e) => {
+      const lab = e.target.closest('.x-label');
+      if (lab) promptEditXLabel(parseInt(lab.dataset.col, 10));
     });
 
     function renderOverlayStrokes() {
@@ -2146,7 +2282,7 @@
     }
 
     yAxis.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch' && state.toolMode !== 'cellborder') return;
+      if (state.toolMode !== 'cellborder') return;
       const lab = e.target.closest('.y-label');
       if (!lab) return;
       e.preventDefault();
@@ -2180,7 +2316,7 @@
     yAxis.addEventListener('contextmenu', e => e.preventDefault());
 
     xAxis.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch' && state.toolMode !== 'cellborder') return;
+      if (state.toolMode !== 'cellborder') return;
       const lab = e.target.closest('.x-label');
       if (!lab) return;
       e.preventDefault();
@@ -3109,14 +3245,16 @@
     const closeLeftNavBtn = document.getElementById('closeLeftNavBtn');
     const toggleCellBorderSwitch = document.getElementById('toggleCellBorderSwitch');
     const toggleFreePenSwitch = document.getElementById('toggleFreePenSwitch');
+    const toggleBaseGridsSwitch = document.getElementById('toggleBaseGridsSwitch');
+    const baseGridsPanel = document.getElementById('baseGridsPanel');
 
     const NAV_TOOLS_KEY = 'fsd_nav_tools_v1';
 
     function getNavToolsState() {
       try {
-        return JSON.parse(localStorage.getItem(NAV_TOOLS_KEY) || '{"cellborder":false,"draw":false}');
+        return JSON.parse(localStorage.getItem(NAV_TOOLS_KEY) || '{"cellborder":false,"draw":false,"basegrids":false}');
       } catch (_) {
-        return { cellborder: false, draw: false };
+        return { cellborder: false, draw: false, basegrids: false };
       }
     }
 
@@ -3126,9 +3264,11 @@
 
       if (cbBtn) cbBtn.style.display = cfg.cellborder ? 'inline-flex' : 'none';
       if (drawBtn) drawBtn.style.display = cfg.draw ? 'inline-flex' : 'none';
+      baseGridsPanel.classList.toggle('open', !!cfg.basegrids);
 
       toggleCellBorderSwitch.checked = !!cfg.cellborder;
       toggleFreePenSwitch.checked = !!cfg.draw;
+      toggleBaseGridsSwitch.checked = !!cfg.basegrids;
 
       if ((!cfg.cellborder && state.toolMode === 'cellborder') || (!cfg.draw && state.toolMode === 'draw')) {
         setToolMode('cross');
@@ -3138,7 +3278,8 @@
     function saveAndApplyNavTools() {
       const cfg = {
         cellborder: toggleCellBorderSwitch.checked,
-        draw: toggleFreePenSwitch.checked
+        draw: toggleFreePenSwitch.checked,
+        basegrids: toggleBaseGridsSwitch.checked
       };
       localStorage.setItem(NAV_TOOLS_KEY, JSON.stringify(cfg));
       applyNavToolsState(cfg);
@@ -3146,6 +3287,103 @@
 
     toggleCellBorderSwitch.addEventListener('change', saveAndApplyNavTools);
     toggleFreePenSwitch.addEventListener('change', saveAndApplyNavTools);
+    toggleBaseGridsSwitch.addEventListener('change', saveAndApplyNavTools);
+
+    // Base / Rough Grids (Base A & Base B)
+    const baseState = {
+      A: { cols: 4, rows: 4, grid: createEmptyGrid(4, 4) },
+      B: { cols: 4, rows: 4, grid: createEmptyGrid(4, 4) }
+    };
+
+    function renderBaseGrid(key) {
+      const b = baseState[key];
+      const el = document.getElementById(key === 'A' ? 'baseAGridEl' : 'baseBGridEl');
+      el.style.gridTemplateColumns = `repeat(${b.cols}, 24px)`;
+      el.style.gridTemplateRows = `repeat(${b.rows}, 24px)`;
+      el.innerHTML = '';
+      for (let r = b.rows - 1; r >= 0; r--) {
+        for (let c = 0; c < b.cols; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'base-mini-cell';
+          cell.textContent = b.grid[r][c] ? '×' : '';
+          cell.addEventListener('click', () => {
+            b.grid[r][c] = b.grid[r][c] ? null : 'ink';
+            cell.textContent = b.grid[r][c] ? '×' : '';
+          });
+          el.appendChild(cell);
+        }
+      }
+    }
+
+    function bindBaseControls(key, inputId, clearBtnId) {
+      const inp = document.getElementById(inputId);
+      const clr = document.getElementById(clearBtnId);
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const p = parseRepeatSize(inp.value);
+          if (p) {
+            baseState[key].cols = Math.min(16, p.cols);
+            baseState[key].rows = Math.min(16, p.rows);
+            baseState[key].grid = createEmptyGrid(baseState[key].rows, baseState[key].cols);
+            inp.value = `${baseState[key].cols}×${baseState[key].rows}`;
+            renderBaseGrid(key);
+          }
+          inp.blur();
+        }
+      });
+      clr.addEventListener('click', () => {
+        baseState[key].grid = createEmptyGrid(baseState[key].rows, baseState[key].cols);
+        renderBaseGrid(key);
+      });
+    }
+
+    bindBaseControls('A', 'baseARepeat', 'baseAClearBtn');
+    bindBaseControls('B', 'baseBRepeat', 'baseBClearBtn');
+    renderBaseGrid('A');
+    renderBaseGrid('B');
+
+    document.getElementById('copyAToMainBtn').addEventListener('click', () => {
+      const A = baseState.A;
+      resizeGrid(A.cols, A.rows);
+      for (let r = 0; r < A.rows; r++) {
+        for (let c = 0; c < A.cols; c++) {
+          state.grid[r][c] = A.grid[r][c];
+        }
+      }
+      pushHistory();
+      renderGrid();
+      showToast('Base A মেইন গ্রিডে কপি হয়েছে');
+    });
+
+    document.getElementById('mergeInterleaveBtn').addEventListener('click', () => {
+      const A = baseState.A;
+      const B = baseState.B;
+      const totalCols = A.cols + B.cols;
+      const totalRows = Math.max(A.rows, B.rows);
+      resizeGrid(totalCols, totalRows);
+      state.grid = createEmptyGrid(totalRows, totalCols);
+
+      let outC = 0;
+      const maxC = Math.max(A.cols, B.cols);
+      for (let c = 0; c < maxC; c++) {
+        if (c < A.cols) {
+          for (let r = 0; r < totalRows; r++) {
+            state.grid[r][outC] = A.grid[r % A.rows][c];
+          }
+          outC++;
+        }
+        if (c < B.cols) {
+          for (let r = 0; r < totalRows; r++) {
+            state.grid[r][outC] = B.grid[r % B.rows][c];
+          }
+          outC++;
+        }
+      }
+      pushHistory();
+      renderGrid();
+      showToast('Base A ও Base B কম্বাইন (1 পর 1) হয়েছে');
+    });
 
     navMenuBtn.addEventListener('click', () => {
       leftNavDrawer.classList.toggle('open');
