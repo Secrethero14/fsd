@@ -1144,6 +1144,80 @@
         transform: none;
       }
     }
+  
+    /* layout */
+    body { padding-right: 66px !important; }
+    .rail { position: fixed; right: max(6px, env(safe-area-inset-right)); bottom: 90px; z-index: 30; display: flex; flex-direction: column; gap: 8px; }
+    .rail > button, .rail .nav-menu-btn { position: static; transform: none; width: 54px; min-height: 52px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 14px; font-size: 11px; writing-mode: horizontal-tb; }
+    .rail .zoom-controls { flex-direction: column-reverse; width: 54px; justify-content: center; }
+    .menu-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .menu-actions button { position: static; width: 100%; min-height: 46px; flex-direction: row; justify-content: center; font-size: 13px; }
+    .repeat-input-wrap { display: flex; gap: 8px; }
+    .repeat-input-wrap input { width: 90px; min-height: 42px; }
+    .repeat-input-wrap button { min-height: 42px; }
+    .paper-header { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+    .design-title-input { position: static; width: 100%; max-width: none; }
+    .axis-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .plan-trigger-bar { justify-content: center; }
+    .plan-trigger-bar .group { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .plan-trigger-bar button { min-height: 46px; flex: 1 1 150px; justify-content: center; }
+    .footer-hint, #leftNavDrawer .drawer-footer, #stepsDrawer .drawer-footer { display: none; }
+    .presets { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; width: 100%; }
+    .presets .preset-btn { min-height: 40px; min-width: 0; padding: 4px 0; justify-content: center; }
+    .step-item span { white-space: pre-line; }
+    body { padding-right: 0 !important; padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+    body .rail { left: 0; right: 0; bottom: 0; flex-direction: row; justify-content: center; gap: 6px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: var(--card, var(--bg)); border-top: 1px solid rgba(128,128,128,.3); }
+    body .rail > button, body .rail .nav-menu-btn { flex: 1; width: auto; max-width: 96px; }
+    .toast { bottom: calc(90px + env(safe-area-inset-bottom)) !important; }
+    #scrim { display: none; position: fixed; inset: 0; z-index: 950; background: rgba(0,0,0,.35); }
+    #scrim.on { display: block; }
+    #stepsDrawer { top: auto; left: 8px; right: 8px; width: auto; max-width: 560px; margin: 0 auto; bottom: calc(78px + env(safe-area-inset-bottom)); height: 38vh; }
+    #stepsDrawer:not(.open) { visibility: hidden; }
+    body:has(#stepsDrawer.open) { padding-bottom: calc(38vh + 96px) !important; }
+    .grid-scroll-area { max-height: none; overflow-x: auto; overflow-y: hidden; overscroll-behavior-y: auto; }
+    .x-axis { position: static; }
+    .grid-stage.has-margin { padding: 32px 32px 48px 42px; }
+    #drawOverlay { z-index: 20; max-width: none; }
+    body .rail > button, body .rail .nav-menu-btn { min-height: 44px; height: 46px; gap: 1px; }
+    body { padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+    body:has(#stepsDrawer.open) { padding-bottom: calc(38vh + 84px) !important; }
+    #stepsDrawer { bottom: calc(66px + env(safe-area-inset-bottom)); }
+    @media (min-width: 900px) { #stepsDrawer { left: auto; right: 16px; width: 340px; height: 70vh; } body:has(#stepsDrawer.open) { padding-right: 372px !important; padding-bottom: 72px !important; } }
+    .title-label { font-size: 13px; font-weight: 600; margin-bottom: -4px; text-align: left; }
+    body .design-title-input { box-sizing: border-box; min-height: 46px; padding: 8px 12px; border: 1.5px solid #8a8a8f !important; border-radius: 10px !important; font-size: 16px; background: rgba(128,128,128,.07) !important; }
+    body .design-title-input:focus { border-color: #2563eb; outline: 2px solid #2563eb; outline-offset: 1px; }
+    .title-row { display: flex; gap: 8px; }
+    .title-row .design-title-input { flex: 1; min-width: 0; }
+    #titleDone { display: none; border: 0; border-radius: 10px; padding: 0 14px; background: #2563eb; color: #fff; font-weight: 600; }
+    .title-row:focus-within #titleDone { display: block; }
+    
+    #applySizeBtn { display: none; }
+    .repeat-input-wrap:focus-within #applySizeBtn { display: inline-block; }
+    .presets { grid-template-columns: repeat(8, 1fr) !important; gap: 2px !important; }
+    .presets .preset-btn { font-size: 11px; padding: 4px 0; letter-spacing: -.3px; }
+    #fitBtn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1.5px solid rgba(128,128,128,.45); border-radius: 9px; background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    #fitBtn:active { background: rgba(128,128,128,.18); }
+    .grid-stage { position: relative; }
+    .scroll-strip { display: none; position: absolute; z-index: 30; touch-action: pan-x pan-y; align-items: center; justify-content: center; font-size: 13px; color: #2563eb; background: rgba(37,99,235,.12); border-radius: 8px; user-select: none; }
+    .grid-stage:has(#drawOverlay.active) .scroll-strip { display: flex; }
+    .scroll-strip.left { left: 0; top: 0; bottom: 0; width: 34px; }
+    .scroll-strip.bottom { left: 38px; right: 0; bottom: 0; height: 38px; }
+    .x-label, .y-label { touch-action: manipulation; }
+    #labelEdit { position: fixed; inset: 0; z-index: 1200; display: flex; justify-content: center; align-items: flex-start; padding-top: 18vh; background: rgba(0,0,0,.4); }
+    #labelEdit[hidden] { display: none; }
+    .label-card { width: min(300px, 90vw); padding: 14px; border-radius: 12px; background: #fff; color: #111; display: flex; flex-direction: column; gap: 10px; }
+    #labelInput { font-size: 18px; padding: 8px 10px; border: 1.5px solid #888; border-radius: 8px; }
+    .label-btns { display: flex; gap: 8px; }
+    .label-btns button { flex: 1; min-height: 42px; border: 1px solid #bbb; border-radius: 8px; background: #fff; color: #111; font: inherit; }
+    .label-btns #labelOk { background: #111114; color: #fff; }
+    .axis-controls { flex-wrap: nowrap !important; gap: 6px !important; }
+    .axis-controls .zoom-controls { flex: 0 0 auto; }
+    #fitBtn { flex: 0 0 auto; padding: 0 8px; }
+    .design-pick { position: relative; flex: 1 1 0; min-width: 0; max-width: 190px; height: 36px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 4px; border: 1.5px solid rgba(128,128,128,.45); border-radius: 9px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+    .design-pick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+    .plan-footer { flex: 0 0 auto; display: flex; justify-content: center; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(128,128,128,.3); }
+    .plan-footer button { width: 100%; max-width: 360px; min-height: 48px; justify-content: center; }
+    #planModalBody { flex: 1 1 auto; min-height: 0; overflow: auto; }
   </style>
 </head>
 <body>
@@ -1155,44 +1229,29 @@
         <label class="label-text" for="repeatInput">রিপিট সাইজ</label>
         <div class="repeat-input-wrap">
           <input type="text" id="repeatInput" value="8×8" placeholder="8x8 বা ৮×৮" aria-label="Repeat Size" />
-          <button class="primary" id="applySizeBtn">ঘর তৈরি</button>
+          <button class="primary" id="applySizeBtn">✓ ওকে</button>
         </div>
-        <div class="segmented" style="gap: 1px;">
+        <div class="segmented presets">
           <button class="preset-btn" data-w="4" data-h="4">4×4</button>
           <button class="preset-btn" data-w="6" data-h="6">6×6</button>
           <button class="preset-btn is-active" data-w="8" data-h="8">8×8</button>
           <button class="preset-btn" data-w="10" data-h="10">10×10</button>
+          <button class="preset-btn" data-w="12" data-h="12">12×12</button>
+          <button class="preset-btn" data-w="14" data-h="14">14×14</button>
           <button class="preset-btn" data-w="16" data-h="16">16×16</button>
           <button class="preset-btn" data-w="20" data-h="20">20×20</button>
         </div>
+        
       </div>
 
       <div class="group">
-        <button id="undoBtn" title="Undo (Ctrl+Z)">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
-          Undo
-        </button>
-        <button id="redoBtn" title="Redo (Ctrl+Y)">
-          <svg class="icon" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>
-          Redo
-        </button>
-        <button id="clearBtn" class="danger-btn" title="এক ক্লিকে সব রিমুভ করুন">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-          সব মুছুন
-        </button>
+        
+        
+        
         <span class="v-sep"></span>
-        <button id="saveHistoryBtn" title="হিস্ট্রিতে সেভ করুন">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-          সেভ
-        </button>
-        <button id="exportBtn" title="PNG ছবি ডাউনলোড করুন">
-          <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-          ছবি
-        </button>
-        <button id="themeBtn" title="হোয়াইট / ডার্ক মোড">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          ডার্ক
-        </button>
+        
+        
+        
       </div>
     </div>
 
@@ -1203,7 +1262,7 @@
         <div class="segmented">
           <button class="mode-btn is-active" data-mode="cross">
             <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-            ক্রস (Weave)
+            Warp
           </button>
           <button class="mode-btn teacher-tool" data-mode="cellborder" style="display:none;">
             <svg class="icon" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="2"/></svg>
@@ -1216,20 +1275,12 @@
         </div>
       </div>
 
-      <div class="zoom-controls" aria-label="Zoom controls">
-        <button id="zoomOutBtn" title="Zoom Out">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
-        </button>
-        <span class="zoom-label" id="zoomResetBtn" title="রিসেট ১০০%">100%</span>
-        <button id="zoomInBtn" title="Zoom In">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-        </button>
-      </div>
+      
     </div>
 
     <!-- Sub-bar 1: Cross Pens -->
     <div class="sub-bar visible" id="crossBar">
-      <span class="label-text">ক্রস কলম</span>
+      <span class="label-text">Warp Color</span>
       <button class="pen-btn is-active" data-pen="ink">
         <span class="pen-swatch swatch-ink" style="color: var(--ink-x);">×</span> কালো/সাদা
       </button>
@@ -1332,23 +1383,38 @@
   <!-- Main Paper Workspace -->
   <div class="paper-wrapper">
     <div class="paper-header">
-      <input type="text" id="designTitle" class="design-title-input" placeholder="ডিজাইনের নাম (যেমন: 8×8 Diaper / Diamond)" />
+      <label class="title-label" for="designTitle">ডিজাইনের নাম</label>
+        <div class="title-row"><input type="text" id="designTitle" class="design-title-input" placeholder="✎ এখানে নাম লিখুন (যেমন: 8×8 Diamond)" /><button type="button" id="titleDone">✓ ঠিক আছে</button></div>
 
       <div class="axis-controls">
-        <label class="label-text" for="axisModeSelect">নাম্বারিং</label>
-        <select id="axisModeSelect" title="ডিজাইনের ধরন অনুযায়ী নাম্বারিং ও ৪-ভাগ দাগ">
+<div class="zoom-controls" aria-label="Zoom controls">
+        <button id="zoomOutBtn" title="Zoom Out">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+        </button>
+        <span class="zoom-label" id="zoomResetBtn" title="রিসেট ১০০%">100%</span>
+        <button id="zoomInBtn" title="Zoom In">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </button>
+      </div>
+        <button type="button" id="fitBtn" title="স্ক্রিনে ফিট করুন" aria-label="স্ক্রিনে ফিট করুন"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>ফিট</button>
+        <span class="design-pick"><span class="design-pick-text">Select Design</span><span aria-hidden="true">▾</span><select id="axisModeSelect" title="ডিজাইনের ধরন অনুযায়ী নাম্বারিং ও ৪-ভাগ দাগ">
           <option value="normal">সাধারণ (1, 2, 3...)</option>
           <option value="diamond">ডায়মন্ড (1..4 | 3..1, 4)</option>
           <option value="diaper">ডায়াপার (1..4 | 4'..1')</option>
-          <option value="quarters">৪ ভাগ দাগ (Huckaback)</option>
-        </select>
+          <option value="zigzag">জিগজ্যাগ (বাম থেকে মিরর)</option>
+          <option value="herringbone">হেরিংবোন (বাম থেকে রিভার্স)</option>
+          
+        </select></span>
         <button id="autoDiamondBtn" style="display:none;" title="নিচে-বামের বেস ইউনিট থেকে বাকি ৩ ভাগ মিরর (Diamond) করুন">মিরর (Diamond)</button>
         <button id="autoDiaperBtn" style="display:none;" title="নিচে-বামের বেস ইউনিট থেকে বাকি ৩ ভাগ রিভার্স (Diaper) করুন">রিভার্স (Diaper)</button>
+          <button id="autoZigzagBtn" style="display:none;">মিরর (Zigzag)</button>
+          <button id="autoHerringBtn" style="display:none;">রিভার্স (Herringbone)</button>
       </div>
     </div>
 
     <div class="grid-scroll-area" id="gridScrollArea">
       <div class="grid-stage" id="gridStage">
+<div class="scroll-strip left" aria-hidden="true">⇅</div><div class="scroll-strip bottom" aria-hidden="true">⇅ স্ক্রল</div>
         <div class="y-axis" id="yAxis"></div>
         <div class="grid-canvas-wrap" id="gridCanvasWrap">
           <div class="weave-grid" id="weaveGrid"></div>
@@ -1367,43 +1433,70 @@
   <!-- Hidden-by-default Drafting & Lifting Trigger Bar -->
   <div class="plan-trigger-bar">
     <div class="group">
-      <span class="label-text">অটো প্ল্যান</span>
-      <span style="font-size: 12px; color: var(--muted);">ডিজাইন অনুযায়ী তীরচিহ্নসহ অটোমেটিক ড্রাফটিং ও লিফটিং</span>
-    </div>
-    <div class="group">
       <button id="openDraftBtn">
-        <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="7" x="3" y="4" rx="1"/><path d="M3 16h18"/><path d="M7 16v4"/><path d="M12 16v4"/><path d="M17 16v4"/></svg>
-        ড্রাফটিং
-      </button>
+        <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="7" x="3" y="4" rx="1"/><path d="M3 16h18"/><path d="M7 16v4"/><path d="M12 16v4"/><path d="M17 16v4"/></svg> শুধু ড্রাফটিং দেখুন</button>
       <button id="openLiftBtn">
-        <svg class="icon" viewBox="0 0 24 24"><rect width="7" height="18" x="13" y="3" rx="1"/><path d="M4 7h4"/><path d="M4 12h4"/><path d="M4 17h4"/></svg>
-        লিফটিং
-      </button>
+        <svg class="icon" viewBox="0 0 24 24"><rect width="7" height="18" x="13" y="3" rx="1"/><path d="M4 7h4"/><path d="M4 12h4"/><path d="M4 17h4"/></svg> শুধু লিফটিং দেখুন</button>
       <button class="primary" id="openFullPlanBtn">
-        <svg class="icon" viewBox="0 0 24 24"><rect width="9" height="6" x="3" y="3" rx="1"/><rect width="9" height="9" x="3" y="12" rx="1"/><rect width="6" height="9" x="15" y="12" rx="1"/></svg>
-        ৩-বক্স প্ল্যান
-      </button>
+        <svg class="icon" viewBox="0 0 24 24"><rect width="9" height="6" x="3" y="3" rx="1"/><rect width="9" height="9" x="3" y="12" rx="1"/><rect width="6" height="9" x="15" y="12" rx="1"/></svg> ড্রাফটিং ও লিফটিং সহ দেখুন</button>
     </div>
   </div>
 
   <!-- Left Side Navigation Toggle Button -->
-  <button class="nav-menu-btn" id="navMenuBtn" title="অতিরিক্ত টুলস যোগ/হাইড করুন">
+  
+
+  <nav class="rail" aria-label="টুল">
+<button class="dock-btn" id="stepsToggleBtn" title="ডিজাইনের স্টেপস দেখুন/লিখুন">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+      স্টেপস
+    </button>
+<button class="nav-menu-btn" id="navMenuBtn" title="অতিরিক্ত টুলস যোগ/হাইড করুন">
     <svg class="icon" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
     মেনু
   </button>
-
-  <!-- Left Side Navigation Drawer -->
+<button id="undoBtn" title="Undo (Ctrl+Z)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+          Undo
+        </button>
+<button id="redoBtn" title="Redo (Ctrl+Y)">
+          <svg class="icon" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+          Redo
+        </button>
+<button id="clearBtn" class="danger-btn" title="এক ক্লিকে সব রিমুভ করুন">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          মুছুন
+        </button>
+</nav>
+<!-- Left Side Navigation Drawer -->
   <aside class="left-drawer" id="leftNavDrawer" aria-label="Tools Navigation">
     <div class="drawer-header">
       <span class="drawer-title">
         <svg class="icon" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
-        টুলস কাস্টমাইজ
+        মেনু
       </span>
       <button id="closeLeftNavBtn" title="বন্ধ করুন">
         <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
     </div>
     <div class="drawer-body">
+<div class="menu-actions">
+<button id="saveHistoryBtn" title="হিস্ট্রিতে সেভ করুন">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          সেভ
+        </button>
+<button class="dock-btn" id="historyToggleBtn" title="সেভ করা ডিজাইনের হিস্ট্রি">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      হিস্ট্রি
+    </button>
+<button id="exportBtn" title="PNG ছবি ডাউনলোড করুন">
+          <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          ছবি
+        </button>
+<button id="themeBtn" title="হোয়াইট / ডার্ক মোড">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          ডার্ক
+        </button>
+</div>
       <label class="nav-toggle-item">
         <div class="nav-toggle-info">
           <span class="nav-toggle-title">সেল বর্ডার মার্ক</span>
@@ -1443,16 +1536,7 @@
   </aside>
 
   <!-- Floating Side Dock -->
-  <div class="floating-dock">
-    <button class="dock-btn" id="stepsToggleBtn" title="ডিজাইনের স্টেপস দেখুন/লিখুন">
-      <svg class="icon" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
-      স্টেপস
-    </button>
-    <button class="dock-btn" id="historyToggleBtn" title="সেভ করা ডিজাইনের হিস্ট্রি">
-      <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      হিস্ট্রি
-    </button>
-  </div>
+  
 
   <!-- Floating Steps Drawer -->
   <aside class="side-drawer" id="stepsDrawer" aria-label="Design Steps">
@@ -1492,7 +1576,7 @@
     </div>
     <div class="drawer-body" id="historyList"></div>
     <div class="drawer-footer">
-      ওপরের "সেভ" বাটনে ক্লিক করলে তারিখ ও সময়সহ ডিজাইন এখানে জমা হবে।
+      মেনুর "সেভ" বাটনে ক্লিক করলে তারিখ ও সময়সহ ডিজাইন এখানে জমা হবে।
     </div>
   </aside>
 
@@ -1501,17 +1585,12 @@
     <div class="modal-card">
       <div class="modal-header">
         <div class="group">
-          <button class="primary" id="closePlanModalBtn">
-            <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
-            ফিরে যান
-          </button>
           <span class="modal-title" id="planModalTitle">ড্রাফটিং প্ল্যান</span>
         </div>
         <div class="group">
-          <select id="draftTypeSelect" title="ড্রাফটিং পদ্ধতি">
+          <select id="draftTypeSelect" hidden title="ড্রাফটিং পদ্ধতি">
             <option value="auto">Auto (ডিজাইনের লজিক)</option>
-            <option value="straight">Straight Draft</option>
-            <option value="skip">Skip Draft (4-Shaft)</option>
+            
           </select>
           <div class="zoom-controls" aria-label="Plan zoom controls">
             <button id="planZoomOutBtn" title="Zoom Out">
@@ -1529,6 +1608,12 @@
         </div>
       </div>
       <div class="modal-body" id="planModalBody"></div>
+      <div class="plan-footer">
+          <button class="primary" id="closePlanModalBtn">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+            ফিরে যান
+          </button>
+      </div>
     </div>
   </div>
 
@@ -1605,6 +1690,7 @@
     const applySizeBtn = document.getElementById('applySizeBtn');
     const weaveGrid = document.getElementById('weaveGrid');
     const gridScrollArea = document.getElementById('gridScrollArea');
+    const gridStage = document.getElementById('gridStage');
     const drawOverlay = document.getElementById('drawOverlay');
     const yAxis = document.getElementById('yAxis');
     const xAxis = document.getElementById('xAxis');
@@ -1749,38 +1835,36 @@
 
     // Two-finger Pinch-to-Zoom on mobile for Main Grid
     let pinchStartDist = 0;
-    let pinchStartZoom = 1.0;
+    let pinchZoom = 1;
+    const spread = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
 
     gridScrollArea.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 2) {
-        pinchStartDist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        pinchStartZoom = state.zoom;
-        touchTapCandidate = null;
-      }
+      if (e.touches.length !== 2) return;
+      pinchStartDist = spread(e.touches);
+      pinchZoom = state.zoom;
+      touchTapCandidate = null;
+      if (activeStroke) { state.strokes.splice(state.strokes.indexOf(activeStroke), 1); activeStroke = null; renderOverlayStrokes(); }
+      const box = gridStage.getBoundingClientRect();
+      gridStage.style.transformOrigin = `${(e.touches[0].clientX + e.touches[1].clientX) / 2 - box.left}px ${(e.touches[0].clientY + e.touches[1].clientY) / 2 - box.top}px`;
     }, { passive: true });
 
     gridScrollArea.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 2 && pinchStartDist > 0) {
-        e.preventDefault();
-        const dist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        const nextZoom = Math.max(0.5, Math.min(2.5, Math.round((pinchStartZoom * (dist / pinchStartDist)) * 20) / 20));
-        if (Math.abs(nextZoom - state.zoom) >= 0.05) {
-          state.zoom = nextZoom;
-          updateZoomLabel();
-          renderGrid();
-        }
-      }
+      if (e.touches.length !== 2 || !pinchStartDist) return;
+      e.preventDefault();
+      pinchZoom = Math.max(0.5, Math.min(2.5, state.zoom * spread(e.touches) / pinchStartDist));
+      gridStage.style.transform = `scale(${pinchZoom / state.zoom})`;
     }, { passive: false });
 
-    gridScrollArea.addEventListener('touchend', (e) => {
-      if (e.touches.length < 2) pinchStartDist = 0;
-    }, { passive: true });
+    const endPinch = (e) => {
+      if (e.touches.length >= 2 || !pinchStartDist) return;
+      pinchStartDist = 0;
+      gridStage.style.transform = '';
+      state.zoom = pinchZoom;
+      updateZoomLabel();
+      renderGrid();
+    };
+    gridScrollArea.addEventListener('touchend', endPinch, { passive: true });
+    gridScrollArea.addEventListener('touchcancel', endPinch, { passive: true });
 
     function updatePresetHighlight() {
       document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -1810,6 +1894,12 @@
       }
       if (state.axisMode === 'diamond') {
         return String(getDiamondSourceIndex(idx, total) + 1);
+      }
+      if (state.axisMode === 'zigzag') {
+        return String((isX ? getDiamondSourceIndex(idx, total) : idx) + 1);
+      }
+      if (state.axisMode === 'herringbone' && !isX) {
+        return String(idx + 1);
       }
       const half = Math.ceil(total / 2);
       if (idx < half) {
@@ -1955,45 +2045,42 @@
     autoDiamondBtn.addEventListener('click', () => fillQuadrants(false));
     autoDiaperBtn.addEventListener('click', () => fillQuadrants(true));
 
-    function promptEditYLabel(r) {
-      const val = prompt(`রো ${r + 1}-এর কাস্টম লেবেল লিখুন (খালি রাখলে আগের মতো হবে):`, state.customYLabels[r] || '');
-      if (val !== null) {
-        if (val.trim() === '') delete state.customYLabels[r];
-        else state.customYLabels[r] = val.trim();
+    let lastLabel = '', lastLabelAt = 0;
+    function editLabel(store, i, title) {
+      const box = document.getElementById('labelEdit');
+      const input = document.getElementById('labelInput');
+      document.getElementById('labelTitle').textContent = `${title} ${i + 1}-এর লেবেল (খালি রাখলে আগের মতো)`;
+      input.value = store[i] || '';
+      box.hidden = false;
+      input.focus();
+      const close = (save) => {
+        box.hidden = true;
+        if (!save) return;
+        if (input.value.trim() === '') delete store[i];
+        else store[i] = input.value.trim();
         renderGrid();
-      }
+      };
+      document.getElementById('labelOk').onclick = () => close(true);
+      document.getElementById('labelCancel').onclick = () => close(false);
+      input.onkeydown = e => { if (e.key === 'Enter') close(true); if (e.key === 'Escape') close(false); };
     }
 
-    function promptEditXLabel(c) {
-      const val = prompt(`কলাম ${c + 1}-এর কাস্টম লেবেল লিখুন (যেমন: a, b, g, s, C — খালি রাখলে আগের মতো হবে):`, state.customXLabels[c] || '');
-      if (val !== null) {
-        if (val.trim() === '') delete state.customXLabels[c];
-        else state.customXLabels[c] = val.trim();
-        renderGrid();
-      }
+    [[yAxis, '.y-label', 'row', 'রো'], [xAxis, '.x-label', 'col', 'কলাম']].forEach(([axis, cls, key, title]) => {
+      axis.addEventListener('click', (e) => {
+        if (state.toolMode === 'cellborder') return;
+        const lab = e.target.closest(cls);
+        if (!lab) return;
+        const id = key + lab.dataset[key];
+        const twice = id === lastLabel && e.timeStamp - lastLabelAt < 450;
+        lastLabel = twice ? '' : id;
+        lastLabelAt = e.timeStamp;
+        if (twice) editLabel(key === 'row' ? state.customYLabels : state.customXLabels, +lab.dataset[key], title);
+      });
+    });
+
+    function drawPad() {
+      return drawOverlay.classList.contains('active') || state.strokes.length ? 32 : 0;
     }
-
-    yAxis.addEventListener('click', (e) => {
-      if (state.toolMode === 'cellborder') return;
-      const lab = e.target.closest('.y-label');
-      if (lab) promptEditYLabel(parseInt(lab.dataset.row, 10));
-    });
-
-    xAxis.addEventListener('click', (e) => {
-      if (state.toolMode === 'cellborder') return;
-      const lab = e.target.closest('.x-label');
-      if (lab) promptEditXLabel(parseInt(lab.dataset.col, 10));
-    });
-
-    yAxis.addEventListener('dblclick', (e) => {
-      const lab = e.target.closest('.y-label');
-      if (lab) promptEditYLabel(parseInt(lab.dataset.row, 10));
-    });
-
-    xAxis.addEventListener('dblclick', (e) => {
-      const lab = e.target.closest('.x-label');
-      if (lab) promptEditXLabel(parseInt(lab.dataset.col, 10));
-    });
 
     function renderOverlayStrokes() {
       const cellSize = getCellSize();
@@ -2003,14 +2090,18 @@
       const dpr = window.devicePixelRatio || 1;
       const zoomRatio = cellSize / baseSize;
 
-      drawOverlay.width = w * dpr;
-      drawOverlay.height = h * dpr;
-      drawOverlay.style.width = `${w}px`;
-      drawOverlay.style.height = `${h}px`;
+      const PAD = drawPad();
+      gridStage.classList.toggle('has-margin', PAD > 0);
+      drawOverlay.width = (w + 2 * PAD) * dpr;
+      drawOverlay.height = (h + 2 * PAD) * dpr;
+      drawOverlay.style.width = `${w + 2 * PAD}px`;
+      drawOverlay.style.height = `${h + 2 * PAD}px`;
+      drawOverlay.style.left = drawOverlay.style.top = `${-PAD}px`;
 
       const ctx = drawOverlay.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
+      ctx.clearRect(0, 0, w + 2 * PAD, h + 2 * PAD);
+      ctx.translate(PAD, PAD);
 
       const isDark = document.body.classList.contains('dark');
       const palette = isDark ? DRAW_COLORS_DARK : DRAW_COLORS_LIGHT;
@@ -2109,6 +2200,7 @@
       cellBorderBar.classList.toggle('visible', mode === 'cellborder');
       drawBar.classList.toggle('visible', mode === 'draw');
       drawOverlay.classList.toggle('active', mode === 'draw');
+      renderOverlayStrokes();
       weaveGrid.classList.toggle('pan-mode', mode === 'pan');
 
       if (mode === 'cross') {
@@ -2221,16 +2313,10 @@
       const c = parseInt(cell.dataset.c, 10);
 
       if (e.pointerType === 'touch') {
-        touchTapCandidate = {
-          id: e.pointerId,
-          startX: e.clientX,
-          startY: e.clientY,
-          r,
-          c,
-          moved: false
-        };
+        touchTapCell = e.target.closest('.cell');
         return;
       }
+      touchTapCell = null;
 
       e.preventDefault();
       try { weaveGrid.setPointerCapture(e.pointerId); } catch (_) {}
@@ -2325,6 +2411,14 @@
     }
 
     weaveGrid.addEventListener('pointerup', finishGridStroke);
+    let touchTapCell = null;
+    weaveGrid.addEventListener('click', (e) => {
+      const cell = e.target.closest('.cell');
+      if (!cell || cell !== touchTapCell) return;
+      touchTapCell = null;
+      if (state.toolMode === 'draw' || state.toolMode === 'pan') return;
+      if (applySingleCellAction(+cell.dataset.r, +cell.dataset.c, 0)) pushHistory();
+    });
     weaveGrid.addEventListener('pointercancel', () => {
       panDrag = null;
       touchTapCandidate = null;
@@ -2414,6 +2508,7 @@
     xAxis.addEventListener('contextmenu', e => e.preventDefault());
 
     let activeStroke = null;
+    let scrollStripY = null;
     let isErasingDraw = false;
     let drawErasedAny = false;
 
@@ -2421,8 +2516,8 @@
       const rect = drawOverlay.getBoundingClientRect();
       const cellSize = getCellSize();
       return {
-        cx: (e.clientX - rect.left) / cellSize,
-        cy: (e.clientY - rect.top) / cellSize
+        cx: (e.clientX - rect.left - drawPad()) / cellSize,
+        cy: (e.clientY - rect.top - drawPad()) / cellSize
       };
     }
 
@@ -2442,7 +2537,7 @@
     drawOverlay.addEventListener('contextmenu', e => e.preventDefault());
 
     drawOverlay.addEventListener('pointerdown', (e) => {
-      if (state.toolMode !== 'draw') return;
+      if (state.toolMode !== 'draw' || !e.isPrimary) return;
       e.preventDefault();
       try { drawOverlay.setPointerCapture(e.pointerId); } catch (_) {}
 
@@ -2464,7 +2559,7 @@
     });
 
     drawOverlay.addEventListener('pointermove', (e) => {
-      if (state.toolMode !== 'draw') return;
+      if (state.toolMode !== 'draw' || !e.isPrimary) return;
       const pt = getCellCoords(e);
 
       if (isErasingDraw) {
@@ -2776,10 +2871,10 @@
       planModalBody.innerHTML = '';
 
       if (mode === 'draft') {
-        planModalTitle.textContent = 'অটো ড্রাফটিং প্ল্যান (Drafting Plan)';
+        planModalTitle.textContent = 'Drafting Plan';
         exportPlanPngBtn.style.display = 'none';
       } else if (mode === 'lift') {
-        planModalTitle.textContent = 'অটো লিফটিং / পেগ প্ল্যান (Lifting Plan)';
+        planModalTitle.textContent = 'Lifting Plan';
         exportPlanPngBtn.style.display = 'none';
       } else {
         planModalTitle.textContent = '৩-বক্স পরীক্ষার প্ল্যান (তীরচিহ্নসহ)';
@@ -2806,7 +2901,7 @@
       if (!hasAnyMark) {
         info.textContent = 'আপনি এখনো ডিজাইনে কোনো × দেননি, তাই প্লেসহোল্ডার হিসেবে Straight দেখানো হচ্ছে। ডিজাইন আঁকলেই অটোমেটিক আপডেট হবে।';
       } else {
-        info.textContent = `মোট হিল্ড ফ্রেম (Shafts) লাগবে: ${shafts}টি | ড্রাফট: ${draftTypeSelect.options[draftTypeSelect.selectedIndex].text}`;
+        info.textContent = `মোট হিল্ড ফ্রেম (Shafts) লাগবে: ${shafts}টি`;
       }
       planModalBody.appendChild(info);
       planModalBackdrop.classList.add('open');
@@ -3011,7 +3106,12 @@
 
     function renderChecklist() {
       stepsChecklist.innerHTML = '';
-      const lines = stepsTextarea.value.split(/\r?\n/).filter(l => l.trim() !== '');
+      const text = stepsTextarea.value;
+      const marker = /(?:ধাপ|স্টেপ|step)\s*[-–]?\s*[0-9০-৯]+/i;
+      const parts = marker.test(text)
+        ? text.split(new RegExp('(?=' + marker.source + ')', 'i'))
+        : text.split(/\r?\n|(?<=[।?!])\s+/);
+      const lines = parts.map(l => l.trim()).filter(Boolean);
       if (lines.length === 0) {
         const empty = document.createElement('div');
         empty.style.color = 'var(--muted)';
@@ -3488,6 +3588,7 @@
       showToast('Base A ও Base B কম্বাইন (1 পর 1) হয়েছে');
     });
 
+    [historyToggleBtn, stepsToggleBtn].forEach(b => b.addEventListener('click', () => { leftNavDrawer.classList.remove('open'); navMenuBtn.classList.remove('is-active'); }));
     navMenuBtn.addEventListener('click', () => {
       leftNavDrawer.classList.toggle('open');
       navMenuBtn.classList.toggle('is-active', leftNavDrawer.classList.contains('open'));
@@ -3507,5 +3608,113 @@
     renderGrid();
     window.addEventListener('resize', renderGrid);
   </script>
+<div id="scrim"></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  // বড় ঘর স্ক্রিনে ফিট করা (শুধু দেখার সাইজ)
+  function fit() {
+    const cell = Math.floor(($('gridScrollArea').clientWidth - 40 - 2 * drawPad()) / state.cols);
+    state.zoom = Math.min(1, cell / getBaseCellSize());
+    updateZoomLabel();
+    renderGrid();
+  }
+  $('fitBtn').addEventListener('click', fit);
+  document.querySelectorAll('.preset-btn, #applySizeBtn, .mode-btn').forEach(b => b.addEventListener('click', fit));
+  $('repeatInput').addEventListener('keydown', e => { if (e.key === 'Enter') setTimeout(fit); });
+
+  // বাইরে চাপলে বা ফোনের ব্যাক বাটনে বন্ধ
+  const panels = [['leftNavDrawer','closeLeftNavBtn'], ['historyDrawer','closeHistoryBtn'], ['stepsDrawer','closeStepsBtn'], ['planModalBackdrop','closePlanModalBtn']];
+  const isOpen = ([id]) => $(id).classList.contains('open');
+  let pushed = false;
+  function sync() {
+    $('scrim').classList.toggle('on', panels.slice(0, 2).some(isOpen));
+    const any = panels.some(isOpen);
+    if (any && !pushed) { history.pushState({ panel: true }, ''); pushed = true; }
+    else if (!any && pushed) { pushed = false; history.back(); }
+  }
+  const closeAll = list => list.filter(isOpen).forEach(([, btn]) => $(btn).click());
+  const watcher = new MutationObserver(sync);
+  panels.forEach(([id]) => watcher.observe($(id), { attributes: true, attributeFilter: ['class'] }));
+  window.addEventListener('popstate', () => { if (pushed) { pushed = false; closeAll(panels); } });
+  $('scrim').addEventListener('click', () => closeAll(panels.slice(0, 2)));
+})();
+</script>
+<script>
+(() => {
+  const input = document.getElementById('designTitle');
+  const done = document.getElementById('titleDone');
+  done.addEventListener('pointerdown', e => e.preventDefault());
+  done.addEventListener('click', () => input.blur());
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.title-row')) input.blur(); }, true);
+})();
+</script>
+<script>
+(() => {
+  const input = document.getElementById('repeatInput');
+  const ok = document.getElementById('applySizeBtn');
+  input.inputMode = 'text';
+  input.enterKeyHint = 'done';
+  input.addEventListener('focus', () => input.select());
+  input.addEventListener('blur', () => {
+    const size = parseRepeatSize(input.value);
+    if (size && (size.cols !== state.cols || size.rows !== state.rows)) ok.click();
+    else input.value = `${state.cols}×${state.rows}`;
+  });
+  ok.addEventListener('pointerdown', e => e.preventDefault());
+  ok.addEventListener('click', () => { if (document.activeElement === input) input.blur(); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.repeat-input-wrap')) input.blur(); }, true);
+
+  // বাটন দিয়ে জুম করলে মসৃণ অ্যানিমেশন
+  const grid = document.getElementById('weaveGrid');
+  let before = 0;
+  ['zoomInBtn','zoomOutBtn','zoomResetBtn','fitBtn'].forEach(id => {
+    const btn = document.getElementById(id);
+    btn.parentElement.addEventListener('click', e => { if (btn.contains(e.target)) before = grid.getBoundingClientRect().width; }, true);
+    btn.addEventListener('click', () => {
+      const now = grid.getBoundingClientRect().width;
+      if (before && now) document.getElementById('gridStage').animate([{ transform: `scale(${before / now})` }, { transform: 'scale(1)' }], { duration: 180, easing: 'ease-out' });
+    });
+  });
+})();
+</script>
+<div id="labelEdit" hidden><div class="label-card"><div id="labelTitle"></div><input id="labelInput" type="text" enterkeyhint="done"><div class="label-btns"><button type="button" id="labelCancel">বাতিল</button><button type="button" id="labelOk">✓ ওকে</button></div></div></div>
+<script>
+(() => {
+  const sel = document.getElementById('axisModeSelect');
+  const text = document.querySelector('.design-pick-text');
+  // ডিফল্টে "Select Design", বাছাই করলে ডিজাইনের নাম
+  const sync = () => { text.textContent = sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text.split('(')[0].trim() : 'Select Design'; };
+  sel.addEventListener('change', sync);
+  document.addEventListener('click', () => setTimeout(sync));
+  sync();
+})();
+</script>
+<script>
+(() => {
+  const sel = document.getElementById('axisModeSelect');
+  const buttons = { zigzag: document.getElementById('autoZigzagBtn'), herringbone: document.getElementById('autoHerringBtn') };
+  const show = () => Object.entries(buttons).forEach(([mode, b]) => { b.style.display = sel.value === mode ? 'inline-flex' : 'none'; });
+  sel.addEventListener('change', show);
+  document.addEventListener('click', () => setTimeout(show));
+
+  // বাম অর্ধেক বেস; ডান অর্ধেক সেখান থেকে তৈরি
+  function fillRight(herringbone) {
+    const base = Math.ceil(state.cols / 2);
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = base; c < state.cols; c++) {
+        if (herringbone) state.grid[r][c] = state.grid[r][state.cols - 1 - c] ? null : 'ink';
+        else state.grid[r][c] = state.grid[r][getDiamondSourceIndex(c, state.cols)];
+      }
+    }
+    pushHistory();
+    renderGrid();
+    showToast(herringbone ? 'হেরিংবোন তৈরি হয়েছে' : 'জিগজ্যাগ তৈরি হয়েছে');
+  }
+  buttons.zigzag.addEventListener('click', () => fillRight(false));
+  buttons.herringbone.addEventListener('click', () => fillRight(true));
+})();
+</script>
 </body>
 </html>
