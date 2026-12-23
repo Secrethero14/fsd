@@ -2343,3 +2343,10 @@ window.addEventListener('resize', renderGrid);
   typed = name.value.trim() !== '' && name.value.trim() !== autoName();
   refresh();
 })();
+
+// Register Service Worker for PWA installability and offline support
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
