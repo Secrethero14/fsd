@@ -1,0 +1,2219 @@
+const BORDER_COLORS_LIGHT = {
+  red: '#ef4444',
+  blue: '#2563eb',
+  green: '#16a34a',
+  amber: '#d97706',
+  purple: '#9333ea',
+  cyan: '#0891b2',
+  bold: '#111113'
+};
+
+const BORDER_COLORS_DARK = {
+  red: '#f87171',
+  blue: '#60a5fa',
+  green: '#4ade80',
+  amber: '#fbbf24',
+  purple: '#c084fc',
+  cyan: '#22d3ee',
+  bold: '#f4f4f6'
+};
+
+const DRAW_COLORS_LIGHT = {
+  ink: '#111113',
+  red: '#ef4444',
+  blue: '#2563eb',
+  green: '#16a34a',
+  amber: '#d97706',
+  purple: '#9333ea'
+};
+
+const DRAW_COLORS_DARK = {
+  ink: '#f4f4f6',
+  red: '#f87171',
+  blue: '#60a5fa',
+  green: '#4ade80',
+  amber: '#fbbf24',
+  purple: '#c084fc'
+};
+
+const state = {
+  cols: 8,
+  rows: 8,
+  zoom: 1.0,
+  axisMode: 'normal',
+  customXLabels: {},
+  customYLabels: {},
+  toolMode: 'cross',
+  activePen: 'ink',
+  activeCellBorder: 'red',
+  activeDrawColor: 'ink',
+  penWidth: 2.5,
+  grid: [],
+  borderGrid: [],
+  strokes: [],
+  history: [],
+  historyIndex: -1,
+  isDrawing: false,
+  drawMode: 'paint',
+  checklistMode: false,
+  checkedSteps: {},
+  currentPlanModal: null,
+  draftType: 'auto',
+  planZoom: 1.0,
+  planBaseW: 0,
+  planBaseH: 0
+};
+
+const repeatInput = document.getElementById('repeatInput');
+const applySizeBtn = document.getElementById('applySizeBtn');
+const weaveGrid = document.getElementById('weaveGrid');
+const gridScrollArea = document.getElementById('gridScrollArea');
+const gridStage = document.getElementById('gridStage');
+const drawOverlay = document.getElementById('drawOverlay');
+const yAxis = document.getElementById('yAxis');
+const xAxis = document.getElementById('xAxis');
+const cornerHash = document.getElementById('cornerHash');
+const themeBtn = document.getElementById('themeBtn');
+const undoBtn = document.getElementById('undoBtn');
+const redoBtn = document.getElementById('redoBtn');
+const clearBtn = document.getElementById('clearBtn');
+const saveHistoryBtn = document.getElementById('saveHistoryBtn');
+const exportBtn = document.getElementById('exportBtn');
+const designTitle = document.getElementById('designTitle');
+const footerHint = document.getElementById('footerHint');
+
+const axisModeSelect = document.getElementById('axisModeSelect');
+const autoDiamondBtn = document.getElementById('autoDiamondBtn');
+const autoDiaperBtn = document.getElementById('autoDiaperBtn');
+
+const crossBar = document.getElementById('crossBar');
+const cellBorderBar = document.getElementById('cellBorderBar');
+const drawBar = document.getElementById('drawBar');
+const clearCellBdBtn = document.getElementById('clearCellBdBtn');
+const clearDrawBtn = document.getElementById('clearDrawBtn');
+const drawUndoBtn = document.getElementById('drawUndoBtn');
+const penSizeRange = document.getElementById('penSizeRange');
+const penSizeVal = document.getElementById('penSizeVal');
+
+const zoomOutBtn = document.getElementById('zoomOutBtn');
+const zoomInBtn = document.getElementById('zoomInBtn');
+const zoomResetBtn = document.getElementById('zoomResetBtn');
+
+const stepsToggleBtn = document.getElementById('stepsToggleBtn');
+const historyToggleBtn = document.getElementById('historyToggleBtn');
+const stepsDrawer = document.getElementById('stepsDrawer');
+const historyDrawer = document.getElementById('historyDrawer');
+const closeStepsBtn = document.getElementById('closeStepsBtn');
+const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+const modeToggleBtn = document.getElementById('modeToggleBtn');
+const stepsTextarea = document.getElementById('stepsTextarea');
+const stepsChecklist = document.getElementById('stepsChecklist');
+const historyList = document.getElementById('historyList');
+const toastEl = document.getElementById('toast');
+
+const openDraftBtn = document.getElementById('openDraftBtn');
+const openLiftBtn = document.getElementById('openLiftBtn');
+const openFullPlanBtn = document.getElementById('openFullPlanBtn');
+const planModalBackdrop = document.getElementById('planModalBackdrop');
+const planModalTitle = document.getElementById('planModalTitle');
+const planModalBody = document.getElementById('planModalBody');
+const draftTypeSelect = document.getElementById('draftTypeSelect');
+const exportPlanPngBtn = document.getElementById('exportPlanPngBtn');
+const closePlanModalBtn = document.getElementById('closePlanModalBtn');
+const planZoomOutBtn = document.getElementById('planZoomOutBtn');
+const planZoomResetBtn = document.getElementById('planZoomResetBtn');
+const planZoomInBtn = document.getElementById('planZoomInBtn');
+
+let toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function bnToEnDigits(str) {
+  const bn = '০১২৩৪৫৬৭৮৯';
+  return str.replace(/[০-৯]/g, d => String(bn.indexOf(d)));
+}
+
+function parseRepeatSize(raw) {
+  const normalized = bnToEnDigits(String(raw || '').trim());
+  const nums = normalized.match(/\d+/g);
+  if (!nums || nums.length === 0) return null;
+  const w = parseInt(nums[0], 10);
+  const h = nums.length >= 2 ? parseInt(nums[1], 10) : w;
+  if (isNaN(w) || isNaN(h)) return null;
+  return {
+    cols: Math.max(2, Math.min(40, w)),
+    rows: Math.max(2, Math.min(40, h))
+  };
+}
+
+function createEmptyGrid(rows, cols) {
+  return Array.from({ length: rows }, () => Array(cols).fill(null));
+}
+
+function cloneGrid(g) {
+  return g.map(row => [...row]);
+}
+
+function cloneStrokes(s) {
+  return s.map(st => ({
+    colorKey: st.colorKey,
+    width: st.width || 2.5,
+    points: st.points.map(p => ({ cx: p.cx, cy: p.cy }))
+  }));
+}
+
+function pushHistory() {
+  state.history = state.history.slice(0, state.historyIndex + 1);
+  state.history.push({
+    grid: cloneGrid(state.grid),
+    borderGrid: cloneGrid(state.borderGrid),
+    strokes: cloneStrokes(state.strokes)
+  });
+  if (state.history.length > 60) state.history.shift();
+  state.historyIndex = state.history.length - 1;
+}
+
+function getBaseCellSize() {
+  const maxWidth = Math.min(window.innerWidth - 84, 680);
+  const maxHeight = Math.min(window.innerHeight - 340, 520);
+  const byWidth = Math.floor(maxWidth / state.cols);
+  const byHeight = Math.floor(maxHeight / state.rows);
+  return Math.max(22, Math.min(42, Math.min(byWidth, byHeight)));
+}
+
+function getCellSize() {
+  const base = getBaseCellSize();
+  return Math.max(14, Math.min(84, Math.round(base * state.zoom)));
+}
+
+function updateZoomLabel() {
+  zoomResetBtn.textContent = `${Math.round(state.zoom * 100)}%`;
+}
+
+function setZoom(nextZoom) {
+  state.zoom = Math.max(0.5, Math.min(2.5, Math.round(nextZoom * 10) / 10));
+  updateZoomLabel();
+  renderGrid();
+}
+
+zoomInBtn.addEventListener('click', () => setZoom(state.zoom + 0.15));
+zoomOutBtn.addEventListener('click', () => setZoom(state.zoom - 0.15));
+zoomResetBtn.addEventListener('click', () => setZoom(1.0));
+
+gridScrollArea.addEventListener('wheel', (e) => {
+  if (e.ctrlKey) {
+    e.preventDefault();
+    setZoom(state.zoom + (e.deltaY < 0 ? 0.1 : -0.1));
+  }
+}, { passive: false });
+
+// Two-finger Pinch-to-Zoom on mobile for Main Grid
+let pinchStartDist = 0;
+let pinchZoom = 1;
+const spread = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+gridScrollArea.addEventListener('touchstart', (e) => {
+  if (e.touches.length !== 2) return;
+  pinchStartDist = spread(e.touches);
+  pinchZoom = state.zoom;
+  touchTapCandidate = null;
+  if (activeStroke) { state.strokes.splice(state.strokes.indexOf(activeStroke), 1); activeStroke = null; renderOverlayStrokes(); }
+  const box = gridStage.getBoundingClientRect();
+  gridStage.style.transformOrigin = `${(e.touches[0].clientX + e.touches[1].clientX) / 2 - box.left}px ${(e.touches[0].clientY + e.touches[1].clientY) / 2 - box.top}px`;
+}, { passive: true });
+
+gridScrollArea.addEventListener('touchmove', (e) => {
+  if (e.touches.length !== 2 || !pinchStartDist) return;
+  e.preventDefault();
+  pinchZoom = Math.max(0.5, Math.min(2.5, state.zoom * spread(e.touches) / pinchStartDist));
+  gridStage.style.transform = `scale(${pinchZoom / state.zoom})`;
+}, { passive: false });
+
+const endPinch = (e) => {
+  if (e.touches.length >= 2 || !pinchStartDist) return;
+  pinchStartDist = 0;
+  gridStage.style.transform = '';
+  state.zoom = pinchZoom;
+  updateZoomLabel();
+  renderGrid();
+};
+gridScrollArea.addEventListener('touchend', endPinch, { passive: true });
+gridScrollArea.addEventListener('touchcancel', endPinch, { passive: true });
+
+function updatePresetHighlight() {
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    const w = parseInt(btn.dataset.w, 10);
+    const h = parseInt(btn.dataset.h, 10);
+    btn.classList.toggle('is-active', w === state.cols && h === state.rows);
+  });
+}
+
+// Helper: maps index i in [0..total-1] to base index [0..half-1] for Diamond (1,2,3,4, 3,2,1,4)
+function getDiamondSourceIndex(idx, total) {
+  const half = Math.ceil(total / 2);
+  if (idx < half) return idx;
+  if (total % 2 === 0 && idx === total - 1) return half - 1;
+  const offset = idx - half; // 0, 1, 2...
+  return Math.max(0, half - 2 - offset);
+}
+
+// Dynamic Axis Labels for Normal, Diamond, Diaper, Quarters (works for ANY N, even or odd!)
+function getAxisLabel(idx, total, isX) {
+  const customMap = isX ? state.customXLabels : state.customYLabels;
+  if (customMap && customMap[idx] !== undefined && customMap[idx] !== '') {
+    return customMap[idx];
+  }
+  if (state.axisMode === 'normal' || state.axisMode === 'quarters') {
+    return String(idx + 1);
+  }
+  if (state.axisMode === 'diamond') {
+    return String(getDiamondSourceIndex(idx, total) + 1);
+  }
+  const half = Math.ceil(total / 2);
+  if (idx < half) {
+    return String(idx + 1);
+  }
+  const mirrorIdx = total - 1 - idx;
+  const num = mirrorIdx + 1;
+  return `${num}'`;
+}
+
+function hasSplitLines() {
+  return state.axisMode === 'diamond' || state.axisMode === 'diaper' || state.axisMode === 'quarters';
+}
+
+function getCellBorderColor(bdKey) {
+  if (!bdKey || bdKey === 'none') return '';
+  const isDark = document.body.classList.contains('dark');
+  return (isDark ? BORDER_COLORS_DARK : BORDER_COLORS_LIGHT)[bdKey] || '';
+}
+
+function applyCellVisuals(el, r, c) {
+  const mark = state.grid[r][c];
+  const bdKey = state.borderGrid[r][c];
+
+  el.classList.remove('mark-ink', 'mark-blue', 'mark-green', 'mark-amber', 'mark-red');
+  el.textContent = '';
+  if (mark) {
+    el.classList.add(`mark-${mark}`);
+    el.textContent = '×';
+  }
+
+  const bdColor = getCellBorderColor(bdKey);
+  el.style.boxShadow = bdColor ? `inset 0 0 0 2.5px ${bdColor}` : '';
+}
+
+function renderGrid() {
+  const cellSize = getCellSize();
+  const fontSize = Math.max(10, Math.floor(cellSize * 0.56));
+  const labelFont = Math.max(10, Math.min(13.5, Math.floor(cellSize * 0.38)));
+
+  const splitCol = hasSplitLines() ? Math.ceil(state.cols / 2) - 1 : -1;
+  const splitRow = hasSplitLines() ? Math.floor(state.rows / 2) : -1;
+
+  weaveGrid.style.gridTemplateColumns = `repeat(${state.cols}, ${cellSize}px)`;
+  weaveGrid.style.gridTemplateRows = `repeat(${state.rows}, ${cellSize}px)`;
+
+  weaveGrid.innerHTML = '';
+  yAxis.innerHTML = '';
+  xAxis.innerHTML = '';
+
+  for (let r = state.rows - 1; r >= 0; r--) {
+    const yLab = document.createElement('div');
+    yLab.className = 'y-label';
+    yLab.dataset.row = r;
+    yLab.style.height = `${cellSize}px`;
+    yLab.style.fontSize = `${labelFont}px`;
+    yLab.textContent = getAxisLabel(r, state.rows, false);
+    yLab.title = `রো ${r + 1} (ডাবল-ক্লিক: নাম্বার বদলান | সেল-বর্ডার মোডে ক্লিক: পুরো রো মার্ক)`;
+    yAxis.appendChild(yLab);
+
+    for (let c = 0; c < state.cols; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      if (c === state.cols - 1) cell.classList.add('last-col');
+      if (r === 0) cell.classList.add('last-row');
+      if (c === splitCol && c < state.cols - 1) cell.classList.add('split-right');
+      if (r === splitRow && r > 0) cell.classList.add('split-bottom');
+
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      cell.style.width = `${cellSize}px`;
+      cell.style.height = `${cellSize}px`;
+      cell.style.fontSize = `${fontSize}px`;
+
+      applyCellVisuals(cell, r, c);
+      weaveGrid.appendChild(cell);
+    }
+  }
+
+  for (let c = 0; c < state.cols; c++) {
+    const xLab = document.createElement('div');
+    xLab.className = 'x-label';
+    xLab.dataset.col = c;
+    xLab.style.width = `${cellSize}px`;
+    xLab.style.fontSize = `${labelFont}px`;
+    xLab.textContent = getAxisLabel(c, state.cols, true);
+    xLab.title = `কলাম ${c + 1} (ডাবল-ক্লিক: নাম্বার বদলান | সেল-বর্ডার মোডে ক্লিক: পুরো কলাম মার্ক)`;
+    xAxis.appendChild(xLab);
+  }
+
+  cornerHash.style.fontSize = `${labelFont}px`;
+  updatePresetHighlight();
+  renderOverlayStrokes();
+}
+
+axisModeSelect.addEventListener('change', () => {
+  state.axisMode = axisModeSelect.value;
+  autoDiamondBtn.style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
+  autoDiaperBtn.style.display = state.axisMode === 'diaper' ? 'inline-flex' : 'none';
+  renderGrid();
+});
+
+function fillQuadrants(invertReverse) {
+  const baseCols = Math.ceil(state.cols / 2);
+  const baseRows = Math.ceil(state.rows / 2);
+
+  if (!invertReverse) {
+    // Diamond:
+    // Step 1: Bottom-right mirrors base columns using Diamond mapping (1..4 | 3,2,1,4)
+    for (let r = 0; r < baseRows; r++) {
+      for (let c = baseCols; c < state.cols; c++) {
+        const srcC = getDiamondSourceIndex(c, state.cols);
+        state.grid[r][c] = state.grid[r][srcC];
+      }
+    }
+    // Step 2: Top half copies entire mapped base rows (3,2,1,4) across all columns
+    for (let r = baseRows; r < state.rows; r++) {
+      const srcR = getDiamondSourceIndex(r, state.rows);
+      for (let c = 0; c < state.cols; c++) {
+        state.grid[r][c] = state.grid[srcR][c];
+      }
+    }
+  } else {
+    // Diaper: Reverse (Up->Down, Down->Up)
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        if (r < baseRows && c < baseCols) continue;
+        const srcR = r < baseRows ? r : (state.rows - 1 - r);
+        const srcC = c < baseCols ? c : (state.cols - 1 - c);
+        const srcVal = state.grid[srcR][srcC];
+        const flipH = c >= baseCols;
+        const flipV = r >= baseRows;
+        const shouldInvert = flipH !== flipV;
+        state.grid[r][c] = shouldInvert ? (srcVal ? null : 'ink') : srcVal;
+      }
+    }
+  }
+  pushHistory();
+  renderGrid();
+  showToast(invertReverse ? 'ডায়াপার (Reverse) ৪-ভাগ তৈরি হয়েছে' : 'ডায়মন্ড (Mirror) ৪-ভাগ তৈরি হয়েছে');
+}
+
+autoDiamondBtn.addEventListener('click', () => fillQuadrants(false));
+autoDiaperBtn.addEventListener('click', () => fillQuadrants(true));
+
+let lastLabel = '', lastLabelAt = 0;
+function editLabel(store, i, title) {
+  const box = document.getElementById('labelEdit');
+  const input = document.getElementById('labelInput');
+  document.getElementById('labelTitle').textContent = `${title} ${i + 1}-এর লেবেল (খালি রাখলে আগের মতো)`;
+  input.value = store[i] || '';
+  box.hidden = false;
+  input.focus();
+  const close = (save) => {
+    box.hidden = true;
+    if (!save) return;
+    if (input.value.trim() === '') delete store[i];
+    else store[i] = input.value.trim();
+    renderGrid();
+  };
+  document.getElementById('labelOk').onclick = () => close(true);
+  document.getElementById('labelCancel').onclick = () => close(false);
+  input.onkeydown = e => { if (e.key === 'Enter') close(true); if (e.key === 'Escape') close(false); };
+}
+
+[[yAxis, '.y-label', 'row', 'রো'], [xAxis, '.x-label', 'col', 'কলাম']].forEach(([axis, cls, key, title]) => {
+  axis.addEventListener('click', (e) => {
+    if (state.toolMode === 'cellborder') return;
+    const lab = e.target.closest(cls);
+    if (!lab) return;
+    const id = key + lab.dataset[key];
+    const twice = id === lastLabel && e.timeStamp - lastLabelAt < 450;
+    lastLabel = twice ? '' : id;
+    lastLabelAt = e.timeStamp;
+    if (twice) editLabel(key === 'row' ? state.customYLabels : state.customXLabels, +lab.dataset[key], title);
+  });
+});
+
+function drawPad() {
+  return drawOverlay.classList.contains('active') || state.strokes.length ? 32 : 0;
+}
+
+function renderOverlayStrokes() {
+  const cellSize = getCellSize();
+  const baseSize = getBaseCellSize();
+  const w = state.cols * cellSize;
+  const h = state.rows * cellSize;
+  const dpr = window.devicePixelRatio || 1;
+  const zoomRatio = cellSize / baseSize;
+
+  const PAD = drawPad();
+  gridStage.classList.toggle('has-margin', PAD > 0);
+  drawOverlay.width = (w + 2 * PAD) * dpr;
+  drawOverlay.height = (h + 2 * PAD) * dpr;
+  drawOverlay.style.width = `${w + 2 * PAD}px`;
+  drawOverlay.style.height = `${h + 2 * PAD}px`;
+  drawOverlay.style.left = drawOverlay.style.top = `${-PAD}px`;
+
+  const ctx = drawOverlay.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w + 2 * PAD, h + 2 * PAD);
+  ctx.translate(PAD, PAD);
+
+  const isDark = document.body.classList.contains('dark');
+  const palette = isDark ? DRAW_COLORS_DARK : DRAW_COLORS_LIGHT;
+
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  state.strokes.forEach(stroke => {
+    if (!stroke.points || stroke.points.length === 0) return;
+    const strokePx = (stroke.width || 2.5) * zoomRatio;
+    ctx.lineWidth = strokePx;
+    ctx.strokeStyle = palette[stroke.colorKey] || palette.ink;
+    ctx.fillStyle = ctx.strokeStyle;
+
+    if (stroke.points.length === 1) {
+      const p = stroke.points[0];
+      ctx.beginPath();
+      ctx.arc(p.cx * cellSize, p.cy * cellSize, strokePx / 2, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(stroke.points[0].cx * cellSize, stroke.points[0].cy * cellSize);
+    for (let i = 1; i < stroke.points.length; i++) {
+      ctx.lineTo(stroke.points[i].cx * cellSize, stroke.points[i].cy * cellSize);
+    }
+    ctx.stroke();
+  });
+}
+
+function updateCellMark(r, c, newValue) {
+  if (state.grid[r][c] === newValue) return false;
+  state.grid[r][c] = newValue;
+  const el = weaveGrid.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+  if (el) applyCellVisuals(el, r, c);
+  return true;
+}
+
+function updateCellBorder(r, c, newBd) {
+  const normalized = newBd === 'none' ? null : newBd;
+  if (state.borderGrid[r][c] === normalized) return false;
+  state.borderGrid[r][c] = normalized;
+  const el = weaveGrid.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+  if (el) applyCellVisuals(el, r, c);
+  return true;
+}
+
+function resizeGrid(newCols, newRows) {
+  const c = Math.max(2, Math.min(40, newCols));
+  const r = Math.max(2, Math.min(40, newRows));
+  repeatInput.value = `${c}×${r}`;
+
+  const nextGrid = createEmptyGrid(r, c);
+  const nextBd = createEmptyGrid(r, c);
+  for (let i = 0; i < Math.min(r, state.rows); i++) {
+    for (let j = 0; j < Math.min(c, state.cols); j++) {
+      nextGrid[i][j] = state.grid[i][j];
+      nextBd[i][j] = state.borderGrid[i][j];
+    }
+  }
+  state.cols = c;
+  state.rows = r;
+  state.grid = nextGrid;
+  state.borderGrid = nextBd;
+  state.customXLabels = {};
+  state.customYLabels = {};
+  pushHistory();
+  renderGrid();
+}
+
+function applyRepeatInput() {
+  const parsed = parseRepeatSize(repeatInput.value);
+  if (parsed) {
+    resizeGrid(parsed.cols, parsed.rows);
+  } else {
+    repeatInput.value = `${state.cols}×${state.rows}`;
+  }
+}
+
+applySizeBtn.addEventListener('click', applyRepeatInput);
+repeatInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    applyRepeatInput();
+    repeatInput.blur();
+  }
+});
+
+function setToolMode(mode) {
+  state.toolMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.classList.toggle('is-active', b.dataset.mode === mode);
+  });
+  crossBar.classList.toggle('visible', mode === 'cross');
+  cellBorderBar.classList.toggle('visible', mode === 'cellborder');
+  drawBar.classList.toggle('visible', mode === 'draw');
+  drawOverlay.classList.toggle('active', mode === 'draw');
+  renderOverlayStrokes();
+  weaveGrid.classList.toggle('pan-mode', mode === 'pan');
+
+  if (mode === 'cross') {
+    footerHint.textContent = 'টিপস: মাউস/পেনে ক্লিক ও ড্র্যাগ করে × দিন। মোবাইলে আঙুল দিয়ে ট্যাপ করলে × বসবে, আর সোয়াইপ করলে স্ক্রল হবে।';
+  } else if (mode === 'cellborder') {
+    footerHint.textContent = 'টিপস: ঘরের বর্ডার মার্ক করতে ক্লিক করুন। বাম বা নিচের নম্বরে ক্লিক করলে পুরো রো বা কলামের বর্ডার মার্ক হবে।';
+  } else if (mode === 'draw') {
+    footerHint.textContent = 'টিপস: হুনিয়ন ট্যাবের পেন বা আঙুল দিয়ে ডিজাইনের ওপর আঁকুন। স্ক্রল করতে "স্ক্রল" মোডে যান।';
+  } else {
+    footerHint.textContent = 'টিপস: এখন গ্রিডের যেকোনো জায়গায় হাত বা মাউস দিয়ে ধরে অনায়াসে স্ক্রল/মুভ করতে পারবেন।';
+  }
+}
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => setToolMode(btn.dataset.mode));
+});
+
+document.querySelectorAll('.pen-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.pen-btn').forEach(b => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    state.activePen = btn.dataset.pen;
+  });
+});
+
+document.querySelectorAll('.cell-bd-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cell-bd-btn').forEach(b => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    state.activeCellBorder = btn.dataset.bd;
+  });
+});
+
+clearCellBdBtn.addEventListener('click', () => {
+  state.borderGrid = createEmptyGrid(state.rows, state.cols);
+  pushHistory();
+  renderGrid();
+  showToast('সব সেলের বর্ডার মার্ক মুছে ফেলা হয়েছে');
+});
+
+document.querySelectorAll('.draw-pen-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.draw-pen-btn').forEach(b => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    state.activeDrawColor = btn.dataset.dcolor;
+  });
+});
+
+penSizeRange.addEventListener('input', () => {
+  state.penWidth = parseFloat(penSizeRange.value);
+  penSizeVal.textContent = state.penWidth;
+});
+
+clearDrawBtn.addEventListener('click', () => {
+  state.strokes = [];
+  pushHistory();
+  renderOverlayStrokes();
+  showToast('পেনের সব দাগ মুছে ফেলা হয়েছে');
+});
+
+let changedInStroke = false;
+let touchTapCandidate = null;
+let panDrag = null;
+
+weaveGrid.addEventListener('contextmenu', (e) => e.preventDefault());
+
+function applySingleCellAction(r, c, button) {
+  if (state.toolMode === 'cross') {
+    const current = state.grid[r][c];
+    if (button === 2 || button === 5) {
+      if (current !== null) return updateCellMark(r, c, null);
+      const pen = state.activePen === 'erase' ? 'ink' : state.activePen;
+      return updateCellMark(r, c, pen);
+    }
+    if (state.activePen === 'erase' || current === state.activePen) {
+      return updateCellMark(r, c, null);
+    }
+    return updateCellMark(r, c, state.activePen);
+  } else if (state.toolMode === 'cellborder') {
+    const currentBd = state.borderGrid[r][c];
+    if (button === 2 || state.activeCellBorder === 'none' || currentBd === state.activeCellBorder) {
+      return updateCellBorder(r, c, null);
+    }
+    return updateCellBorder(r, c, state.activeCellBorder);
+  }
+  return false;
+}
+
+weaveGrid.addEventListener('pointerdown', (e) => {
+  if (state.toolMode === 'draw') return;
+
+  if (state.toolMode === 'pan') {
+    if (e.pointerType !== 'touch') {
+      e.preventDefault();
+      panDrag = {
+        x: e.clientX,
+        y: e.clientY,
+        scrollLeft: gridScrollArea.scrollLeft,
+        scrollTop: gridScrollArea.scrollTop
+      };
+      try { weaveGrid.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    return;
+  }
+
+  const cell = e.target.closest('.cell');
+  if (!cell) return;
+
+  const r = parseInt(cell.dataset.r, 10);
+  const c = parseInt(cell.dataset.c, 10);
+
+  if (e.pointerType === 'touch') {
+    touchTapCell = e.target.closest('.cell');
+    return;
+  }
+  touchTapCell = null;
+
+  e.preventDefault();
+  try { weaveGrid.setPointerCapture(e.pointerId); } catch (_) {}
+
+  state.isDrawing = true;
+  changedInStroke = false;
+
+  if (state.toolMode === 'cross') {
+    const current = state.grid[r][c];
+    if (e.button === 2 || e.button === 5) {
+      if (current !== null) {
+        state.drawMode = 'erase';
+        if (updateCellMark(r, c, null)) changedInStroke = true;
+      } else {
+        state.drawMode = 'paint';
+        const pen = state.activePen === 'erase' ? 'ink' : state.activePen;
+        if (updateCellMark(r, c, pen)) changedInStroke = true;
+      }
+      return;
+    }
+    if (state.activePen === 'erase' || current === state.activePen) {
+      state.drawMode = 'erase';
+      if (updateCellMark(r, c, null)) changedInStroke = true;
+    } else {
+      state.drawMode = 'paint';
+      if (updateCellMark(r, c, state.activePen)) changedInStroke = true;
+    }
+  } else if (state.toolMode === 'cellborder') {
+    const currentBd = state.borderGrid[r][c];
+    if (e.button === 2 || state.activeCellBorder === 'none' || currentBd === state.activeCellBorder) {
+      state.drawMode = 'erase';
+      if (updateCellBorder(r, c, null)) changedInStroke = true;
+    } else {
+      state.drawMode = 'paint';
+      if (updateCellBorder(r, c, state.activeCellBorder)) changedInStroke = true;
+    }
+  }
+});
+
+weaveGrid.addEventListener('pointermove', (e) => {
+  if (state.toolMode === 'pan' && panDrag) {
+    gridScrollArea.scrollLeft = panDrag.scrollLeft - (e.clientX - panDrag.x);
+    gridScrollArea.scrollTop = panDrag.scrollTop - (e.clientY - panDrag.y);
+    return;
+  }
+
+  if (touchTapCandidate && e.pointerId === touchTapCandidate.id) {
+    const dx = e.clientX - touchTapCandidate.startX;
+    const dy = e.clientY - touchTapCandidate.startY;
+    if (Math.hypot(dx, dy) > 8) {
+      touchTapCandidate.moved = true;
+    }
+    return;
+  }
+
+  if (!state.isDrawing || state.toolMode === 'draw') return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const cell = el ? el.closest('.cell') : null;
+  if (!cell) return;
+
+  const r = parseInt(cell.dataset.r, 10);
+  const c = parseInt(cell.dataset.c, 10);
+
+  if (state.toolMode === 'cross') {
+    const targetVal = state.drawMode === 'erase' ? null : (state.activePen === 'erase' ? 'ink' : state.activePen);
+    if (updateCellMark(r, c, targetVal)) changedInStroke = true;
+  } else if (state.toolMode === 'cellborder') {
+    const targetBd = state.drawMode === 'erase' ? null : state.activeCellBorder;
+    if (updateCellBorder(r, c, targetBd)) changedInStroke = true;
+  }
+});
+
+function finishGridStroke(e) {
+  if (panDrag) {
+    panDrag = null;
+    return;
+  }
+  if (touchTapCandidate && e && e.pointerId === touchTapCandidate.id) {
+    if (!touchTapCandidate.moved) {
+      if (applySingleCellAction(touchTapCandidate.r, touchTapCandidate.c, 0)) {
+        pushHistory();
+      }
+    }
+    touchTapCandidate = null;
+    return;
+  }
+  if (state.isDrawing && changedInStroke) {
+    pushHistory();
+  }
+  state.isDrawing = false;
+  changedInStroke = false;
+}
+
+weaveGrid.addEventListener('pointerup', finishGridStroke);
+let touchTapCell = null;
+weaveGrid.addEventListener('click', (e) => {
+  const cell = e.target.closest('.cell');
+  if (!cell || cell !== touchTapCell) return;
+  touchTapCell = null;
+  if (state.toolMode === 'draw' || state.toolMode === 'pan') return;
+  if (applySingleCellAction(+cell.dataset.r, +cell.dataset.c, 0)) pushHistory();
+});
+weaveGrid.addEventListener('pointercancel', () => {
+  panDrag = null;
+  touchTapCandidate = null;
+  finishGridStroke();
+});
+
+let axisDragMode = null;
+let axisPaintColor = null;
+let axisChanged = false;
+
+function borderWholeRow(r, bdVal) {
+  let changed = false;
+  for (let c = 0; c < state.cols; c++) {
+    if (updateCellBorder(r, c, bdVal)) changed = true;
+  }
+  return changed;
+}
+
+function borderWholeCol(c, bdVal) {
+  let changed = false;
+  for (let r = 0; r < state.rows; r++) {
+    if (updateCellBorder(r, c, bdVal)) changed = true;
+  }
+  return changed;
+}
+
+yAxis.addEventListener('pointerdown', (e) => {
+  if (state.toolMode !== 'cellborder') return;
+  const lab = e.target.closest('.y-label');
+  if (!lab) return;
+  e.preventDefault();
+  try { yAxis.setPointerCapture(e.pointerId); } catch (_) {}
+
+  const r = parseInt(lab.dataset.row, 10);
+  const chosen = state.activeCellBorder === 'none' ? null : state.activeCellBorder;
+  const allAlreadySame = state.borderGrid[r].every(v => v === chosen);
+  axisPaintColor = (e.button === 2 || allAlreadySame) ? null : chosen;
+  axisDragMode = 'row';
+  axisChanged = borderWholeRow(r, axisPaintColor);
+});
+
+yAxis.addEventListener('pointermove', (e) => {
+  if (axisDragMode !== 'row') return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const lab = el ? el.closest('.y-label') : null;
+  if (!lab) return;
+  const r = parseInt(lab.dataset.row, 10);
+  if (borderWholeRow(r, axisPaintColor)) axisChanged = true;
+});
+
+function finishAxisDrag() {
+  if (axisDragMode && axisChanged) pushHistory();
+  axisDragMode = null;
+  axisChanged = false;
+}
+
+yAxis.addEventListener('pointerup', finishAxisDrag);
+yAxis.addEventListener('pointercancel', finishAxisDrag);
+yAxis.addEventListener('contextmenu', e => e.preventDefault());
+
+xAxis.addEventListener('pointerdown', (e) => {
+  if (state.toolMode !== 'cellborder') return;
+  const lab = e.target.closest('.x-label');
+  if (!lab) return;
+  e.preventDefault();
+  try { xAxis.setPointerCapture(e.pointerId); } catch (_) {}
+
+  const c = parseInt(lab.dataset.col, 10);
+  const chosen = state.activeCellBorder === 'none' ? null : state.activeCellBorder;
+  const allAlreadySame = state.borderGrid.every(row => row[c] === chosen);
+  axisPaintColor = (e.button === 2 || allAlreadySame) ? null : chosen;
+  axisDragMode = 'col';
+  axisChanged = borderWholeCol(c, axisPaintColor);
+});
+
+xAxis.addEventListener('pointermove', (e) => {
+  if (axisDragMode !== 'col') return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const lab = el ? el.closest('.x-label') : null;
+  if (!lab) return;
+  const c = parseInt(lab.dataset.col, 10);
+  if (borderWholeCol(c, axisPaintColor)) axisChanged = true;
+});
+
+xAxis.addEventListener('pointerup', finishAxisDrag);
+xAxis.addEventListener('pointercancel', finishAxisDrag);
+xAxis.addEventListener('contextmenu', e => e.preventDefault());
+
+let activeStroke = null;
+let scrollStripY = null;
+let isErasingDraw = false;
+let drawErasedAny = false;
+
+function getCellCoords(e) {
+  const rect = drawOverlay.getBoundingClientRect();
+  const cellSize = getCellSize();
+  return {
+    cx: (e.clientX - rect.left - drawPad()) / cellSize,
+    cy: (e.clientY - rect.top - drawPad()) / cellSize
+  };
+}
+
+function eraseStrokesNear(pt) {
+  const threshold = 0.35;
+  const before = state.strokes.length;
+  state.strokes = state.strokes.filter(st => {
+    return !st.points.some(p => {
+      const dx = p.cx - pt.cx;
+      const dy = p.cy - pt.cy;
+      return (dx * dx + dy * dy) <= threshold * threshold;
+    });
+  });
+  return state.strokes.length !== before;
+}
+
+drawOverlay.addEventListener('contextmenu', e => e.preventDefault());
+
+drawOverlay.addEventListener('pointerdown', (e) => {
+  if (state.toolMode !== 'draw' || !e.isPrimary) return;
+  e.preventDefault();
+  try { drawOverlay.setPointerCapture(e.pointerId); } catch (_) {}
+
+  const pt = getCellCoords(e);
+  if (e.button === 2 || e.button === 5 || state.activeDrawColor === 'erase') {
+    isErasingDraw = true;
+    drawErasedAny = eraseStrokesNear(pt);
+    if (drawErasedAny) renderOverlayStrokes();
+  } else {
+    isErasingDraw = false;
+    activeStroke = {
+      colorKey: state.activeDrawColor,
+      width: state.penWidth,
+      points: [pt]
+    };
+    state.strokes.push(activeStroke);
+    renderOverlayStrokes();
+  }
+});
+
+drawOverlay.addEventListener('pointermove', (e) => {
+  if (state.toolMode !== 'draw' || !e.isPrimary) return;
+  const pt = getCellCoords(e);
+
+  if (isErasingDraw) {
+    if (eraseStrokesNear(pt)) {
+      drawErasedAny = true;
+      renderOverlayStrokes();
+    }
+    return;
+  }
+
+  if (activeStroke) {
+    activeStroke.points.push(pt);
+    renderOverlayStrokes();
+  }
+});
+
+function finishFreehandStroke() {
+  if (isErasingDraw) {
+    if (drawErasedAny) pushHistory();
+    isErasingDraw = false;
+    drawErasedAny = false;
+  } else if (activeStroke) {
+    activeStroke = null;
+    pushHistory();
+  }
+}
+
+drawOverlay.addEventListener('pointerup', finishFreehandStroke);
+drawOverlay.addEventListener('pointercancel', finishFreehandStroke);
+
+function computeDraftAndLift(draftType) {
+  const cols = state.cols;
+  const rows = state.rows;
+
+  let hasAnyMark = false;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (state.grid[r][c] !== null) {
+        hasAnyMark = true;
+        break;
+      }
+    }
+    if (hasAnyMark) break;
+  }
+
+  let draft = [];
+  let shafts = 0;
+
+  if (!hasAnyMark || draftType === 'straight') {
+    shafts = cols;
+    for (let c = 0; c < cols; c++) draft.push(c);
+  } else if (draftType === 'skip') {
+    const sigMap = new Map();
+    const minDraft = [];
+    for (let c = 0; c < cols; c++) {
+      let sig = '';
+      for (let r = 0; r < rows; r++) sig += state.grid[r][c] !== null ? '1' : '0';
+      if (!sigMap.has(sig)) sigMap.set(sig, sigMap.size);
+      minDraft.push(sigMap.get(sig));
+    }
+    if (sigMap.size <= 2) {
+      shafts = 4;
+      for (let c = 0; c < cols; c++) {
+        const base = minDraft[c];
+        const occ = Math.floor(c / 2) % 2;
+        draft.push(base === 0 ? (occ === 0 ? 0 : 1) : (occ === 0 ? 2 : 3));
+      }
+    } else {
+      shafts = sigMap.size;
+      draft = minDraft;
+    }
+  } else {
+    const sigMap = new Map();
+    for (let c = 0; c < cols; c++) {
+      let sig = '';
+      for (let r = 0; r < rows; r++) sig += state.grid[r][c] !== null ? '1' : '0';
+      if (!sigMap.has(sig)) sigMap.set(sig, sigMap.size);
+      draft.push(sigMap.get(sig));
+    }
+    shafts = sigMap.size;
+  }
+
+  const lift = Array.from({ length: rows }, () => Array(shafts).fill(false));
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (state.grid[r][c] !== null) {
+        lift[r][draft[c]] = true;
+      }
+    }
+  }
+
+  return { draft, shafts, lift, hasAnyMark };
+}
+
+function renderThreeBoxSVG(mode) {
+  const { draft, shafts, lift, hasAnyMark } = computeDraftAndLift(state.draftType);
+  const isDark = document.body.classList.contains('dark');
+  const bg = isDark ? '#141417' : '#ffffff';
+  const lineColor = isDark ? '#6e6e78' : '#64646e';
+  const outerColor = isDark ? '#a1a1aa' : '#27272a';
+  const textColor = isDark ? '#f4f4f6' : '#111113';
+  const arrowColor = isDark ? '#a1a1aa' : '#3f3f46';
+
+  const markPalette = {
+    ink: isDark ? '#f4f4f6' : '#111113',
+    blue: isDark ? '#60a5fa' : '#2563eb',
+    green: isDark ? '#4ade80' : '#16a34a',
+    amber: isDark ? '#fbbf24' : '#d97706',
+    red: isDark ? '#f87171' : '#dc2626'
+  };
+
+  const maxDim = mode === 'full' ? (state.cols + shafts) : Math.max(state.cols, shafts, state.rows);
+  const cell = maxDim > 22 ? 22 : (maxDim > 14 ? 26 : 30);
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+
+  function addEl(tag, attrs, textContent) {
+    const el = document.createElementNS(svgNS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    if (textContent !== undefined) el.textContent = textContent;
+    svg.appendChild(el);
+    return el;
+  }
+
+  function drawGridBox(ox, oy, colsCount, rowsCount, getMark, getXLabel, getYLabel, titleBottom, titleTop) {
+    const w = colsCount * cell;
+    const h = rowsCount * cell;
+
+    if (titleTop) {
+      addEl('text', {
+        x: ox + w / 2, y: oy - 10,
+        'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: textColor
+      }, titleTop);
+    }
+
+    for (let r = 0; r < rowsCount; r++) {
+      const y = oy + (rowsCount - 1 - r) * cell;
+      if (getYLabel) {
+        addEl('text', {
+          x: ox - 7, y: y + cell / 2 + 4,
+          'text-anchor': 'end', 'font-size': 11, 'font-weight': 600, fill: textColor
+        }, getYLabel(r));
+      }
+      for (let c = 0; c < colsCount; c++) {
+        const x = ox + c * cell;
+        addEl('rect', {
+          x, y, width: cell, height: cell,
+          fill: 'none', stroke: lineColor, 'stroke-width': 1
+        });
+        const m = getMark(r, c);
+        if (m) {
+          addEl('text', {
+            x: x + cell / 2, y: y + cell / 2 + cell * 0.2,
+            'text-anchor': 'middle', 'font-size': Math.round(cell * 0.62), 'font-weight': 700,
+            fill: typeof m === 'string' ? (markPalette[m] || textColor) : textColor
+          }, '×');
+        }
+      }
+    }
+
+    addEl('rect', {
+      x: ox, y: oy, width: w, height: h,
+      fill: 'none', stroke: outerColor, 'stroke-width': 1.5
+    });
+
+    if (getXLabel) {
+      for (let c = 0; c < colsCount; c++) {
+        addEl('text', {
+          x: ox + c * cell + cell / 2, y: oy + h + 15,
+          'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600, fill: textColor
+        }, getXLabel(c));
+      }
+    }
+
+    if (titleBottom) {
+      addEl('text', {
+        x: ox + w / 2, y: oy + h + (getXLabel ? 34 : 18),
+        'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: textColor
+      }, titleBottom);
+    }
+  }
+
+  if (mode === 'draft') {
+    const ox = 42, oy = 32;
+    const totalW = ox + state.cols * cell + 24;
+    const totalH = oy + shafts * cell + 46;
+    svg.setAttribute('width', totalW);
+    svg.setAttribute('height', totalH);
+    svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+    addEl('rect', { x: 0, y: 0, width: totalW, height: totalH, fill: bg });
+
+    drawGridBox(
+      ox, oy, state.cols, shafts,
+      (r, c) => draft[c] === r,
+      (c) => getAxisLabel(c, state.cols, true),
+      (r) => String(r + 1),
+      `Drafting Plan (${shafts} Heald Shafts)`,
+      null
+    );
+  } else if (mode === 'lift') {
+    const ox = 42, oy = 32;
+    const totalW = ox + shafts * cell + 24;
+    const totalH = oy + state.rows * cell + 46;
+    svg.setAttribute('width', totalW);
+    svg.setAttribute('height', totalH);
+    svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+    addEl('rect', { x: 0, y: 0, width: totalW, height: totalH, fill: bg });
+
+    drawGridBox(
+      ox, oy, shafts, state.rows,
+      (r, c) => lift[r][c],
+      (c) => String(c + 1),
+      (r) => getAxisLabel(r, state.rows, false),
+      `Lifting / Peg Plan (${shafts}×${state.rows})`,
+      null
+    );
+  } else {
+    const arrowGapV = 36;
+    const arrowGapH = 44;
+    const oxWeave = 46;
+    const oyDraft = 34;
+    const draftH = shafts * cell;
+    const weaveW = state.cols * cell;
+    const weaveH = state.rows * cell;
+    const liftW = shafts * cell;
+
+    const oyWeave = oyDraft + draftH + arrowGapV;
+    const oxLift = oxWeave + weaveW + arrowGapH;
+    const oyLift = oyWeave;
+
+    const totalW = oxLift + liftW + 34;
+    const totalH = oyWeave + weaveH + 54;
+
+    svg.setAttribute('width', totalW);
+    svg.setAttribute('height', totalH);
+    svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+    addEl('rect', { x: 0, y: 0, width: totalW, height: totalH, fill: bg });
+
+    const defs = document.createElementNS(svgNS, 'defs');
+    const marker = document.createElementNS(svgNS, 'marker');
+    marker.setAttribute('id', 'examArrow');
+    marker.setAttribute('markerWidth', '7');
+    marker.setAttribute('markerHeight', '7');
+    marker.setAttribute('refX', '5');
+    marker.setAttribute('refY', '3.5');
+    marker.setAttribute('orient', 'auto');
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('d', 'M0,0 L7,3.5 L0,7 Z');
+    path.setAttribute('fill', arrowColor);
+    marker.appendChild(path);
+    defs.appendChild(marker);
+    svg.appendChild(defs);
+
+    drawGridBox(
+      oxWeave, oyDraft, state.cols, shafts,
+      (r, c) => draft[c] === r,
+      null,
+      (r) => String(r + 1),
+      null,
+      `Drafting Plan (${shafts} Shafts)`
+    );
+
+    drawGridBox(
+      oxWeave, oyWeave, state.cols, state.rows,
+      (r, c) => state.grid[r][c],
+      (c) => getAxisLabel(c, state.cols, true),
+      (r) => getAxisLabel(r, state.rows, false),
+      `Weave Design (${state.cols}×${state.rows})`,
+      null
+    );
+
+    drawGridBox(
+      oxLift, oyLift, shafts, state.rows,
+      (r, c) => lift[r][c],
+      (c) => String(c + 1),
+      null,
+      `Lifting Plan (${shafts}×${state.rows})`,
+      null
+    );
+
+    for (let c = 0; c < state.cols; c++) {
+      const cx = oxWeave + c * cell + cell / 2;
+      const yStart = oyWeave - 4;
+      const yEnd = oyDraft + draftH + 6;
+      addEl('line', {
+        x1: cx, y1: yStart, x2: cx, y2: yEnd,
+        stroke: arrowColor, 'stroke-width': 1.3, 'marker-end': 'url(#examArrow)'
+      });
+    }
+
+    for (let s = 0; s < shafts; s++) {
+      const sy = oyDraft + (shafts - 1 - s) * cell + cell / 2;
+      const xStart = oxWeave + weaveW + 4;
+      const xEnd = oxLift + s * cell + cell / 2;
+      const yEnd = oyLift - 6;
+      addEl('polyline', {
+        points: `${xStart},${sy} ${xEnd},${sy} ${xEnd},${yEnd}`,
+        fill: 'none', stroke: arrowColor, 'stroke-width': 1.3, 'marker-end': 'url(#examArrow)'
+      });
+    }
+  }
+
+  return { svg, shafts, hasAnyMark };
+}
+
+function openPlanModal(mode) {
+  state.currentPlanModal = mode;
+  planModalBody.innerHTML = '';
+
+  if (mode === 'draft') {
+    planModalTitle.textContent = 'Drafting Plan';
+    exportPlanPngBtn.style.display = 'none';
+  } else if (mode === 'lift') {
+    planModalTitle.textContent = 'Lifting Plan';
+    exportPlanPngBtn.style.display = 'none';
+  } else {
+    planModalTitle.textContent = '৩-বক্স পরীক্ষার প্ল্যান (তীরচিহ্নসহ)';
+    exportPlanPngBtn.style.display = 'inline-flex';
+  }
+
+  const { svg, shafts, hasAnyMark } = renderThreeBoxSVG(mode);
+  state.planBaseW = parseFloat(svg.getAttribute('width'));
+  state.planBaseH = parseFloat(svg.getAttribute('height'));
+
+  // Auto-fit nicely on initial open if wider than screen
+  const availW = window.innerWidth - 56;
+  state.planZoom = state.planBaseW > availW ? Math.max(0.45, Math.floor((availW / state.planBaseW) * 20) / 20) : 1.0;
+
+  const scrollWrap = document.createElement('div');
+  scrollWrap.className = 'modal-svg-scroll';
+  scrollWrap.appendChild(svg);
+  planModalBody.appendChild(scrollWrap);
+
+  applyPlanZoom();
+
+  const info = document.createElement('div');
+  info.className = 'modal-info';
+  if (!hasAnyMark) {
+    info.textContent = 'আপনি এখনো ডিজাইনে কোনো × দেননি, তাই প্লেসহোল্ডার হিসেবে Straight দেখানো হচ্ছে। ডিজাইন আঁকলেই অটোমেটিক আপডেট হবে।';
+  } else {
+    info.textContent = `মোট হিল্ড ফ্রেম (Shafts) লাগবে: ${shafts}টি`;
+  }
+  planModalBody.appendChild(info);
+  planModalBackdrop.classList.add('open');
+}
+
+function applyPlanZoom() {
+  const svgEl = planModalBody.querySelector('svg');
+  if (!svgEl || !state.planBaseW) return;
+  svgEl.setAttribute('width', Math.round(state.planBaseW * state.planZoom));
+  svgEl.setAttribute('height', Math.round(state.planBaseH * state.planZoom));
+  planZoomResetBtn.textContent = `${Math.round(state.planZoom * 100)}%`;
+}
+
+planZoomInBtn.addEventListener('click', () => {
+  state.planZoom = Math.min(2.5, Math.round((state.planZoom + 0.15) * 20) / 20);
+  applyPlanZoom();
+});
+
+planZoomOutBtn.addEventListener('click', () => {
+  state.planZoom = Math.max(0.35, Math.round((state.planZoom - 0.15) * 20) / 20);
+  applyPlanZoom();
+});
+
+planZoomResetBtn.addEventListener('click', () => {
+  state.planZoom = 1.0;
+  applyPlanZoom();
+});
+
+// Two-finger Pinch-to-Zoom on mobile for Full-Page Plan View
+let planPinchStartDist = 0;
+let planPinchStartZoom = 1.0;
+
+planModalBody.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 2) {
+    planPinchStartDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    planPinchStartZoom = state.planZoom;
+  }
+}, { passive: true });
+
+planModalBody.addEventListener('touchmove', (e) => {
+  if (e.touches.length === 2 && planPinchStartDist > 0) {
+    e.preventDefault();
+    const dist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    const nextZoom = Math.max(0.35, Math.min(2.5, Math.round((planPinchStartZoom * (dist / planPinchStartDist)) * 20) / 20));
+    if (Math.abs(nextZoom - state.planZoom) >= 0.05) {
+      state.planZoom = nextZoom;
+      applyPlanZoom();
+    }
+  }
+}, { passive: false });
+
+planModalBody.addEventListener('touchend', (e) => {
+  if (e.touches.length < 2) planPinchStartDist = 0;
+}, { passive: true });
+
+openDraftBtn.addEventListener('click', () => openPlanModal('draft'));
+openLiftBtn.addEventListener('click', () => openPlanModal('lift'));
+openFullPlanBtn.addEventListener('click', () => openPlanModal('full'));
+
+draftTypeSelect.addEventListener('change', () => {
+  state.draftType = draftTypeSelect.value;
+  if (state.currentPlanModal) openPlanModal(state.currentPlanModal);
+});
+
+closePlanModalBtn.addEventListener('click', () => {
+  planModalBackdrop.classList.remove('open');
+  state.currentPlanModal = null;
+});
+
+planModalBackdrop.addEventListener('click', (e) => {
+  if (e.target === planModalBackdrop) {
+    planModalBackdrop.classList.remove('open');
+    state.currentPlanModal = null;
+  }
+});
+
+exportPlanPngBtn.addEventListener('click', () => {
+  const svgEl = planModalBody.querySelector('svg');
+  if (!svgEl) return;
+  const w = state.planBaseW || parseInt(svgEl.getAttribute('width'), 10);
+  const h = state.planBaseH || parseInt(svgEl.getAttribute('height'), 10);
+  const clone = svgEl.cloneNode(true);
+  clone.setAttribute('width', w);
+  clone.setAttribute('height', h);
+  const serializer = new XMLSerializer();
+  const svgStr = serializer.serializeToString(clone);
+  const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = w * 2;
+    canvas.height = h * 2;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(2, 2);
+    ctx.drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    const link = document.createElement('a');
+    link.download = (designTitle.value.trim() || `fsd-3box-plan-${state.cols}x${state.rows}`) + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  };
+  img.src = url;
+});
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    resizeGrid(parseInt(btn.dataset.w, 10), parseInt(btn.dataset.h, 10));
+  });
+});
+
+function undo() {
+  if (state.historyIndex > 0) {
+    state.historyIndex--;
+    const snap = state.history[state.historyIndex];
+    state.grid = cloneGrid(snap.grid);
+    state.borderGrid = cloneGrid(snap.borderGrid);
+    state.strokes = cloneStrokes(snap.strokes);
+    renderGrid();
+  }
+}
+
+function redo() {
+  if (state.historyIndex < state.history.length - 1) {
+    state.historyIndex++;
+    const snap = state.history[state.historyIndex];
+    state.grid = cloneGrid(snap.grid);
+    state.borderGrid = cloneGrid(snap.borderGrid);
+    state.strokes = cloneStrokes(snap.strokes);
+    renderGrid();
+  }
+}
+
+undoBtn.addEventListener('click', undo);
+drawUndoBtn.addEventListener('click', undo);
+redoBtn.addEventListener('click', redo);
+
+clearBtn.addEventListener('click', () => {
+  state.grid = createEmptyGrid(state.rows, state.cols);
+  state.borderGrid = createEmptyGrid(state.rows, state.cols);
+  state.strokes = [];
+  pushHistory();
+  renderGrid();
+  showToast('সবকিছু মুছে ফেলা হয়েছে');
+});
+
+document.addEventListener('keydown', (e) => {
+  if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+    e.preventDefault();
+    if (e.shiftKey) redo();
+    else undo();
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+    e.preventDefault();
+    redo();
+  }
+});
+
+themeBtn.addEventListener('click', () => {
+  const isDark = document.body.classList.toggle('dark');
+  themeBtn.classList.toggle('is-active', isDark);
+  themeBtn.innerHTML = isDark
+    ? '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg> হোয়াইট'
+    : '<svg class="icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> ডার্ক';
+  renderGrid();
+  if (state.currentPlanModal) openPlanModal(state.currentPlanModal);
+});
+
+function syncDrawerButtons() {
+  stepsToggleBtn.classList.toggle('is-active', stepsDrawer.classList.contains('open'));
+  historyToggleBtn.classList.toggle('is-active', historyDrawer.classList.contains('open'));
+}
+
+stepsToggleBtn.addEventListener('click', () => {
+  historyDrawer.classList.remove('open');
+  stepsDrawer.classList.toggle('open');
+  syncDrawerButtons();
+});
+
+historyToggleBtn.addEventListener('click', () => {
+  stepsDrawer.classList.remove('open');
+  historyDrawer.classList.toggle('open');
+  if (historyDrawer.classList.contains('open')) renderSavedHistory();
+  syncDrawerButtons();
+});
+
+closeStepsBtn.addEventListener('click', () => {
+  stepsDrawer.classList.remove('open');
+  syncDrawerButtons();
+});
+
+closeHistoryBtn.addEventListener('click', () => {
+  historyDrawer.classList.remove('open');
+  syncDrawerButtons();
+});
+
+function renderChecklist() {
+  stepsChecklist.innerHTML = '';
+  const text = stepsTextarea.value;
+  const marker = /(?:ধাপ|স্টেপ|step)\s*[-–]?\s*[0-9০-৯]+/i;
+  const parts = marker.test(text)
+    ? text.split(new RegExp('(?=' + marker.source + ')', 'i'))
+    : text.split(/\r?\n|(?<=[।?!])\s+/);
+  const lines = parts.map(l => l.trim()).filter(Boolean);
+  if (lines.length === 0) {
+    const empty = document.createElement('div');
+    empty.style.color = 'var(--muted)';
+    empty.style.fontSize = '13px';
+    empty.textContent = 'কোনো স্টেপ লেখা নেই। "এডিট" এ ক্লিক করে লিখুন বা পেস্ট করুন।';
+    stepsChecklist.appendChild(empty);
+    return;
+  }
+
+  lines.forEach((line, idx) => {
+    const item = document.createElement('label');
+    item.className = 'step-item' + (state.checkedSteps[idx] ? ' done' : '');
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !!state.checkedSteps[idx];
+    cb.addEventListener('change', () => {
+      state.checkedSteps[idx] = cb.checked;
+      item.classList.toggle('done', cb.checked);
+    });
+
+    const span = document.createElement('span');
+    span.textContent = line;
+
+    item.appendChild(cb);
+    item.appendChild(span);
+    stepsChecklist.appendChild(item);
+  });
+}
+
+modeToggleBtn.addEventListener('click', () => {
+  state.checklistMode = !state.checklistMode;
+  modeToggleBtn.classList.toggle('is-active', state.checklistMode);
+  if (state.checklistMode) {
+    renderChecklist();
+    stepsTextarea.classList.add('hidden');
+    stepsChecklist.classList.add('active');
+    modeToggleBtn.textContent = 'এডিট';
+  } else {
+    stepsChecklist.classList.remove('active');
+    stepsTextarea.classList.remove('hidden');
+    modeToggleBtn.textContent = 'চেকলিস্ট';
+  }
+});
+
+const SAVED_STEPS_KEY = 'fsd_canvas_steps_v1';
+stepsTextarea.value = localStorage.getItem(SAVED_STEPS_KEY) || '';
+stepsTextarea.addEventListener('input', () => {
+  localStorage.setItem(SAVED_STEPS_KEY, stepsTextarea.value);
+});
+
+const SAVED_DESIGNS_KEY = 'fsd_saved_designs_v1';
+
+function getSavedDesigns() {
+  try {
+    return JSON.parse(localStorage.getItem(SAVED_DESIGNS_KEY) || '[]');
+  } catch (_) {
+    return [];
+  }
+}
+
+function setSavedDesigns(list) {
+  localStorage.setItem(SAVED_DESIGNS_KEY, JSON.stringify(list));
+}
+
+saveHistoryBtn.addEventListener('click', () => {
+  const list = getSavedDesigns();
+  const now = new Date();
+  const formattedTime = now.toLocaleString('bn-BD', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+  const title = designTitle.value.trim() || `${state.cols}×${state.rows} উইভ ডিজাইন`;
+  const item = {
+    id: Date.now(),
+    title,
+    cols: state.cols,
+    rows: state.rows,
+    axisMode: state.axisMode,
+    customXLabels: { ...state.customXLabels },
+    customYLabels: { ...state.customYLabels },
+    grid: cloneGrid(state.grid),
+    borderGrid: cloneGrid(state.borderGrid),
+    strokes: cloneStrokes(state.strokes),
+    steps: stepsTextarea.value,
+    savedAt: formattedTime
+  };
+
+  list.unshift(item);
+  setSavedDesigns(list);
+  if (historyDrawer.classList.contains('open')) renderSavedHistory();
+  showToast('ডিজাইন হিস্ট্রিতে সেভ হয়েছে');
+});
+
+function renderSavedHistory() {
+  const list = getSavedDesigns();
+  historyList.innerHTML = '';
+
+  if (list.length === 0) {
+    const empty = document.createElement('div');
+    empty.style.color = 'var(--muted)';
+    empty.style.fontSize = '13px';
+    empty.style.textAlign = 'center';
+    empty.style.marginTop = '24px';
+    empty.textContent = 'এখনো কোনো ডিজাইন সেভ করা হয়নি। ওপরে "সেভ" বাটনে ক্লিক করে সেভ করুন।';
+    historyList.appendChild(empty);
+    return;
+  }
+
+  list.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'history-card';
+
+    const top = document.createElement('div');
+    top.className = 'history-card-top';
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'history-card-title';
+    titleEl.textContent = item.title;
+
+    const badge = document.createElement('span');
+    badge.className = 'history-badge';
+    badge.textContent = `${item.cols}×${item.rows}`;
+
+    top.appendChild(titleEl);
+    top.appendChild(badge);
+
+    const timeEl = document.createElement('div');
+    timeEl.className = 'history-time';
+    timeEl.textContent = item.savedAt;
+
+    const actions = document.createElement('div');
+    actions.className = 'history-card-actions';
+
+    const loadBtn = document.createElement('button');
+    loadBtn.className = 'primary';
+    loadBtn.textContent = 'খুলুন';
+    loadBtn.addEventListener('click', () => {
+      state.cols = item.cols;
+      state.rows = item.rows;
+      state.axisMode = item.axisMode || 'normal';
+      axisModeSelect.value = state.axisMode;
+      autoDiamondBtn.style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
+      autoDiaperBtn.style.display = state.axisMode === 'diaper' ? 'inline-flex' : 'none';
+      state.customXLabels = item.customXLabels ? { ...item.customXLabels } : {};
+      state.customYLabels = item.customYLabels ? { ...item.customYLabels } : {};
+      state.grid = cloneGrid(item.grid);
+      state.borderGrid = item.borderGrid ? cloneGrid(item.borderGrid) : createEmptyGrid(item.rows, item.cols);
+      state.strokes = item.strokes ? cloneStrokes(item.strokes) : [];
+      repeatInput.value = `${item.cols}×${item.rows}`;
+      designTitle.value = item.title;
+      if (typeof item.steps === 'string') {
+        stepsTextarea.value = item.steps;
+        localStorage.setItem(SAVED_STEPS_KEY, item.steps);
+      }
+      pushHistory();
+      renderGrid();
+      historyDrawer.classList.remove('open');
+      syncDrawerButtons();
+      showToast(`"${item.title}" লোড হয়েছে`);
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'danger-btn';
+    delBtn.textContent = 'ডিলিট';
+    delBtn.addEventListener('click', () => {
+      const updated = getSavedDesigns().filter(x => x.id !== item.id);
+      setSavedDesigns(updated);
+      renderSavedHistory();
+      showToast('হিস্ট্রি থেকে মুছে ফেলা হয়েছে');
+    });
+
+    actions.appendChild(loadBtn);
+    actions.appendChild(delBtn);
+
+    card.appendChild(top);
+    card.appendChild(timeEl);
+    card.appendChild(actions);
+    historyList.appendChild(card);
+  });
+}
+
+exportBtn.addEventListener('click', () => {
+  const isDark = document.body.classList.contains('dark');
+  const cellPx = 40;
+  const padLeft = 48;
+  const padRight = 24;
+  const padTop = designTitle.value.trim() ? 52 : 24;
+  const padBottom = 44;
+
+  const width = padLeft + state.cols * cellPx + padRight;
+  const height = padTop + state.rows * cellPx + padBottom;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width * 2;
+  canvas.height = height * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+
+  ctx.fillStyle = isDark ? '#141417' : '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+
+  const lineColor = isDark ? '#6e6e78' : '#64646e';
+  const outerColor = isDark ? '#a1a1aa' : '#27272a';
+  const textColor = isDark ? '#f4f4f6' : '#111113';
+  const colors = {
+    ink: isDark ? '#f4f4f6' : '#111113',
+    blue: isDark ? '#60a5fa' : '#2563eb',
+    green: isDark ? '#4ade80' : '#16a34a',
+    amber: isDark ? '#fbbf24' : '#d97706',
+    red: isDark ? '#f87171' : '#dc2626'
+  };
+  const bdPalette = isDark ? BORDER_COLORS_DARK : BORDER_COLORS_LIGHT;
+  const drawPalette = isDark ? DRAW_COLORS_DARK : DRAW_COLORS_LIGHT;
+
+  if (designTitle.value.trim()) {
+    ctx.fillStyle = textColor;
+    ctx.font = '600 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(designTitle.value.trim(), width / 2, 26);
+  }
+
+  for (let r = 0; r < state.rows; r++) {
+    const y = padTop + (state.rows - 1 - r) * cellPx;
+
+    ctx.fillStyle = textColor;
+    ctx.font = '600 13px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(getAxisLabel(r, state.rows, false), padLeft - 10, y + cellPx / 2);
+
+    for (let c = 0; c < state.cols; c++) {
+      const x = padLeft + c * cellPx;
+      const bdKey = state.borderGrid[r][c];
+      const mark = state.grid[r][c];
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = lineColor;
+      ctx.strokeRect(x, y, cellPx, cellPx);
+
+      if (bdKey && bdPalette[bdKey]) {
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = bdPalette[bdKey];
+        ctx.strokeRect(x + 2, y + 2, cellPx - 4, cellPx - 4);
+      }
+
+      if (mark) {
+        ctx.fillStyle = colors[mark];
+        ctx.font = '700 22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('×', x + cellPx / 2, y + cellPx / 2 + 1);
+      }
+    }
+  }
+
+  if (hasSplitLines()) {
+    const splitCol = Math.ceil(state.cols / 2);
+    const splitRow = Math.ceil(state.rows / 2);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = outerColor;
+    if (splitCol < state.cols) {
+      const sx = padLeft + splitCol * cellPx;
+      ctx.beginPath();
+      ctx.moveTo(sx, padTop);
+      ctx.lineTo(sx, padTop + state.rows * cellPx);
+      ctx.stroke();
+    }
+    if (splitRow < state.rows) {
+      const sy = padTop + (state.rows - Math.floor(state.rows / 2) - 1) * cellPx + cellPx;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, sy);
+      ctx.lineTo(padLeft + state.cols * cellPx, sy);
+      ctx.stroke();
+    }
+  }
+
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = outerColor;
+  ctx.strokeRect(padLeft, padTop, state.cols * cellPx, state.rows * cellPx);
+
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  state.strokes.forEach(stroke => {
+    if (!stroke.points || stroke.points.length === 0) return;
+    const strokePx = (stroke.width || 2.5) * 1.1;
+    ctx.lineWidth = strokePx;
+    ctx.strokeStyle = drawPalette[stroke.colorKey] || drawPalette.ink;
+    ctx.fillStyle = ctx.strokeStyle;
+
+    if (stroke.points.length === 1) {
+      const p = stroke.points[0];
+      ctx.beginPath();
+      ctx.arc(padLeft + p.cx * cellPx, padTop + p.cy * cellPx, strokePx / 2, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(padLeft + stroke.points[0].cx * cellPx, padTop + stroke.points[0].cy * cellPx);
+    for (let i = 1; i < stroke.points.length; i++) {
+      ctx.lineTo(padLeft + stroke.points[i].cx * cellPx, padTop + stroke.points[i].cy * cellPx);
+    }
+    ctx.stroke();
+  });
+
+  const axisY = padTop + state.rows * cellPx + 18;
+  ctx.fillStyle = textColor;
+  ctx.font = '700 13px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('#', padLeft - 10, axisY);
+
+  ctx.font = '600 13px sans-serif';
+  ctx.textAlign = 'center';
+  for (let c = 0; c < state.cols; c++) {
+    const x = padLeft + c * cellPx + cellPx / 2;
+    ctx.fillText(getAxisLabel(c, state.cols, true), x, axisY);
+  }
+
+  const link = document.createElement('a');
+  link.download = (designTitle.value.trim() || `weave-${state.cols}x${state.rows}`) + '.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+});
+
+const navMenuBtn = document.getElementById('navMenuBtn');
+const leftNavDrawer = document.getElementById('leftNavDrawer');
+const closeLeftNavBtn = document.getElementById('closeLeftNavBtn');
+const toggleCellBorderSwitch = document.getElementById('toggleCellBorderSwitch');
+const toggleFreePenSwitch = document.getElementById('toggleFreePenSwitch');
+const toggleBaseGridsSwitch = document.getElementById('toggleBaseGridsSwitch');
+const baseGridsPanel = document.getElementById('baseGridsPanel');
+
+const NAV_TOOLS_KEY = 'fsd_nav_tools_v1';
+
+function getNavToolsState() {
+  try {
+    return JSON.parse(localStorage.getItem(NAV_TOOLS_KEY) || '{"cellborder":false,"draw":false,"basegrids":false}');
+  } catch (_) {
+    return { cellborder: false, draw: false, basegrids: false };
+  }
+}
+
+function applyNavToolsState(cfg) {
+  const cbBtn = document.querySelector('.mode-btn[data-mode="cellborder"]');
+  const drawBtn = document.querySelector('.mode-btn[data-mode="draw"]');
+
+  if (cbBtn) cbBtn.style.display = cfg.cellborder ? 'inline-flex' : 'none';
+  if (drawBtn) drawBtn.style.display = cfg.draw ? 'inline-flex' : 'none';
+  baseGridsPanel.classList.toggle('open', !!cfg.basegrids);
+
+  toggleCellBorderSwitch.checked = !!cfg.cellborder;
+  toggleFreePenSwitch.checked = !!cfg.draw;
+  toggleBaseGridsSwitch.checked = !!cfg.basegrids;
+
+  if ((!cfg.cellborder && state.toolMode === 'cellborder') || (!cfg.draw && state.toolMode === 'draw')) {
+    setToolMode('cross');
+  }
+}
+
+function saveAndApplyNavTools() {
+  const cfg = {
+    cellborder: toggleCellBorderSwitch.checked,
+    draw: toggleFreePenSwitch.checked,
+    basegrids: toggleBaseGridsSwitch.checked
+  };
+  localStorage.setItem(NAV_TOOLS_KEY, JSON.stringify(cfg));
+  applyNavToolsState(cfg);
+}
+
+toggleCellBorderSwitch.addEventListener('change', saveAndApplyNavTools);
+toggleFreePenSwitch.addEventListener('change', saveAndApplyNavTools);
+toggleBaseGridsSwitch.addEventListener('change', saveAndApplyNavTools);
+
+// Base / Rough Grids (Base A & Base B)
+const baseState = {
+  A: { cols: 4, rows: 4, grid: createEmptyGrid(4, 4) },
+  B: { cols: 4, rows: 4, grid: createEmptyGrid(4, 4) }
+};
+
+function renderBaseGrid(key) {
+  const b = baseState[key];
+  const el = document.getElementById(key === 'A' ? 'baseAGridEl' : 'baseBGridEl');
+  el.style.gridTemplateColumns = `repeat(${b.cols}, 24px)`;
+  el.style.gridTemplateRows = `repeat(${b.rows}, 24px)`;
+  el.innerHTML = '';
+  for (let r = b.rows - 1; r >= 0; r--) {
+    for (let c = 0; c < b.cols; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'base-mini-cell';
+      cell.textContent = b.grid[r][c] ? '×' : '';
+      cell.addEventListener('click', () => {
+        b.grid[r][c] = b.grid[r][c] ? null : 'ink';
+        cell.textContent = b.grid[r][c] ? '×' : '';
+      });
+      el.appendChild(cell);
+    }
+  }
+}
+
+function bindBaseControls(key, inputId, clearBtnId) {
+  const inp = document.getElementById(inputId);
+  const clr = document.getElementById(clearBtnId);
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const p = parseRepeatSize(inp.value);
+      if (p) {
+        baseState[key].cols = Math.min(16, p.cols);
+        baseState[key].rows = Math.min(16, p.rows);
+        baseState[key].grid = createEmptyGrid(baseState[key].rows, baseState[key].cols);
+        inp.value = `${baseState[key].cols}×${baseState[key].rows}`;
+        renderBaseGrid(key);
+      }
+      inp.blur();
+    }
+  });
+  clr.addEventListener('click', () => {
+    baseState[key].grid = createEmptyGrid(baseState[key].rows, baseState[key].cols);
+    renderBaseGrid(key);
+  });
+}
+
+bindBaseControls('A', 'baseARepeat', 'baseAClearBtn');
+bindBaseControls('B', 'baseBRepeat', 'baseBClearBtn');
+renderBaseGrid('A');
+renderBaseGrid('B');
+
+document.getElementById('copyAToMainBtn').addEventListener('click', () => {
+  const A = baseState.A;
+  resizeGrid(A.cols, A.rows);
+  for (let r = 0; r < A.rows; r++) {
+    for (let c = 0; c < A.cols; c++) {
+      state.grid[r][c] = A.grid[r][c];
+    }
+  }
+  pushHistory();
+  renderGrid();
+  showToast('Base A মেইন গ্রিডে কপি হয়েছে');
+});
+
+document.getElementById('mergeInterleaveBtn').addEventListener('click', () => {
+  const A = baseState.A;
+  const B = baseState.B;
+  const totalCols = A.cols + B.cols;
+  const totalRows = Math.max(A.rows, B.rows);
+  resizeGrid(totalCols, totalRows);
+  state.grid = createEmptyGrid(totalRows, totalCols);
+
+  let outC = 0;
+  const maxC = Math.max(A.cols, B.cols);
+  for (let c = 0; c < maxC; c++) {
+    if (c < A.cols) {
+      for (let r = 0; r < totalRows; r++) {
+        state.grid[r][outC] = A.grid[r % A.rows][c];
+      }
+      outC++;
+    }
+    if (c < B.cols) {
+      for (let r = 0; r < totalRows; r++) {
+        state.grid[r][outC] = B.grid[r % B.rows][c];
+      }
+      outC++;
+    }
+  }
+  pushHistory();
+  renderGrid();
+  showToast('Base A ও Base B কম্বাইন (1 পর 1) হয়েছে');
+});
+
+[historyToggleBtn, stepsToggleBtn].forEach(b => b.addEventListener('click', () => { leftNavDrawer.classList.remove('open'); navMenuBtn.classList.remove('is-active'); }));
+navMenuBtn.addEventListener('click', () => {
+  leftNavDrawer.classList.toggle('open');
+  navMenuBtn.classList.toggle('is-active', leftNavDrawer.classList.contains('open'));
+});
+
+closeLeftNavBtn.addEventListener('click', () => {
+  leftNavDrawer.classList.remove('open');
+  navMenuBtn.classList.remove('is-active');
+});
+
+// Init
+state.grid = createEmptyGrid(state.rows, state.cols);
+state.borderGrid = createEmptyGrid(state.rows, state.cols);
+pushHistory();
+updateZoomLabel();
+applyNavToolsState(getNavToolsState());
+renderGrid();
+window.addEventListener('resize', renderGrid);
+
+(() => {
+  const $ = id => document.getElementById(id);
+  // বড় ঘর স্ক্রিনে ফিট করা (শুধু দেখার সাইজ)
+  function fit() {
+    const cell = Math.floor(($('gridScrollArea').clientWidth - 40 - 2 * drawPad()) / state.cols);
+    state.zoom = Math.min(1, cell / getBaseCellSize());
+    updateZoomLabel();
+    renderGrid();
+  }
+  $('fitBtn').addEventListener('click', fit);
+  document.querySelectorAll('.preset-btn, #applySizeBtn, .mode-btn').forEach(b => b.addEventListener('click', fit));
+  $('repeatInput').addEventListener('keydown', e => { if (e.key === 'Enter') setTimeout(fit); });
+
+  // বাইরে চাপলে বা ফোনের ব্যাক বাটনে বন্ধ
+  const panels = [['leftNavDrawer','closeLeftNavBtn'], ['historyDrawer','closeHistoryBtn'], ['stepsDrawer','closeStepsBtn'], ['planModalBackdrop','closePlanModalBtn']];
+  const isOpen = ([id]) => $(id).classList.contains('open');
+  let pushed = false;
+  function sync() {
+    $('scrim').classList.toggle('on', panels.slice(0, 2).some(isOpen));
+    const any = panels.some(isOpen);
+    if (any && !pushed) { history.pushState({ panel: true }, ''); pushed = true; }
+    else if (!any && pushed) { pushed = false; history.back(); }
+  }
+  const closeAll = list => list.filter(isOpen).forEach(([, btn]) => $(btn).click());
+  const watcher = new MutationObserver(sync);
+  panels.forEach(([id]) => watcher.observe($(id), { attributes: true, attributeFilter: ['class'] }));
+  window.addEventListener('popstate', () => { if (pushed) { pushed = false; closeAll(panels); } });
+  $('scrim').addEventListener('click', () => closeAll(panels.slice(0, 2)));
+})();
+
+(() => {
+  const input = document.getElementById('designTitle');
+  const done = document.getElementById('titleDone');
+  done.addEventListener('pointerdown', e => e.preventDefault());
+  done.addEventListener('click', () => input.blur());
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.title-row')) input.blur(); }, true);
+})();
+
+(() => {
+  const input = document.getElementById('repeatInput');
+  const ok = document.getElementById('applySizeBtn');
+  input.inputMode = 'text';
+  input.enterKeyHint = 'done';
+  input.addEventListener('focus', () => input.select());
+  input.addEventListener('blur', () => {
+    const size = parseRepeatSize(input.value);
+    if (size && (size.cols !== state.cols || size.rows !== state.rows)) ok.click();
+    else input.value = `${state.cols}×${state.rows}`;
+  });
+  ok.addEventListener('pointerdown', e => e.preventDefault());
+  ok.addEventListener('click', () => { if (document.activeElement === input) input.blur(); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.repeat-input-wrap')) input.blur(); }, true);
+
+  // বাটন দিয়ে জুম করলে মসৃণ অ্যানিমেশন
+  const grid = document.getElementById('weaveGrid');
+  let before = 0;
+  ['zoomInBtn','zoomOutBtn','zoomResetBtn','fitBtn'].forEach(id => {
+    const btn = document.getElementById(id);
+    btn.parentElement.addEventListener('click', e => { if (btn.contains(e.target)) before = grid.getBoundingClientRect().width; }, true);
+    btn.addEventListener('click', () => {
+      const now = grid.getBoundingClientRect().width;
+      if (before && now) document.getElementById('gridStage').animate([{ transform: `scale(${before / now})` }, { transform: 'scale(1)' }], { duration: 180, easing: 'ease-out' });
+    });
+  });
+})();
+
+(() => {
+  const sel = document.getElementById('axisModeSelect');
+  const text = document.querySelector('.design-pick-text');
+  // ডিফল্টে "Select Design", বাছাই করলে ডিজাইনের নাম
+  const sync = () => { text.textContent = sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text.split('(')[0].trim() : 'Select Design'; };
+  sel.addEventListener('change', sync);
+  document.addEventListener('click', () => setTimeout(sync));
+  sync();
+})();
+
+(() => {
+  const KEY = 'fsd_autosave_v1', VIEW = 'fsd_open_view';
+  const el = id => document.getElementById(id);
+  el('repeatEditBtn').addEventListener('click', () => { el('repeatInput').focus(); el('repeatInput').select(); });
+
+  const save = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        cols: state.cols, rows: state.rows, axisMode: state.axisMode,
+        customXLabels: state.customXLabels, customYLabels: state.customYLabels,
+        grid: state.grid, borderGrid: state.borderGrid, strokes: state.strokes,
+        title: el('designTitle').value
+      }));
+    } catch (_) {}
+  };
+  let timer = 0;
+  const later = () => { clearTimeout(timer); timer = setTimeout(save, 250); };
+  ['pointerup', 'click', 'input', 'change', 'keyup'].forEach(t => document.addEventListener(t, later, true));
+  window.addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+
+  // রিফ্রেশের পর আগের ডিজাইন ফিরিয়ে আনা
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d && d.grid && d.cols && d.rows) {
+      state.cols = d.cols; state.rows = d.rows;
+      state.axisMode = d.axisMode || 'normal';
+      el('axisModeSelect').value = state.axisMode;
+      el('autoDiamondBtn').style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
+      el('autoDiaperBtn').style.display = state.axisMode === 'diaper' ? 'inline-flex' : 'none';
+      state.customXLabels = d.customXLabels || {};
+      state.customYLabels = d.customYLabels || {};
+      state.grid = d.grid;
+      state.borderGrid = d.borderGrid || createEmptyGrid(d.rows, d.cols);
+      state.strokes = d.strokes || [];
+      el('repeatInput').value = `${d.cols}×${d.rows}`;
+      el('designTitle').value = d.title || '';
+      pushHistory();
+      renderGrid();
+      el('fitBtn').click();
+    }
+  } catch (_) {}
+
+  // ড্রাফটিং/লিফটিং পেজে থাকলে রিফ্রেশেও সেখানেই থাকবে
+  const views = ['openDraftBtn', 'openLiftBtn', 'openFullPlanBtn'];
+  views.forEach(id => el(id).addEventListener('click', () => { try { sessionStorage.setItem(VIEW, id); } catch (_) {} }));
+  new MutationObserver(() => {
+    if (!el('planModalBackdrop').classList.contains('open')) { try { sessionStorage.removeItem(VIEW); } catch (_) {} }
+  }).observe(el('planModalBackdrop'), { attributes: true, attributeFilter: ['class'] });
+  try {
+    const v = sessionStorage.getItem(VIEW);
+    if (v && views.includes(v)) setTimeout(() => el(v).click(), 50);
+  } catch (_) {}
+})();
+
+(() => {
+  const el = id => document.getElementById(id);
+  const KEY = 'fsd_practice', FKEY = 'fsd_formula';
+  let formula = '';
+
+  // "3/1 2/2" -> [true,true,true,false, true,true,false,false]
+  function parseFormula(text) {
+    const seq = [];
+    const re = /(\d+)\s*\/\s*(\d+)/g;
+    let m, used = 0;
+    while ((m = re.exec(text))) {
+      used += m[0].length;
+      for (let k = 0; k < +m[1]; k++) seq.push(true);
+      for (let k = 0; k < +m[2]; k++) seq.push(false);
+    }
+    return seq.length >= 2 && seq.length <= 40 && used > 0 ? seq : null;
+  }
+
+  // ডায়মন্ড/ডায়াপার হলে টুইলটা নিচের-বাম কোণের বেস, বাকিটা আপনার আগের লজিকে ভরে
+  function build(seq, cols, rows) {
+    const L = seq.length;   // ফর্মুলা কলাম ধরে: # এর পাশের ১ নম্বর কলামে নিচ থেকে আপ-ডাউন
+    const mode = el('axisModeSelect').value;
+    const quad = mode === 'diamond' || mode === 'diaper';
+    const baseCols = quad ? Math.ceil(cols / 2) : cols;
+    const baseRows = quad ? Math.ceil(rows / 2) : rows;
+    state.cols = cols; state.rows = rows;
+    state.grid = Array.from({ length: rows }, (_, k) =>   // k = নিচ থেকে রো (১ = k 0)
+      Array.from({ length: cols }, (_, c) =>
+        (k < baseRows && c < baseCols && seq[(((k - c) % L) + L) % L]) ? 'ink' : null));
+    state.borderGrid = createEmptyGrid(rows, cols);
+    state.strokes = [];
+    el('repeatInput').value = `${cols}×${rows}`;
+    if (quad) { renderGrid(); el(mode === 'diamond' ? 'autoDiamondBtn' : 'autoDiaperBtn').click(); }
+    else { pushHistory(); renderGrid(); }
+    el('fitBtn').click();
+  }
+
+  function applyFormula(resize) {
+    const text = el('formulaInput').value.trim();
+    const box = el('formulaInput');
+    if (!text) return;
+    const seq = parseFormula(text);
+    box.classList.toggle('bad', !seq);   // ভুল ফর্মুলায় বক্সের বর্ডার লাল
+    if (!seq) return;
+    formula = text;
+    try { localStorage.setItem(FKEY, text); } catch (_) {}
+    const mode = el('axisModeSelect').value;
+    const n = (mode === 'diamond' || mode === 'diaper') ? seq.length * 2 : seq.length;
+    build(seq, resize ? n : state.cols, resize ? n : state.rows);
+  }
+
+  el('formulaInput').addEventListener('change', () => applyFormula(true));
+  // ডিজাইন (ডায়মন্ড/ডায়াপার/সাধারণ) বদলালে একই ফর্মুলা থেকে নতুন করে তৈরি
+  el('axisModeSelect').addEventListener('change', () => {
+    if (!el('practiceSwitch').checked && formula) setTimeout(() => applyFormula(true));
+  });
+  el('formulaInput').addEventListener('keydown', e => { if (e.key === 'Enter') el('formulaInput').blur(); });
+  // প্র্যাকটিস মোড বন্ধ থাকলে রিপিট সাইজ বদলালে একই ফর্মুলায় নতুন সাইজে তৈরি হবে
+  el('applySizeBtn').addEventListener('click', () => {
+    if (!el('practiceSwitch').checked && formula) setTimeout(() => applyFormula(false));
+  });
+
+  function setPractice(on) {
+    document.body.classList.toggle('view-only', !on);
+    el('formulaRow').hidden = on;
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) {}
+    if (!on) {
+      if (state.toolMode === 'draw' || state.toolMode === 'cross') {
+        const bd = document.querySelector('.mode-btn[data-mode="cellborder"]');
+        if (el('toggleCellBorderSwitch').checked && bd) bd.click();
+      }
+      if (!formula) el('formulaInput').focus();
+    }
+  }
+  el('practiceSwitch').addEventListener('change', e => setPractice(e.target.checked));
+
+  try {
+    formula = localStorage.getItem(FKEY) || '';
+    el('formulaInput').value = formula;
+    if (localStorage.getItem(KEY) === '0') { el('practiceSwitch').checked = false; setPractice(false); }
+  } catch (_) {}
+})();
+
+(() => {
+  const el = id => document.getElementById(id);
+  const name = el('designTitle');
+  let typed = false;
+
+  const autoName = () => {
+    const sel = el('axisModeSelect').value;
+    const design = sel === 'diamond' ? 'Diamond' : sel === 'diaper' ? 'Diaper' : '';
+    const f = (!el('practiceSwitch').checked && el('formulaInput').value.trim()) ? el('formulaInput').value.trim() + ' ' : '';
+    return `${f}${state.cols}×${state.rows}${design ? ' ' + design : ''}`.trim();
+  };
+  const refresh = () => {
+    document.body.classList.toggle('bd-mode', state.toolMode === 'cellborder');
+    if (!typed && document.activeElement !== name) name.value = autoName();
+  };
+  // লেখার সময় বিরক্ত করে না; বক্স খালি রেখে বের হলে আবার অটো নাম বসে
+  name.addEventListener('input', () => { typed = name.value.trim() !== ''; });
+  name.addEventListener('blur', () => setTimeout(refresh));
+  ['click', 'change', 'keyup'].forEach(t => document.addEventListener(t, () => setTimeout(refresh), true));
+  typed = name.value.trim() !== '' && name.value.trim() !== autoName();
+  refresh();
+})();
