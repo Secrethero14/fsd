@@ -368,7 +368,8 @@ function renderGrid() {
 }
 
 axisModeSelect.addEventListener('change', () => {
-  state.axisMode = axisModeSelect.value;
+  const def = (window.FSD_DESIGNS || []).find(d => d.id === axisModeSelect.value);
+  state.axisMode = def ? (def.axisMode || 'normal') : axisModeSelect.value;
   autoDiamondBtn.style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
   autoDiaperBtn.style.display = state.axisMode === 'diaper' ? 'inline-flex' : 'none';
   renderGrid();
@@ -2050,8 +2051,10 @@ window.addEventListener('resize', renderGrid);
 (() => {
   const sel = document.getElementById('axisModeSelect');
   const text = document.querySelector('.design-pick-text');
-  // ডিফল্টে "Select Design", বাছাই করলে ডিজাইনের নাম
-  const sync = () => { text.textContent = sel.selectedIndex > 0 ? sel.options[sel.selectedIndex].text.split('(')[0].trim() : 'Select Design'; };
+  const sync = () => {
+    const opt = sel.options[sel.selectedIndex];
+    text.textContent = opt ? opt.text.trim() : 'Select Design';
+  };
   sel.addEventListener('change', sync);
   document.addEventListener('click', () => setTimeout(sync));
   sync();
@@ -2114,64 +2117,176 @@ window.addEventListener('resize', renderGrid);
 
 (() => {
   const el = id => document.getElementById(id);
-  const KEY = 'fsd_practice', FKEY = 'fsd_formula';
+  const KEY = 'fsd_practice', FKEY = 'fsd_formula', DKEY = 'fsd_selected_design';
+  const H = window.FSD_DESIGN_HELPERS || {};
   let formula = '';
 
-  // "3/1 2/2" -> [true,true,true,false, true,true,false,false]
-  function parseFormula(text) {
-    const seq = [];
-    const re = /(\d+)\s*\/\s*(\d+)/g;
-    let m, used = 0;
-    while ((m = re.exec(text))) {
-      used += m[0].length;
-      for (let k = 0; k < +m[1]; k++) seq.push(true);
-      for (let k = 0; k < +m[2]; k++) seq.push(false);
-    }
-    return seq.length >= 2 && seq.length <= 40 && used > 0 ? seq : null;
+  function getSelectedDesign() {
+    const id = el('axisModeSelect').value;
+    return (window.FSD_DESIGNS || []).find(d => d.id === id) || (window.FSD_DESIGNS || []).find(d => d.id === 'normal');
   }
 
-  // ডায়মন্ড/ডায়াপার হলে টুইলটা নিচের-বাম কোণের বেস, বাকিটা আপনার আগের লজিকে ভরে
-  function build(seq, cols, rows) {
-    const L = seq.length;   // ফর্মুলা কলাম ধরে: # এর পাশের ১ নম্বর কলামে নিচ থেকে আপ-ডাউন
-    const mode = el('axisModeSelect').value;
-    const quad = mode === 'diamond' || mode === 'diaper';
-    const baseCols = quad ? Math.ceil(cols / 2) : cols;
-    const baseRows = quad ? Math.ceil(rows / 2) : rows;
-    state.cols = cols; state.rows = rows;
-    state.grid = Array.from({ length: rows }, (_, k) =>   // k = নিচ থেকে রো (১ = k 0)
-      Array.from({ length: cols }, (_, c) =>
-        (k < baseRows && c < baseCols && seq[(((k - c) % L) + L) % L]) ? 'ink' : null));
-    state.borderGrid = createEmptyGrid(rows, cols);
+  function updateMoveOptions(design) {
+    const moveSel = el('moveSelect');
+    if (!design || !design.showMove) {
+      moveSel.hidden = true;
+      return;
+    }
+    const p = H.parseFormula ? H.parseFormula(el('formulaInput').value.trim() || design.defaultFormula || '') : null;
+    const n = p ? p.length : 5;
+    const valid = H.getValidMoveNumbers ? H.getValidMoveNumbers(n) : [];
+    const prev = parseInt(moveSel.value, 10);
+    moveSel.innerHTML = '';
+    if (valid.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'No Move';
+      moveSel.appendChild(opt);
+      moveSel.hidden = false;
+      return;
+    }
+    valid.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = String(m);
+      opt.textContent = `m = ${m}`;
+      moveSel.appendChild(opt);
+    });
+    const parsedFromText = H.parseMoveSpec ? H.parseMoveSpec(el('formulaInput').value) : null;
+    if (parsedFromText && valid.includes(parsedFromText)) moveSel.value = String(parsedFromText);
+    else if (valid.includes(prev)) moveSel.value = String(prev);
+    moveSel.hidden = false;
+  }
+
+  function syncContextualInputs(design, fillDefault) {
+    if (!design) return;
+    el('formulaInput').placeholder = design.placeholder || 'যেমন: 2/2';
+    el('twillDirSelect').hidden = !design.showDir;
+    el('formula2Input').hidden = !design.showSecondFormula;
+    if (design.showSecondFormula) {
+      el('formula2Input').placeholder = design.secondPlaceholder || '২য় ফর্মুলা';
+      if (fillDefault && !el('formula2Input').value.trim() && design.defaultSecondFormula) {
+        el('formula2Input').value = design.defaultSecondFormula;
+      }
+    }
+    el('orderInput').hidden = !design.showOrder;
+    if (design.showOrder) {
+      el('orderInput').placeholder = design.orderPlaceholder || 'অর্ডার: 1 4 3 2';
+    }
+    if (fillDefault && design.defaultFormula) {
+      el('formulaInput').value = design.defaultFormula;
+      formula = design.defaultFormula;
+    }
+    updateMoveOptions(design);
+  }
+
+  function showError(msg) {
+    const errEl = el('formulaError');
+    if (msg) {
+      errEl.textContent = msg;
+      errEl.hidden = false;
+      el('formulaInput').classList.add('bad');
+    } else {
+      errEl.textContent = '';
+      errEl.hidden = true;
+      el('formulaInput').classList.remove('bad');
+    }
+  }
+
+  function applyDesign(opts) {
+    const options = opts || {};
+    const design = getSelectedDesign();
+    if (!design || typeof design.generate !== 'function') return;
+
+    const text = el('formulaInput').value.trim() || design.defaultFormula || '';
+    if (!el('formulaInput').value.trim() && design.defaultFormula) {
+      el('formulaInput').value = design.defaultFormula;
+    }
+    updateMoveOptions(design);
+
+    const res = design.generate({
+      formulaText: text,
+      formula2Text: el('formula2Input').value.trim(),
+      dir: el('twillDirSelect').value || 'Z',
+      moveNo: parseInt(el('moveSelect').value, 10) || null,
+      orderText: el('orderInput').value.trim(),
+      cols: state.cols,
+      rows: state.rows,
+      customSize: !!options.customSize
+    });
+
+    if (!res || res.error) {
+      showError(res ? res.error : 'সঠিক ফর্মুলা দিন।');
+      return;
+    }
+
+    showError('');
+    formula = text;
+    try {
+      localStorage.setItem(FKEY, text);
+      localStorage.setItem(DKEY, design.id);
+    } catch (_) {}
+
+    state.cols = res.cols;
+    state.rows = res.rows;
+    state.grid = res.grid;
+    state.axisMode = res.axisMode || design.axisMode || 'normal';
+    state.customXLabels = res.customXLabels ? { ...res.customXLabels } : {};
+    state.customYLabels = res.customYLabels ? { ...res.customYLabels } : {};
+    state.borderGrid = createEmptyGrid(res.rows, res.cols);
     state.strokes = [];
-    el('repeatInput').value = `${cols}×${rows}`;
-    if (quad) { renderGrid(); el(mode === 'diamond' ? 'autoDiamondBtn' : 'autoDiaperBtn').click(); }
-    else { pushHistory(); renderGrid(); }
+
+    el('repeatInput').value = `${res.cols}×${res.rows}`;
+    el('autoDiamondBtn').style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
+    el('autoDiaperBtn').style.display = state.axisMode === 'diaper' ? 'inline-flex' : 'none';
+
+    if (res.title) el('designTitle').value = res.title;
+    if (res.formulaInfo && H.formatFractionHTML) {
+      el('formulaFraction').innerHTML = H.formatFractionHTML(res.formulaInfo);
+    } else {
+      el('formulaFraction').innerHTML = '';
+    }
+
+    // Auto-populate Bengali step-by-step instructions into the Steps drawer
+    if (Array.isArray(res.steps) && res.steps.length > 0) {
+      const stepsText = `${res.title || design.name}\n\n` + res.steps.join('\n');
+      el('stepsTextarea').value = stepsText;
+      try { localStorage.setItem(SAVED_STEPS_KEY, stepsText); } catch (_) {}
+    }
+
+    pushHistory();
+    renderGrid();
     el('fitBtn').click();
   }
 
-  function applyFormula(resize) {
-    const text = el('formulaInput').value.trim();
-    const box = el('formulaInput');
-    if (!text) return;
-    const seq = parseFormula(text);
-    box.classList.toggle('bad', !seq);   // ভুল ফর্মুলায় বক্সের বর্ডার লাল
-    if (!seq) return;
-    formula = text;
-    try { localStorage.setItem(FKEY, text); } catch (_) {}
-    const mode = el('axisModeSelect').value;
-    const n = (mode === 'diamond' || mode === 'diaper') ? seq.length * 2 : seq.length;
-    build(seq, resize ? n : state.cols, resize ? n : state.rows);
-  }
-
-  el('formulaInput').addEventListener('change', () => applyFormula(true));
-  // ডিজাইন (ডায়মন্ড/ডায়াপার/সাধারণ) বদলালে একই ফর্মুলা থেকে নতুন করে তৈরি
-  el('axisModeSelect').addEventListener('change', () => {
-    if (!el('practiceSwitch').checked && formula) setTimeout(() => applyFormula(true));
+  el('generateDesignBtn').addEventListener('click', () => applyDesign({ customSize: false }));
+  el('formulaInput').addEventListener('input', () => updateMoveOptions(getSelectedDesign()));
+  el('formulaInput').addEventListener('change', () => applyDesign({ customSize: false }));
+  el('formulaInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); applyDesign({ customSize: false }); el('formulaInput').blur(); }
   });
-  el('formulaInput').addEventListener('keydown', e => { if (e.key === 'Enter') el('formulaInput').blur(); });
-  // প্র্যাকটিস মোড বন্ধ থাকলে রিপিট সাইজ বদলালে একই ফর্মুলায় নতুন সাইজে তৈরি হবে
+  el('formula2Input').addEventListener('change', () => applyDesign({ customSize: false }));
+  el('formula2Input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); applyDesign({ customSize: false }); el('formula2Input').blur(); }
+  });
+  el('twillDirSelect').addEventListener('change', () => applyDesign({ customSize: false }));
+  el('moveSelect').addEventListener('change', () => applyDesign({ customSize: false }));
+  el('orderInput').addEventListener('change', () => applyDesign({ customSize: false }));
+  el('orderInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); applyDesign({ customSize: false }); el('orderInput').blur(); }
+  });
+
+  el('axisModeSelect').addEventListener('change', () => {
+    const design = getSelectedDesign();
+    const isPractice = el('practiceSwitch').checked;
+    try { localStorage.setItem(DKEY, el('axisModeSelect').value); } catch (_) {}
+    syncContextualInputs(design, !isPractice);
+    if (!isPractice) {
+      setTimeout(() => applyDesign({ customSize: false }));
+    }
+  });
+
   el('applySizeBtn').addEventListener('click', () => {
-    if (!el('practiceSwitch').checked && formula) setTimeout(() => applyFormula(false));
+    if (!el('practiceSwitch').checked && formula) setTimeout(() => applyDesign({ customSize: true }));
   });
 
   function setPractice(on) {
@@ -2179,19 +2294,29 @@ window.addEventListener('resize', renderGrid);
     el('formulaRow').hidden = on;
     try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) {}
     if (!on) {
+      const design = getSelectedDesign();
+      syncContextualInputs(design, !el('formulaInput').value.trim());
       if (state.toolMode === 'draw' || state.toolMode === 'cross') {
         const bd = document.querySelector('.mode-btn[data-mode="cellborder"]');
         if (el('toggleCellBorderSwitch').checked && bd) bd.click();
       }
-      if (!formula) el('formulaInput').focus();
+      applyDesign({ customSize: false });
     }
   }
   el('practiceSwitch').addEventListener('change', e => setPractice(e.target.checked));
 
   try {
+    const savedDesignId = localStorage.getItem(DKEY);
+    if (savedDesignId && el('axisModeSelect').querySelector(`option[value="${savedDesignId}"]`)) {
+      el('axisModeSelect').value = savedDesignId;
+    }
     formula = localStorage.getItem(FKEY) || '';
     el('formulaInput').value = formula;
-    if (localStorage.getItem(KEY) === '0') { el('practiceSwitch').checked = false; setPractice(false); }
+    syncContextualInputs(getSelectedDesign(), !formula);
+    if (localStorage.getItem(KEY) === '0') {
+      el('practiceSwitch').checked = false;
+      setPractice(false);
+    }
   } catch (_) {}
 })();
 
@@ -2202,9 +2327,10 @@ window.addEventListener('resize', renderGrid);
 
   const autoName = () => {
     const sel = el('axisModeSelect').value;
-    const design = sel === 'diamond' ? 'Diamond' : sel === 'diaper' ? 'Diaper' : '';
+    const def = (window.FSD_DESIGNS || []).find(d => d.id === sel);
+    const design = def ? def.name : (sel === 'diamond' ? 'Diamond' : sel === 'diaper' ? 'Diaper' : '');
     const f = (!el('practiceSwitch').checked && el('formulaInput').value.trim()) ? el('formulaInput').value.trim() + ' ' : '';
-    return `${f}${state.cols}×${state.rows}${design ? ' ' + design : ''}`.trim();
+    return `${f}${design ? design + ' ' : ''}${state.cols}×${state.rows}`.trim();
   };
   const refresh = () => {
     document.body.classList.toggle('bd-mode', state.toolMode === 'cellborder');

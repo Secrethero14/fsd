@@ -44,10 +44,20 @@
 
     <!-- Formula row (practice mode off) -->
     <div class="toolbar-row" id="formulaRow" hidden>
-      <div class="group" style="flex-wrap: wrap;">
+      <div class="group" style="flex-wrap: wrap; align-items: center;">
         <label class="label-text" for="formulaInput">ফর্মুলা</label>
-        <input type="text" id="formulaInput" inputmode="text" enterkeyhint="done" placeholder="যেমন 3/1 বা 2/1 1/2" aria-label="Formula" autocomplete="off" />
+        <input type="text" id="formulaInput" inputmode="text" enterkeyhint="done" placeholder="যেমন 2/2 বা 3/1" aria-label="Formula" autocomplete="off" />
+        <input type="text" id="formula2Input" inputmode="text" enterkeyhint="done" placeholder="২য় ফর্মুলা (যেমন 3/1)" aria-label="Second Formula" autocomplete="off" hidden style="width: 118px;" />
+        <select id="twillDirSelect" aria-label="Twill Direction" hidden style="width: 58px;">
+          <option value="Z">Z</option>
+          <option value="S">S</option>
+        </select>
+        <select id="moveSelect" aria-label="Move Number" title="Valid Move Number" hidden style="min-width: 82px;"></select>
+        <input type="text" id="orderInput" inputmode="text" enterkeyhint="done" placeholder="অর্ডার: 1 4 3 2" aria-label="Thread Order" autocomplete="off" hidden style="width: 120px;" />
+        <span id="formulaFraction" class="formula-fraction-box" aria-live="polite"></span>
+        <button type="button" class="primary" id="generateDesignBtn" style="padding: 5px 10px;">তৈরি</button>
       </div>
+      <div id="formulaError" class="formula-error" hidden></div>
     </div>
 
     <!-- Row 2: Main Tool Modes + Zoom -->
@@ -193,10 +203,45 @@
       </div>
         <button type="button" id="fitBtn" title="স্ক্রিনে ফিট করুন" aria-label="স্ক্রিনে ফিট করুন"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>ফিট</button>
         <span class="design-pick"><span class="design-pick-text">Select Design</span><span aria-hidden="true">▾</span><select id="axisModeSelect" title="ডিজাইনের ধরন অনুযায়ী নাম্বারিং ও ৪-ভাগ দাগ">
-          <option value="normal">বেসিক টুইল (1, 2, 3...)</option>
-          <option value="diamond">ডায়মন্ড (1..4 | 3..1, 4)</option>
-          <option value="diaper">ডায়াপার (1..4 | 4'..1')</option>
-          
+          <optgroup label="Plain Weave & Derivatives">
+            <option value="plain">Plain Weave (1/1)</option>
+            <option value="regular-warp-rib">Regular Warp Rib</option>
+            <option value="irregular-warp-rib">Irregular Warp Rib</option>
+            <option value="regular-weft-rib">Regular Weft Rib</option>
+            <option value="irregular-weft-rib">Irregular Weft Rib</option>
+            <option value="regular-matt">Regular Matt (Hopsack)</option>
+            <option value="irregular-matt">Irregular Matt</option>
+            <option value="stitch-matt">Stitch Matt</option>
+            <option value="fancy-matt">Fancy Matt</option>
+          </optgroup>
+          <optgroup label="Twill Weave & Derivatives">
+            <option value="normal" selected>Basic Twill (Z / S)</option>
+            <option value="horizontal-zigzag">Horizontal Zig-zag Twill</option>
+            <option value="vertical-zigzag">Vertical Zig-zag Twill</option>
+            <option value="horizontal-herringbone">Horizontal Herringbone</option>
+            <option value="vertical-herringbone">Vertical Herringbone</option>
+            <option value="diamond">Diamond Design</option>
+            <option value="diaper">Diaper Design</option>
+            <option value="broken-twill">Broken / Reversed Twill</option>
+            <option value="rearranged-twill-warp">Re-arranged Twill (Warp-way)</option>
+            <option value="rearranged-twill-weft">Re-arranged Twill (Weft-way)</option>
+            <option value="odd-corkscrew">Odd No. Corkscrew</option>
+            <option value="even-corkscrew">Even No. Corkscrew</option>
+            <option value="stepped-twill-warp">Stepped Twill (Warp-way)</option>
+            <option value="stepped-twill-weft">Stepped Twill (Weft-way)</option>
+            <option value="elongated-twill-warp">Elongated Twill (Warp-way)</option>
+            <option value="elongated-twill-weft">Elongated Twill (Weft-way)</option>
+            <option value="combined-twill-warp">Combined Twill (Warp-way)</option>
+            <option value="combined-twill-weft">Combined Twill (Weft-way)</option>
+            <option value="shaded-twill-single">Single Shaded Twill</option>
+            <option value="shaded-twill-double">Double Shaded Twill</option>
+          </optgroup>
+          <optgroup label="Satin & Sateen Weave">
+            <option value="regular-warp-satin">Regular Warp Satin</option>
+            <option value="regular-weft-sateen">Regular Weft Sateen</option>
+            <option value="irregular-warp-satin">Irregular Warp Satin</option>
+            <option value="irregular-weft-sateen">Irregular Weft Sateen</option>
+          </optgroup>
         </select></span>
         <button id="autoDiamondBtn" style="display:none;" title="নিচে-বামের বেস ইউনিট থেকে বাকি ৩ ভাগ মিরর (Diamond) করুন">মিরর (Diamond)</button>
         <button id="autoDiaperBtn" style="display:none;" title="নিচে-বামের বেস ইউনিট থেকে বাকি ৩ ভাগ রিভার্স (Diaper) করুন">রিভার্স (Diaper)</button>
