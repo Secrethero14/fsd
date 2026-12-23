@@ -1218,6 +1218,18 @@
     .plan-footer { flex: 0 0 auto; display: flex; justify-content: center; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(128,128,128,.3); }
     .plan-footer button { width: 100%; max-width: 360px; min-height: 48px; justify-content: center; }
     #planModalBody { flex: 1 1 auto; min-height: 0; overflow: auto; }
+    label[for="repeatInput"] { display: inline-block; }
+    #repeatEditBtn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: 0 0 auto; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: inherit; vertical-align: middle; cursor: pointer; }
+    #repeatEditBtn:active { background: rgba(128,128,128,.2); }
+    #repeatEditBtn { flex-direction: column; gap: 1px; width: 40px; height: 40px; }
+    #repeatEditBtn span { font-size: 10px; line-height: 1; font-weight: 600; }
+    body.view-only #crossBar, body.view-only #drawBar, body.view-only .mode-btn[data-mode="cross"], body.view-only .mode-btn[data-mode="draw"], body.view-only .scroll-strip,
+    body.view-only .rail #undoBtn, body.view-only .rail #redoBtn { display: none !important; }
+    body.view-only:not(.bd-mode) #weaveGrid, body.view-only #drawOverlay, body.view-only .x-label, body.view-only .y-label { pointer-events: none; }
+    body.view-only:not(:has(#toggleCellBorderSwitch:checked)) .mode-bar { display: none; }
+    #formulaRow[hidden] { display: none; }
+    #formulaInput { flex: 1 1 140px; min-width: 0; min-height: 42px; padding: 0 12px; border: 1.5px solid #8a8a8f; border-radius: 10px; font-size: 16px; background: rgba(128,128,128,.07); color: inherit; }
+    #formulaInput.bad { border-color: #dc2626; outline: 2px solid rgba(220,38,38,.35); }
   </style>
 </head>
 <body>
@@ -1229,6 +1241,7 @@
         <label class="label-text" for="repeatInput">রিপিট সাইজ</label>
         <div class="repeat-input-wrap">
           <input type="text" id="repeatInput" value="8×8" placeholder="8x8 বা ৮×৮" aria-label="Repeat Size" />
+          <button type="button" id="repeatEditBtn" aria-label="রিপিট সাইজ এডিট করুন" title="এডিট করুন"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg><span>এডিট</span></button>
           <button class="primary" id="applySizeBtn">✓ ওকে</button>
         </div>
         <div class="segmented presets">
@@ -1252,6 +1265,14 @@
         
         
         
+      </div>
+    </div>
+
+    <!-- Formula row (practice mode off) -->
+    <div class="toolbar-row" id="formulaRow" hidden>
+      <div class="group" style="flex-wrap: wrap;">
+        <label class="label-text" for="formulaInput">ফর্মুলা</label>
+        <input type="text" id="formulaInput" inputmode="text" enterkeyhint="done" placeholder="যেমন 3/1 বা 2/1 1/2" aria-label="Formula" autocomplete="off" />
       </div>
     </div>
 
@@ -1398,17 +1419,13 @@
       </div>
         <button type="button" id="fitBtn" title="স্ক্রিনে ফিট করুন" aria-label="স্ক্রিনে ফিট করুন"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>ফিট</button>
         <span class="design-pick"><span class="design-pick-text">Select Design</span><span aria-hidden="true">▾</span><select id="axisModeSelect" title="ডিজাইনের ধরন অনুযায়ী নাম্বারিং ও ৪-ভাগ দাগ">
-          <option value="normal">সাধারণ (1, 2, 3...)</option>
+          <option value="normal">বেসিক টুইল (1, 2, 3...)</option>
           <option value="diamond">ডায়মন্ড (1..4 | 3..1, 4)</option>
           <option value="diaper">ডায়াপার (1..4 | 4'..1')</option>
-          <option value="zigzag">জিগজ্যাগ (বাম থেকে মিরর)</option>
-          <option value="herringbone">হেরিংবোন (বাম থেকে রিভার্স)</option>
           
         </select></span>
         <button id="autoDiamondBtn" style="display:none;" title="নিচে-বামের বেস ইউনিট থেকে বাকি ৩ ভাগ মিরর (Diamond) করুন">মিরর (Diamond)</button>
         <button id="autoDiaperBtn" style="display:none;" title="নিচে-বামের বেস ইউনিট থেকে বাকি ৩ ভাগ রিভার্স (Diaper) করুন">রিভার্স (Diaper)</button>
-          <button id="autoZigzagBtn" style="display:none;">মিরর (Zigzag)</button>
-          <button id="autoHerringBtn" style="display:none;">রিভার্স (Herringbone)</button>
       </div>
     </div>
 
@@ -1497,6 +1514,17 @@
           ডার্ক
         </button>
 </div>
+      <label class="nav-toggle-item">
+        <div class="nav-toggle-info">
+          <span class="nav-toggle-title">প্র্যাকটিস মোড</span>
+          <span class="nav-toggle-desc">চালু: নিজে ডিজাইন করুন। বন্ধ: ফর্মুলা দিলে ডিজাইন নিজে দেখাবে</span>
+        </div>
+        <span class="switch">
+          <input type="checkbox" id="practiceSwitch" checked />
+          <span class="slider"></span>
+        </span>
+      </label>
+
       <label class="nav-toggle-item">
         <div class="nav-toggle-info">
           <span class="nav-toggle-title">সেল বর্ডার মার্ক</span>
@@ -1894,12 +1922,6 @@
       }
       if (state.axisMode === 'diamond') {
         return String(getDiamondSourceIndex(idx, total) + 1);
-      }
-      if (state.axisMode === 'zigzag') {
-        return String((isX ? getDiamondSourceIndex(idx, total) : idx) + 1);
-      }
-      if (state.axisMode === 'herringbone' && !isX) {
-        return String(idx + 1);
       }
       const half = Math.ceil(total / 2);
       if (idx < half) {
@@ -3693,27 +3715,166 @@
 </script>
 <script>
 (() => {
-  const sel = document.getElementById('axisModeSelect');
-  const buttons = { zigzag: document.getElementById('autoZigzagBtn'), herringbone: document.getElementById('autoHerringBtn') };
-  const show = () => Object.entries(buttons).forEach(([mode, b]) => { b.style.display = sel.value === mode ? 'inline-flex' : 'none'; });
-  sel.addEventListener('change', show);
-  document.addEventListener('click', () => setTimeout(show));
+  const KEY = 'fsd_autosave_v1', VIEW = 'fsd_open_view';
+  const el = id => document.getElementById(id);
+  el('repeatEditBtn').addEventListener('click', () => { el('repeatInput').focus(); el('repeatInput').select(); });
 
-  // বাম অর্ধেক বেস; ডান অর্ধেক সেখান থেকে তৈরি
-  function fillRight(herringbone) {
-    const base = Math.ceil(state.cols / 2);
-    for (let r = 0; r < state.rows; r++) {
-      for (let c = base; c < state.cols; c++) {
-        if (herringbone) state.grid[r][c] = state.grid[r][state.cols - 1 - c] ? null : 'ink';
-        else state.grid[r][c] = state.grid[r][getDiamondSourceIndex(c, state.cols)];
-      }
+  const save = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        cols: state.cols, rows: state.rows, axisMode: state.axisMode,
+        customXLabels: state.customXLabels, customYLabels: state.customYLabels,
+        grid: state.grid, borderGrid: state.borderGrid, strokes: state.strokes,
+        title: el('designTitle').value
+      }));
+    } catch (_) {}
+  };
+  let timer = 0;
+  const later = () => { clearTimeout(timer); timer = setTimeout(save, 250); };
+  ['pointerup', 'click', 'input', 'change', 'keyup'].forEach(t => document.addEventListener(t, later, true));
+  window.addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+
+  // রিফ্রেশের পর আগের ডিজাইন ফিরিয়ে আনা
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d && d.grid && d.cols && d.rows) {
+      state.cols = d.cols; state.rows = d.rows;
+      state.axisMode = d.axisMode || 'normal';
+      el('axisModeSelect').value = state.axisMode;
+      el('autoDiamondBtn').style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
+      el('autoDiaperBtn').style.display = state.axisMode === 'diaper' ? 'inline-flex' : 'none';
+      state.customXLabels = d.customXLabels || {};
+      state.customYLabels = d.customYLabels || {};
+      state.grid = d.grid;
+      state.borderGrid = d.borderGrid || createEmptyGrid(d.rows, d.cols);
+      state.strokes = d.strokes || [];
+      el('repeatInput').value = `${d.cols}×${d.rows}`;
+      el('designTitle').value = d.title || '';
+      pushHistory();
+      renderGrid();
+      el('fitBtn').click();
     }
-    pushHistory();
-    renderGrid();
-    showToast(herringbone ? 'হেরিংবোন তৈরি হয়েছে' : 'জিগজ্যাগ তৈরি হয়েছে');
+  } catch (_) {}
+
+  // ড্রাফটিং/লিফটিং পেজে থাকলে রিফ্রেশেও সেখানেই থাকবে
+  const views = ['openDraftBtn', 'openLiftBtn', 'openFullPlanBtn'];
+  views.forEach(id => el(id).addEventListener('click', () => { try { sessionStorage.setItem(VIEW, id); } catch (_) {} }));
+  new MutationObserver(() => {
+    if (!el('planModalBackdrop').classList.contains('open')) { try { sessionStorage.removeItem(VIEW); } catch (_) {} }
+  }).observe(el('planModalBackdrop'), { attributes: true, attributeFilter: ['class'] });
+  try {
+    const v = sessionStorage.getItem(VIEW);
+    if (v && views.includes(v)) setTimeout(() => el(v).click(), 50);
+  } catch (_) {}
+})();
+</script>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const KEY = 'fsd_practice', FKEY = 'fsd_formula';
+  let formula = '';
+
+  // "3/1 2/2" -> [true,true,true,false, true,true,false,false]
+  function parseFormula(text) {
+    const seq = [];
+    const re = /(\d+)\s*\/\s*(\d+)/g;
+    let m, used = 0;
+    while ((m = re.exec(text))) {
+      used += m[0].length;
+      for (let k = 0; k < +m[1]; k++) seq.push(true);
+      for (let k = 0; k < +m[2]; k++) seq.push(false);
+    }
+    return seq.length >= 2 && seq.length <= 40 && used > 0 ? seq : null;
   }
-  buttons.zigzag.addEventListener('click', () => fillRight(false));
-  buttons.herringbone.addEventListener('click', () => fillRight(true));
+
+  // ডায়মন্ড/ডায়াপার হলে টুইলটা নিচের-বাম কোণের বেস, বাকিটা আপনার আগের লজিকে ভরে
+  function build(seq, cols, rows) {
+    const L = seq.length;   // ফর্মুলা কলাম ধরে: # এর পাশের ১ নম্বর কলামে নিচ থেকে আপ-ডাউন
+    const mode = el('axisModeSelect').value;
+    const quad = mode === 'diamond' || mode === 'diaper';
+    const baseCols = quad ? Math.ceil(cols / 2) : cols;
+    const baseRows = quad ? Math.ceil(rows / 2) : rows;
+    state.cols = cols; state.rows = rows;
+    state.grid = Array.from({ length: rows }, (_, k) =>   // k = নিচ থেকে রো (১ = k 0)
+      Array.from({ length: cols }, (_, c) =>
+        (k < baseRows && c < baseCols && seq[(((k - c) % L) + L) % L]) ? 'ink' : null));
+    state.borderGrid = createEmptyGrid(rows, cols);
+    state.strokes = [];
+    el('repeatInput').value = `${cols}×${rows}`;
+    if (quad) { renderGrid(); el(mode === 'diamond' ? 'autoDiamondBtn' : 'autoDiaperBtn').click(); }
+    else { pushHistory(); renderGrid(); }
+    el('fitBtn').click();
+  }
+
+  function applyFormula(resize) {
+    const text = el('formulaInput').value.trim();
+    const box = el('formulaInput');
+    if (!text) return;
+    const seq = parseFormula(text);
+    box.classList.toggle('bad', !seq);   // ভুল ফর্মুলায় বক্সের বর্ডার লাল
+    if (!seq) return;
+    formula = text;
+    try { localStorage.setItem(FKEY, text); } catch (_) {}
+    const mode = el('axisModeSelect').value;
+    const n = (mode === 'diamond' || mode === 'diaper') ? seq.length * 2 : seq.length;
+    build(seq, resize ? n : state.cols, resize ? n : state.rows);
+  }
+
+  el('formulaInput').addEventListener('change', () => applyFormula(true));
+  // ডিজাইন (ডায়মন্ড/ডায়াপার/সাধারণ) বদলালে একই ফর্মুলা থেকে নতুন করে তৈরি
+  el('axisModeSelect').addEventListener('change', () => {
+    if (!el('practiceSwitch').checked && formula) setTimeout(() => applyFormula(true));
+  });
+  el('formulaInput').addEventListener('keydown', e => { if (e.key === 'Enter') el('formulaInput').blur(); });
+  // প্র্যাকটিস মোড বন্ধ থাকলে রিপিট সাইজ বদলালে একই ফর্মুলায় নতুন সাইজে তৈরি হবে
+  el('applySizeBtn').addEventListener('click', () => {
+    if (!el('practiceSwitch').checked && formula) setTimeout(() => applyFormula(false));
+  });
+
+  function setPractice(on) {
+    document.body.classList.toggle('view-only', !on);
+    el('formulaRow').hidden = on;
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) {}
+    if (!on) {
+      if (state.toolMode === 'draw' || state.toolMode === 'cross') {
+        const bd = document.querySelector('.mode-btn[data-mode="cellborder"]');
+        if (el('toggleCellBorderSwitch').checked && bd) bd.click();
+      }
+      if (!formula) el('formulaInput').focus();
+    }
+  }
+  el('practiceSwitch').addEventListener('change', e => setPractice(e.target.checked));
+
+  try {
+    formula = localStorage.getItem(FKEY) || '';
+    el('formulaInput').value = formula;
+    if (localStorage.getItem(KEY) === '0') { el('practiceSwitch').checked = false; setPractice(false); }
+  } catch (_) {}
+})();
+</script>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const name = el('designTitle');
+  let typed = false;
+
+  const autoName = () => {
+    const sel = el('axisModeSelect').value;
+    const design = sel === 'diamond' ? 'Diamond' : sel === 'diaper' ? 'Diaper' : '';
+    const f = (!el('practiceSwitch').checked && el('formulaInput').value.trim()) ? el('formulaInput').value.trim() + ' ' : '';
+    return `${f}${state.cols}×${state.rows}${design ? ' ' + design : ''}`.trim();
+  };
+  const refresh = () => {
+    document.body.classList.toggle('bd-mode', state.toolMode === 'cellborder');
+    if (!typed && document.activeElement !== name) name.value = autoName();
+  };
+  // লেখার সময় বিরক্ত করে না; বক্স খালি রেখে বের হলে আবার অটো নাম বসে
+  name.addEventListener('input', () => { typed = name.value.trim() !== ''; });
+  name.addEventListener('blur', () => setTimeout(refresh));
+  ['click', 'change', 'keyup'].forEach(t => document.addEventListener(t, () => setTimeout(refresh), true));
+  typed = name.value.trim() !== '' && name.value.trim() !== autoName();
+  refresh();
 })();
 </script>
 </body>
