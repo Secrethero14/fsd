@@ -1906,16 +1906,14 @@ const leftNavDrawer = document.getElementById('leftNavDrawer');
 const closeLeftNavBtn = document.getElementById('closeLeftNavBtn');
 const toggleCellBorderSwitch = document.getElementById('toggleCellBorderSwitch');
 const toggleFreePenSwitch = document.getElementById('toggleFreePenSwitch');
-const toggleBaseGridsSwitch = document.getElementById('toggleBaseGridsSwitch');
-const baseGridsPanel = document.getElementById('baseGridsPanel');
 
 const NAV_TOOLS_KEY = 'fsd_nav_tools_v1';
 
 function getNavToolsState() {
   try {
-    return JSON.parse(localStorage.getItem(NAV_TOOLS_KEY) || '{"cellborder":false,"draw":false,"basegrids":false}');
+    return JSON.parse(localStorage.getItem(NAV_TOOLS_KEY) || '{"cellborder":false,"draw":false}');
   } catch (_) {
-    return { cellborder: false, draw: false, basegrids: false };
+    return { cellborder: false, draw: false };
   }
 }
 
@@ -1925,11 +1923,9 @@ function applyNavToolsState(cfg) {
 
   if (cbBtn) cbBtn.style.display = cfg.cellborder ? 'inline-flex' : 'none';
   if (drawBtn) drawBtn.style.display = cfg.draw ? 'inline-flex' : 'none';
-  baseGridsPanel.classList.toggle('open', !!cfg.basegrids);
 
   toggleCellBorderSwitch.checked = !!cfg.cellborder;
   toggleFreePenSwitch.checked = !!cfg.draw;
-  toggleBaseGridsSwitch.checked = !!cfg.basegrids;
 
   if ((!cfg.cellborder && state.toolMode === 'cellborder') || (!cfg.draw && state.toolMode === 'draw')) {
     setToolMode('cross');
@@ -1939,8 +1935,7 @@ function applyNavToolsState(cfg) {
 function saveAndApplyNavTools() {
   const cfg = {
     cellborder: toggleCellBorderSwitch.checked,
-    draw: toggleFreePenSwitch.checked,
-    basegrids: toggleBaseGridsSwitch.checked
+    draw: toggleFreePenSwitch.checked
   };
   localStorage.setItem(NAV_TOOLS_KEY, JSON.stringify(cfg));
   applyNavToolsState(cfg);
@@ -1948,7 +1943,6 @@ function saveAndApplyNavTools() {
 
 toggleCellBorderSwitch.addEventListener('change', saveAndApplyNavTools);
 toggleFreePenSwitch.addEventListener('change', saveAndApplyNavTools);
-toggleBaseGridsSwitch.addEventListener('change', saveAndApplyNavTools);
 
 // Base / Rough Grids (Base A & Base B)
 const baseState = {
@@ -2050,8 +2044,7 @@ window.FSD_LOAD_BASE_DESIGNS = function (baseDesigns, showBothManual) {
     labelA.textContent = 'Base Design A';
     labelB.textContent = 'Base Design B';
   } else {
-    const navCfg = getNavToolsState();
-    panel.classList.toggle('open', !!navCfg.basegrids);
+    panel.classList.remove('open');
     cardA.style.display = 'flex';
     cardB.style.display = 'flex';
     mergeBtn.style.display = 'inline-flex';
