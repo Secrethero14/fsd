@@ -59,7 +59,9 @@
           <option value="Z">Z</option>
           <option value="S">S</option>
         </select>
-        <select id="moveSelect" aria-label="Move Number" title="Valid Move Number" hidden style="min-width: 82px;"></select>
+        <input type="number" id="moveInput" list="validMovesList" inputmode="numeric" enterkeyhint="done" placeholder="Move" aria-label="Move Number" title="নিজে Move Number লিখুন বা সাজেশন থেকে বেছে নিন" hidden style="width: 72px; text-align: center;" />
+        <datalist id="validMovesList"></datalist>
+        <span id="validMovesHint" class="valid-moves-hint" hidden></span>
         <input type="text" id="orderInput" inputmode="text" enterkeyhint="done" placeholder="অর্ডার: 1 4 3 2" aria-label="Thread Order" autocomplete="off" hidden style="width: 120px;" />
         <span id="formulaFraction" class="formula-fraction-box" aria-live="polite"></span>
         <button type="button" class="primary" id="generateDesignBtn" style="padding: 5px 10px;">তৈরি</button>
@@ -158,19 +160,20 @@
   <section class="base-grids-panel" id="baseGridsPanel" aria-label="Base Helper Designs">
     <div class="toolbar-row">
       <div class="group">
-        <span class="label-text" style="color: var(--text);">বেস / রাফ ডিজাইন বক্স (২টি ডিজাইন এঁকে মেইন গ্রিডে বসান)</span>
+        <span class="label-text" style="color: var(--text);" id="basePanelTitle">বেস / রাফ ডিজাইন বক্স</span>
       </div>
       <div class="group">
         <button id="mergeInterleaveBtn" title="Base A এবং Base B-এর কলামগুলো ১টা পর ১টা (A1, B1, A2, B2...) মেইন গ্রিডে কম্বাইন করুন">
-          A + B কম্বাইন (1 পর 1)
+          A + B কম্বাইন
         </button>
         <button id="copyAToMainBtn" title="Base A মেইন গ্রিডে কপি করুন">A → মেইন</button>
+        <button id="clearMainOnlyBtn" title="বেস বক্স রেখে মেইন গ্রিড ফাঁকা করুন (ম্যানুয়াল প্র্যাকটিসের জন্য)">ফাইনাল ফাঁকা (ম্যানুয়াল)</button>
       </div>
     </div>
     <div class="base-grids-row">
-      <div class="base-box-card">
+      <div class="base-box-card" id="baseACard">
         <div class="base-box-head">
-          <span class="label-text" style="color:var(--text);">Base Design A</span>
+          <span class="label-text" style="color:var(--text);" id="baseALabel">Base Design A</span>
           <div class="group">
             <input type="text" id="baseARepeat" value="4×4" style="width:62px; text-align:center; padding:3px 6px;" title="Base A সাইজ" />
             <button id="baseAClearBtn" style="padding:3px 7px; font-size:11.5px;">মুছুন</button>
@@ -179,9 +182,9 @@
         <div class="base-mini-grid" id="baseAGridEl"></div>
       </div>
 
-      <div class="base-box-card">
+      <div class="base-box-card" id="baseBCard">
         <div class="base-box-head">
-          <span class="label-text" style="color:var(--text);">Base Design B</span>
+          <span class="label-text" style="color:var(--text);" id="baseBLabel">Base Design B</span>
           <div class="group">
             <input type="text" id="baseBRepeat" value="4×4" style="width:62px; text-align:center; padding:3px 6px;" title="Base B সাইজ" />
             <button id="baseBClearBtn" style="padding:3px 7px; font-size:11.5px;">মুছুন</button>
@@ -209,7 +212,8 @@
         </button>
       </div>
         <button type="button" id="fitBtn" title="স্ক্রিনে ফিট করুন" aria-label="স্ক্রিনে ফিট করুন"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>ফিট</button>
-        <span class="design-pick"><span class="design-pick-text">Select Design</span><span aria-hidden="true">▾</span><select id="axisModeSelect" title="ডিজাইনের ধরন অনুযায়ী নাম্বারিং ও ৪-ভাগ দাগ">
+        <span class="design-pick"><span class="design-pick-text">Tap to select</span><span aria-hidden="true">▾</span><select id="axisModeSelect" title="ডিজাইনের ধরন অনুযায়ী নাম্বারিং ও ৪-ভাগ দাগ">
+          <option value="" selected>Tap to select</option>
           <optgroup label="Plain Weave & Derivatives">
             <option value="plain">Plain Weave (1/1)</option>
             <option value="regular-warp-rib">Regular Warp Rib</option>
@@ -222,7 +226,7 @@
             <option value="fancy-matt">Fancy Matt</option>
           </optgroup>
           <optgroup label="Twill Weave & Derivatives">
-            <option value="normal" selected>Basic Twill (Z / S)</option>
+            <option value="normal">Basic Twill (Z / S)</option>
             <option value="horizontal-zigzag">Horizontal Zig-zag Twill</option>
             <option value="vertical-zigzag">Vertical Zig-zag Twill</option>
             <option value="horizontal-herringbone">Horizontal Herringbone</option>
@@ -400,6 +404,8 @@
         ডিজাইনের স্টেপস
       </span>
       <div class="drawer-actions">
+        <button id="editStepsBtn" title="নিজের মতো স্টেপস লিখুন বা এডিট করুন (শুধু আপনার ফোনে সেভ থাকবে)">এডিট</button>
+        <button id="resetStepsBtn" title="ডিফল্ট স্টেপসে ফিরে যান" hidden>ডিফল্ট</button>
         <button id="modeToggleBtn" title="লিখুন বা চেকলিস্ট দেখুন">চেকলিস্ট</button>
         <button id="closeStepsBtn" title="বন্ধ করুন">
           <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -407,7 +413,8 @@
       </div>
     </div>
     <div class="drawer-body">
-      <textarea id="stepsTextarea" class="steps-textarea" placeholder="এখানে ডিজাইনের স্টেপগুলো লিখুন অথবা কপি-পেস্ট করুন..."></textarea>
+      <div id="stepsCustomNote" class="steps-custom-note" hidden>আপনার নিজের এডিট করা স্টেপস (শুধু এই ডিভাইসে সেভ)</div>
+      <textarea id="stepsTextarea" class="steps-textarea" readonly placeholder="এখানে ডিজাইনের স্টেপগুলো লিখুন অথবা এডিট বাটনে ক্লিক করে নিজের মতো বানান..."></textarea>
       <div id="stepsChecklist" class="steps-checklist"></div>
     </div>
     <div class="drawer-footer">

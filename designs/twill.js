@@ -87,12 +87,13 @@
         grid,
         axisMode: 'normal',
         customXLabels: xLabels,
+        baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
         title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Horizontal Zig-zag`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          `⚠️ শর্ত (Criteria): Horizontal Zig-zag-এ বেস ${L}×${L} টুইলের পর রিপিট হয় (2L)×L = ${cols}×${L}।`,
           `ধাপ ১: প্রথমে বেস ${L}×${L} ${d}-Twill এঁকে নাও (কলাম 1..${L})।`,
-          `ধাপ ২: রিপিট সাইজ হবে ${cols}×${L}।`,
-          `ধাপ ৩: কলামের অর্ডার হবে: ${formatOrderLabel(order)} — প্রতিটি নম্বরে বেস টুইলের সেই কলামটি হুবহু কপি করো।`
+          `ধাপ ২: কলামের অর্ডার হবে: ${formatOrderLabel(order)} — প্রতিটি নম্বরে বেস টুইলের সেই কলামটি হুবহু কপি করো।`
         ]
       };
     }
@@ -127,12 +128,13 @@
         grid,
         axisMode: 'normal',
         customYLabels: yLabels,
+        baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
         title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Vertical Zig-zag`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          `⚠️ শর্ত (Criteria): Vertical Zig-zag-এ বেস ${L}×${L} টুইলের পর রিপিট হয় L×(2L) = ${L}×${rows}।`,
           `ধাপ ১: প্রথমে বেস ${L}×${L} ${d}-Twill এঁকে নাও (রো 1..${L})।`,
-          `ধাপ ২: রিপিট সাইজ হবে ${L}×${rows}।`,
-          `ধাপ ৩: নিচ থেকে ওপরে রো-এর অর্ডার হবে: ${formatOrderLabel(order)} — প্রতিটি রো-তে বেসের সেই রো হুবহু কপি করো।`
+          `ধাপ ২: নিচ থেকে ওপরে রো-এর অর্ডার হবে: ${formatOrderLabel(order)} — প্রতিটি রো-তে বেসের সেই রো হুবহু কপি করো।`
         ]
       };
     }
@@ -171,12 +173,13 @@
         grid,
         axisMode: 'normal',
         customXLabels: xLabels,
+        baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
         title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Horizontal Herringbone`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          `⚠️ শর্ত (Criteria): Herringbone-এ পরের অর্ধেকে শুধু কলামের ক্রমই উল্টো হয় না, Up↔Down-ও উল্টে যায় (তাই ড্যাশ ${L}'..1')।`,
           `ধাপ ১: বেস ${L}×${L} ${d}-Twill আঁকো (কলাম 1..${L})।`,
-          `ধাপ ২: রিপিট সাইজ হবে ${cols}×${L}।`,
-          `ধাপ ৩: ডানপাশে কলাম নাম্বার দাও ${L}'..1' এবং প্রতিটি কলামে বেসের সেই কলামটি উল্টে (Up→Down, Down→Up) বসাও।`
+          `ধাপ ২: ডানপাশে কলাম নাম্বার দাও ${L}'..1' এবং প্রতিটি কলামে বেসের সেই কলামটি উল্টে (Up→Down, Down→Up) বসাও।`
         ]
       };
     }
@@ -215,12 +218,13 @@
         grid,
         axisMode: 'normal',
         customYLabels: yLabels,
+        baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
         title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Vertical Herringbone`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          `⚠️ শর্ত (Criteria): Vertical Herringbone-এ ওপরের অর্ধেকে রো-এর ক্রম ও Up↔Down দুটোই উল্টে যায় (${L}'..1')।`,
           `ধাপ ১: বেস ${L}×${L} ${d}-Twill আঁকো (রো 1..${L})।`,
-          `ধাপ ২: রিপিট সাইজ হবে ${L}×${rows}।`,
-          `ধাপ ৩: ওপরের অংশে নিচ থেকে রো নাম্বার দাও ${L}'..1' এবং প্রতিটি রো-তে বেসের সেই রো উল্টে (Up→Down, Down→Up) বসাও।`
+          `ধাপ ২: ওপরের অংশে নিচ থেকে রো নাম্বার দাও ${L}'..1' এবং প্রতিটি রো-তে বেসের সেই রো উল্টে বসাও।`
         ]
       };
     }
@@ -352,12 +356,14 @@
         grid,
         axisMode: 'normal',
         customXLabels: xLabels,
+        baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
         title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Broken Twill`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          '⚠️ শর্ত (Criteria): Broken Twill-এ শুধু পরের অর্ধেকের কলাম ক্রম উল্টো হয়, Up↔Down ইনভার্ট হয় না।',
           `ধাপ ১: বেস ${L}×${L} ${d}-Twill আঁকো।`,
           `ধাপ ২: প্রথম অর্ধেক কলাম (1..${half}) ঠিক রাখো এবং পরের অর্ধেক উল্টো ক্রমে বসাও।`,
-          `ধাপ ৩: কলামের অর্ডার হবে: ${formatOrderLabel(order)} (এখানে শুধু কলামের অর্ডার উল্টো, Up↔Down নয়)।`
+          `ধাপ ৩: কলামের অর্ডার হবে: ${formatOrderLabel(order)}।`
         ]
       };
     }
@@ -399,11 +405,13 @@
         grid,
         axisMode: 'normal',
         customXLabels: xLabels,
+        baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
         title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Re-arranged (Warp)`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          '⚠️ শর্ত (Criteria): আগে একটি বেস টুইল এঁকে তারপর কলামের ক্রম (যেমন 1 4 3 2 বা 3 4 1 2) অনুযায়ী সাজাতে হয়।',
           `ধাপ ১: বেস ${L}×${L} ${d}-Twill আঁকো।`,
-          `ধাপ ২: কলামগুলো ${formatOrderLabel(order)} ক্রমে সাজাও (গ্রুপ ইন্টারচেঞ্জ বা Individual যেকোনো অর্ডার দিতে পারো)।`
+          `ধাপ ২: কলামগুলো ${formatOrderLabel(order)} ক্রমে সাজাও।`
         ]
       };
     }
@@ -444,9 +452,11 @@
         grid,
         axisMode: 'normal',
         customYLabels: yLabels,
+        baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
         title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Re-arranged (Weft)`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          '⚠️ শর্ত (Criteria): আগে একটি বেস টুইল এঁকে তারপর রো-এর ক্রম (যেমন 1 4 3 2) অনুযায়ী সাজাতে হয়।',
           `ধাপ ১: বেস ${L}×${L} ${d}-Twill আঁকো।`,
           `ধাপ ২: নিচ থেকে ওপরে রো-গুলো ${formatOrderLabel(order)} ক্রমে সাজাও।`
         ]
@@ -469,9 +479,14 @@
       const L = p.length;
       if (L % 2 === 0 || L < 5) return { error: 'Odd Corkscrew-এ ফর্মুলার যোগফল অবশ্যই বিজোড় ও ≥ ৫ হতে হবে (যেমন: 3/2 = 5)।' };
       const validMoves = window.FSD_DESIGN_HELPERS.getValidMoveNumbers(L);
-      const m = (moveNo && H.gcd(moveNo, L) === 1 && moveNo >= 2 && moveNo <= L - 2) ? moveNo : (validMoves[0] || 2);
+      if (moveNo !== null && moveNo !== undefined && !isNaN(moveNo)) {
+        if (!validMoves.includes(moveNo)) {
+          return { error: `রিপিট ${L}×${L}-এর জন্য Move No. ${moveNo} ভ্যালিড নয়! ভ্যালিড Move No.: ${validMoves.join(', ')}।` };
+        }
+      }
+      const m = (moveNo && validMoves.includes(moveNo)) ? moveNo : (validMoves[0] || 2);
+      const base = H.buildBasicTwillGrid(p.seq, 'Z', L, L);
       const grid = H.makeGrid(L, L, null);
-      // Satin-style starting points: row r starts at col (r * m) % L
       const startRowByCol = {};
       for (let r = 0; r < L; r++) {
         const c = (r * m) % L;
@@ -490,12 +505,14 @@
         rows: L,
         grid,
         axisMode: 'normal',
+        baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
         title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Odd Corkscrew (m=${m})`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: `Z (m=${m})` },
         steps: [
-          `ধাপ ১: ফর্মুলার যোগফল = ${L} (বিজোড়), মুভ নাম্বার m = ${m}। রিপিট সাইজ ${L}×${L}।`,
-          `ধাপ ২: Satin-এর মতো (1,1) থেকে শুরু করে ডানে ${m} ঘর গিয়ে ১ ঘর ওপরে স্টার্টিং পয়েন্ট বসাও (কলামগুলোর শুরু রো: ${startsList})।`,
-          `ধাপ ৩: প্রতিটি স্টার্টিং পয়েন্ট থেকে নিচ থেকে ওপরে ফর্মুলা অনুযায়ী আপ (×) ও ডাউন বসাও।`
+          `⚠️ শর্ত (Criteria): Odd Corkscrew-এ ফর্মুলার যোগফল অবশ্যই বিজোড় ও ≥ ৫ হতে হবে (যেমন 3/2 = 5) এবং ভ্যালিড Move No. লাগবে (${validMoves.join(', ')})।`,
+          `ধাপ ১: ফর্মুলার যোগফল = ${L}, নির্বাচিত মুভ নাম্বার m = ${m}। রিপিট সাইজ ${L}×${L}।`,
+          `ধাপ ২: (1,1) থেকে শুরু করে ডানে ${m} ঘর গিয়ে ১ ঘর ওপরে স্টার্টিং পয়েন্ট বসাও (কলামগুলোর শুরু রো: ${startsList})।`,
+          'ধাপ ৩: প্রতিটি স্টার্টিং পয়েন্ট থেকে নিচ থেকে ওপরে ফর্মুলা অনুযায়ী আপ (×) ও ডাউন বসাও।'
         ]
       };
     }
@@ -546,11 +563,16 @@
         grid,
         axisMode: 'normal',
         customXLabels: xLabels,
+        baseDesigns: [
+          { label: `Base A (${L}×${L})`, cols: L, rows: L, grid: g1 },
+          { label: `Base B (${L}×${L})`, cols: L, rows: L, grid: g2 }
+        ],
         title: `Even Corkscrew (${p1.tops[0]}/${p1.bottoms[0]} & ${p2.tops[0]}/${p2.bottoms[0]})`,
         formulaInfo: { tops: `${p1.tops[0]}/${p1.bottoms[0]}`, bottoms: `${p2.tops[0]}/${p2.bottoms[0]}`, suffix: d },
         steps: [
+          `⚠️ শর্ত (Criteria): Even No. Corkscrew-এ সমান রিপিট সাইজের (L₁ = L₂) দুটি জোড়-সাইজের বেস টুইল ডিজাইন লাগে।`,
           `ধাপ ১: সমান রিপিট সাইজ (${L}×${L})-এর দুটি বেস টুইল আঁকো (১মটি 1..${L}, ২য়টি a..${letters[L - 1]})।`,
-          `ধাপ ২: ২য় ডিজাইনকে মাঝখান দিয়ে ২ ভাগ করে শেষভাগ আগে নাও।`,
+          'ধাপ ২: ২য় ডিজাইনকে মাঝখান দিয়ে ২ ভাগ করে শেষভাগ আগে নাও।',
           `ধাপ ৩: মোট ${cols}×${L} গ্রিডে ১টা পর ১টা বসাও: ${Object.values(xLabels).join(' ')}।`
         ]
       };
@@ -697,9 +719,11 @@
         grid,
         axisMode: 'normal',
         customXLabels: xLabels,
+        baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
         title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Warp Elongated`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          `⚠️ শর্ত (Criteria): Elongated Twill-এ L বিজোড় হলে বাদ যাওয়া কলামগুলো শেষে বসে (L×L); L জোড় হলে বাদ যাওয়াগুলো লাগে না।`,
           `ধাপ ১: বেস ${L}×${L} ${d}-Twill আঁকো।`,
           L % 2 === 1
             ? `ধাপ ২: ${L} বিজোড় হওয়ায় ১ ঘর বাদ দিয়ে (1, 3, 5...) নেওয়ার পর বাদ যাওয়াগুলো শেষে বসাও: ${formatOrderLabel(order)}।`
@@ -742,9 +766,11 @@
         grid,
         axisMode: 'normal',
         customYLabels: yLabels,
+        baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
         title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Weft Elongated`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          `⚠️ শর্ত (Criteria): Elongated Twill (Weft-way)-এ L বিজোড় হলে বাদ যাওয়া রো-গুলো ওপরে বসে (L×L); L জোড় হলে বাদ যাওয়াগুলো লাগে না।`,
           `ধাপ ১: বেস ${L}×${L} ${d}-Twill আঁকো।`,
           L % 2 === 1
             ? `ধাপ ২: ${L} বিজোড় হওয়ায় নিচ থেকে ১ রো বাদ দিয়ে নেওয়ার পর বাদ যাওয়াগুলো ওপরে বসাও: ${formatOrderLabel(order)}।`
@@ -794,9 +820,14 @@
         grid,
         axisMode: 'normal',
         customXLabels: xLabels,
+        baseDesigns: [
+          { label: `Base A (${p1.length}×${p1.length})`, cols: p1.length, rows: p1.length, grid: g1 },
+          { label: `Base B (${p2.length}×${p2.length})`, cols: p2.length, rows: p2.length, grid: g2 }
+        ],
         title: `Combined Warp (${p1.tops[0]}/${p1.bottoms[0]} & ${p2.tops[0]}/${p2.bottoms[0]})`,
         formulaInfo: { tops: `${p1.tops[0]}/${p1.bottoms[0]}`, bottoms: `${p2.tops[0]}/${p2.bottoms[0]}`, suffix: `${d} (LCM=${M})` },
         steps: [
+          `⚠️ শর্ত (Criteria): Combined Twill-এ দুটি আলাদা ফর্মুলা লাগে; রিপিট অসমান হলে লসাগু (LCM) = রো সংখ্যা এবং কলাম = ২×LCM।`,
           `ধাপ ১: দুটি বেস টুইলের রিপিট ${p1.length} ও ${p2.length}। এদের লসাগু (LCM) = ${M}।`,
           `ধাপ ২: Warp-way হওয়ায় রো সংখ্যা = ${M} এবং কলাম সংখ্যা = 2×${M} = ${cols}। রিপিট ${cols}×${M}।`,
           `ধাপ ৩: ১টা পর ১টা কলাম বসাও (1, a, 2, b, ...): ${Object.values(xLabels).join(' ')}।`
@@ -845,9 +876,14 @@
         grid,
         axisMode: 'normal',
         customYLabels: yLabels,
+        baseDesigns: [
+          { label: `Base A (${p1.length}×${p1.length})`, cols: p1.length, rows: p1.length, grid: g1 },
+          { label: `Base B (${p2.length}×${p2.length})`, cols: p2.length, rows: p2.length, grid: g2 }
+        ],
         title: `Combined Weft (${p1.tops[0]}/${p1.bottoms[0]} & ${p2.tops[0]}/${p2.bottoms[0]})`,
         formulaInfo: { tops: `${p1.tops[0]}/${p1.bottoms[0]}`, bottoms: `${p2.tops[0]}/${p2.bottoms[0]}`, suffix: `${d} (LCM=${M})` },
         steps: [
+          `⚠️ শর্ত (Criteria): Combined Twill (Weft-way)-এ দুটি ফর্মুলা লাগে; কলাম = LCM এবং রো = ২×LCM।`,
           `ধাপ ১: দুটি বেস টুইলের রিপিট ${p1.length} ও ${p2.length}। এদের লসাগু (LCM) = ${M}।`,
           `ধাপ ২: Weft-way হওয়ায় কলাম সংখ্যা = ${M} এবং রো সংখ্যা = 2×${M} = ${rows}। রিপিট ${M}×${rows}।`,
           `ধাপ ৩: নিচ থেকে ১টা পর ১টা রো বসাও: ${Object.values(yLabels).join(' ')}।`

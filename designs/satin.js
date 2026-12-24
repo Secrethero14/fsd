@@ -50,11 +50,14 @@
         return { error: `রিপিট ${n}×${n}-এ কোনো ভ্যালিড মুভ নাম্বার নেই! ৪×৪ এবং ৬×৬-এর জন্য Irregular Warp Satin ব্যবহার করুন।` };
       }
       const valid = H.getValidMoveNumbers(n);
-      const parsedMove = moveNo || H.parseMoveSpec(formulaText);
-      const m = valid.includes(parsedMove) ? parsedMove : valid[0];
-      const grid = H.makeGrid(n, n, 'ink'); // Fill ALL with X (Warp Up)
+      const parsedMove = (moveNo !== null && moveNo !== undefined && !isNaN(moveNo)) ? moveNo : H.parseMoveSpec(formulaText);
+      if (parsedMove !== null && parsedMove !== undefined && !isNaN(parsedMove) && !valid.includes(parsedMove)) {
+        return { error: `রিপিট ${n}×${n}-এর জন্য Move No. ${parsedMove} ভ্যালিড নয়! ভ্যালিড Move No.: ${valid.join(', ')}।` };
+      }
+      const m = (parsedMove && valid.includes(parsedMove)) ? parsedMove : valid[0];
+      const grid = H.makeGrid(n, n, 'ink');
       const pts = buildRegularSatinPoints(n, m);
-      pts.forEach(({ r, c }) => { grid[r][c] = null; }); // Blank = Down
+      pts.forEach(({ r, c }) => { grid[r][c] = null; });
       const coordText = pts.map(({ r, c }) => `(${c + 1},${r + 1})`).join(', ');
       return {
         cols: n,
@@ -64,8 +67,9 @@
         title: `${n - 1}/1 (${m}) Regular Warp Satin`,
         formulaInfo: { tops: String(n - 1), bottoms: '1', suffix: `(${m})` },
         steps: [
-          `ধাপ ১: রিপিট সাইজ ${n}×${n}। ভ্যালিড মুভ নাম্বারগুলো: ${valid.join(', ')}। নির্বাচিত m = ${m}।`,
-          `ধাপ ২: Regular Warp Satin-এ প্রথমে একদম নিচের-বামের ঘর (1,1) ফাঁকা (Down) রাখো।`,
+          `⚠️ শর্ত (Criteria): Regular Warp Satin-এ রিপিট N ≥ 5 এবং N ≠ 6 হতে হবে। Move No. অবশ্যই 2 ≤ m ≤ N-2 এবং N-এর সাথে সহমৌলিক (gcd = 1) হবে। (ভ্যালিড: ${valid.join(', ')})`,
+          `ধাপ ১: রিপিট সাইজ ${n}×${n}, নির্বাচিত m = ${m}।`,
+          'ধাপ ২: প্রথমে একদম নিচের-বামের ঘর (1,1) ফাঁকা (Down) রাখো।',
           `ধাপ ৩: ওই রো বরাবর ডানে ${m} ঘর গুনে গিয়ে ঠিক তার ওপরের ঘরে ফাঁকা দাও (ডানে শেষ হলে বাম থেকে আবার গুনবে)।`,
           `ধাপ ৪: ফাঁকা ঘরগুলো হলো: ${coordText}।`,
           'ধাপ ৫: শেষে বাকি সব ঘরে × (Warp Up) বসিয়ে দাও।'
@@ -90,11 +94,14 @@
         return { error: `রিপিট ${n}×${n}-এ কোনো ভ্যালিড মুভ নাম্বার নেই! ৪×৪ এবং ৬×৬-এর জন্য Irregular Weft Sateen ব্যবহার করুন।` };
       }
       const valid = H.getValidMoveNumbers(n);
-      const parsedMove = moveNo || H.parseMoveSpec(formulaText);
-      const m = valid.includes(parsedMove) ? parsedMove : valid[0];
-      const grid = H.makeGrid(n, n, null); // Leave rest blank (Weft Up)
+      const parsedMove = (moveNo !== null && moveNo !== undefined && !isNaN(moveNo)) ? moveNo : H.parseMoveSpec(formulaText);
+      if (parsedMove !== null && parsedMove !== undefined && !isNaN(parsedMove) && !valid.includes(parsedMove)) {
+        return { error: `রিপিট ${n}×${n}-এর জন্য Move No. ${parsedMove} ভ্যালিড নয়! ভ্যালিড Move No.: ${valid.join(', ')}।` };
+      }
+      const m = (parsedMove && valid.includes(parsedMove)) ? parsedMove : valid[0];
+      const grid = H.makeGrid(n, n, null);
       const pts = buildRegularSatinPoints(n, m);
-      pts.forEach(({ r, c }) => { grid[r][c] = 'ink'; }); // Only binding points = X
+      pts.forEach(({ r, c }) => { grid[r][c] = 'ink'; });
       const coordText = pts.map(({ r, c }) => `(${c + 1},${r + 1})`).join(', ');
       return {
         cols: n,
@@ -104,8 +111,9 @@
         title: `1/${n - 1} (${m}) Regular Weft Sateen`,
         formulaInfo: { tops: '1', bottoms: String(n - 1), suffix: `(${m})` },
         steps: [
-          `ধাপ ১: রিপিট সাইজ ${n}×${n}। ভ্যালিড মুভ নাম্বারগুলো: ${valid.join(', ')}। নির্বাচিত m = ${m}।`,
-          `ধাপ ২: Regular Weft Sateen-এ প্রথমে একদম নিচের-বামের ঘর (1,1)-এ × (Up) দাও।`,
+          `⚠️ শর্ত (Criteria): Regular Weft Sateen-এ রিপিট N ≥ 5 এবং N ≠ 6 হতে হবে। Move No. অবশ্যই 2 ≤ m ≤ N-2 এবং gcd(m,N) = 1 হতে হবে। (ভ্যালিড: ${valid.join(', ')})`,
+          `ধাপ ১: রিপিট সাইজ ${n}×${n}, নির্বাচিত m = ${m}।`,
+          'ধাপ ২: প্রথমে একদম নিচের-বামের ঘর (1,1)-এ × (Up) দাও।',
           `ধাপ ৩: ওই রো বরাবর ডানে ${m} ঘর গুনে গিয়ে ঠিক তার ওপরের ঘরে × দাও (ডানে শেষ হলে বাম থেকে আবার গুনবে)।`,
           `ধাপ ৪: × ঘরগুলো হলো: ${coordText}। বাকি সব ঘর ফাঁকা (Down) থাকবে।`
         ]
@@ -136,9 +144,9 @@
         title: `${n - 1}/1 Irregular Warp Satin`,
         formulaInfo: { tops: String(n - 1), bottoms: '1' },
         steps: [
-          `ধাপ ১: ${n}×${n} সাইজের কোনো ভ্যালিড মুভ নাম্বার নেই, তাই এটি Irregular Warp Satin।`,
-          `ধাপ ২: প্রতি কলামে আলাদা আলাদা ১টি করে ঘর ফাঁকা (Down) রাখো: ${coordText}।`,
-          'ধাপ ৩: বাকি সব ঘরে × (Warp Up) বসিয়ে দাও।'
+          `⚠️ শর্ত (Criteria): ৪×৪ এবং ৬×৬ সাইজের কোনো ভ্যালিড Move No. নেই, তাই শুধু এ দুটিতেই Irregular Warp Satin হয়।`,
+          `ধাপ ১: প্রতি কলামে আলাদা আলাদা ১টি করে ঘর ফাঁকা (Down) রাখো: ${coordText}।`,
+          'ধাপ ২: বাকি সব ঘরে × (Warp Up) বসিয়ে দাও।'
         ]
       };
     }
@@ -167,9 +175,9 @@
         title: `1/${n - 1} Irregular Weft Sateen`,
         formulaInfo: { tops: '1', bottoms: String(n - 1) },
         steps: [
-          `ধাপ ১: ${n}×${n} সাইজের কোনো ভ্যালিড মুভ নাম্বার নেই, তাই এটি Irregular Weft Sateen।`,
-          `ধাপ ২: প্রতি কলামে আলাদা আলাদা ১টি করে ঘরে × (Up) দাও: ${coordText}।`,
-          'ধাপ ৩: বাকি সব ঘর ফাঁকা (Down) থাকবে।'
+          `⚠️ শর্ত (Criteria): ৪×৪ এবং ৬×৬ সাইজের কোনো ভ্যালিড Move No. নেই, তাই শুধু এ দুটিতেই Irregular Weft Sateen হয়।`,
+          `ধাপ ১: প্রতি কলামে আলাদা আলাদা ১টি করে ঘরে × (Up) দাও: ${coordText}।`,
+          'ধাপ ২: বাকি সব ঘর ফাঁকা (Down) থাকবে।'
         ]
       };
     }
