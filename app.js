@@ -1667,6 +1667,7 @@ saveHistoryBtn.addEventListener('click', () => {
     cols: state.cols,
     rows: state.rows,
     axisMode: state.axisMode,
+    designId: axisModeSelect.value || '',
     customXLabels: { ...state.customXLabels },
     customYLabels: { ...state.customYLabels },
     grid: cloneGrid(state.grid),
@@ -1722,14 +1723,17 @@ function renderSavedHistory() {
     const actions = document.createElement('div');
     actions.className = 'history-card-actions';
 
-    const loadBtn = document.createElement('button');
-    loadBtn.className = 'primary';
-    loadBtn.textContent = 'খুলুন';
-    loadBtn.addEventListener('click', () => {
+    function openHistoryItem() {
       state.cols = item.cols;
       state.rows = item.rows;
       state.axisMode = item.axisMode || 'normal';
-      axisModeSelect.value = state.axisMode;
+      const targetId = item.designId || (Array.from(axisModeSelect.options).some(o => o.value === state.axisMode) ? state.axisMode : '');
+      axisModeSelect.value = targetId;
+      const pickText = document.querySelector('.design-pick-text');
+      if (pickText) {
+        const opt = axisModeSelect.options[axisModeSelect.selectedIndex];
+        pickText.textContent = (opt && opt.value) ? opt.text.trim() : 'Tap to select';
+      }
       autoDiamondBtn.style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
       autoDiaperBtn.style.display = state.axisMode === 'diaper' ? 'inline-flex' : 'none';
       state.customXLabels = item.customXLabels ? { ...item.customXLabels } : {};
@@ -1742,18 +1746,33 @@ function renderSavedHistory() {
       if (typeof item.steps === 'string') {
         stepsTextarea.value = item.steps;
         localStorage.setItem(SAVED_STEPS_KEY, item.steps);
+        if (state.checklistMode) renderChecklist();
       }
       pushHistory();
       renderGrid();
       historyDrawer.classList.remove('open');
       syncDrawerButtons();
       showToast(`"${item.title}" লোড হয়েছে`);
+    }
+
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      openHistoryItem();
+    });
+
+    const loadBtn = document.createElement('button');
+    loadBtn.className = 'primary';
+    loadBtn.textContent = 'খুলুন';
+    loadBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openHistoryItem();
     });
 
     const delBtn = document.createElement('button');
     delBtn.className = 'danger-btn';
     delBtn.textContent = 'ডিলিট';
-    delBtn.addEventListener('click', () => {
+    delBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       const updated = getSavedDesigns().filter(x => x.id !== item.id);
       setSavedDesigns(updated);
       renderSavedHistory();

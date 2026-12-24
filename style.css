@@ -994,6 +994,17 @@ body.dark .cell.mark-red { color: #f87171; }
   display: flex;
   flex-direction: column;
   gap: 6px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.history-card:hover {
+  background: var(--surface);
+  border-color: var(--muted);
+}
+
+.history-card:active {
+  background: var(--btn-hover);
 }
 
 .history-card-top {
