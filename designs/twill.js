@@ -557,6 +557,8 @@
           grid[r][i * 2 + 1] = g2[r][secondOrder[i]];
         }
       }
+      const f1Label = p1.tops.map((u, i) => `${u}/${p1.bottoms[i]}`).join(' ');
+      const f2Label = p2.tops.map((u, i) => `${u}/${p2.bottoms[i]}`).join(' ');
       return {
         cols,
         rows: L,
@@ -564,11 +566,23 @@
         axisMode: 'normal',
         customXLabels: xLabels,
         baseDesigns: [
-          { label: `Base A (${L}×${L})`, cols: L, rows: L, grid: g1 },
-          { label: `Base B (${L}×${L})`, cols: L, rows: L, grid: g2 }
+          {
+            label: `Base A: ${f1Label} (${L}×${L})`,
+            cols: L,
+            rows: L,
+            grid: g1,
+            colLabels: Array.from({ length: L }, (_, i) => String(i + 1))
+          },
+          {
+            label: `Base B: ${f2Label} (${L}×${L})`,
+            cols: L,
+            rows: L,
+            grid: g2,
+            colLabels: Array.from({ length: L }, (_, i) => letters[i] || `b${i + 1}`)
+          }
         ],
-        title: `Even Corkscrew (${p1.tops[0]}/${p1.bottoms[0]} & ${p2.tops[0]}/${p2.bottoms[0]})`,
-        formulaInfo: { tops: `${p1.tops[0]}/${p1.bottoms[0]}`, bottoms: `${p2.tops[0]}/${p2.bottoms[0]}`, suffix: d },
+        title: `Even Corkscrew (${f1Label} & ${f2Label})`,
+        formulaInfo: { tops: f1Label, bottoms: f2Label },
         steps: [
           `⚠️ শর্ত (Criteria): Even No. Corkscrew-এ সমান রিপিট সাইজের (L₁ = L₂) দুটি জোড়-সাইজের বেস টুইল ডিজাইন লাগে।`,
           `ধাপ ১: সমান রিপিট সাইজ (${L}×${L})-এর দুটি বেস টুইল আঁকো (১মটি 1..${L}, ২য়টি a..${letters[L - 1]})।`,
@@ -814,6 +828,8 @@
           grid[r][i * 2 + 1] = g2[r % p2.length][c2];
         }
       }
+      const f1Label = p1.tops.map((u, i) => `${u}/${p1.bottoms[i]}`).join(' ');
+      const f2Label = p2.tops.map((u, i) => `${u}/${p2.bottoms[i]}`).join(' ');
       return {
         cols,
         rows: M,
@@ -821,16 +837,28 @@
         axisMode: 'normal',
         customXLabels: xLabels,
         baseDesigns: [
-          { label: `Base A (${p1.length}×${p1.length})`, cols: p1.length, rows: p1.length, grid: g1 },
-          { label: `Base B (${p2.length}×${p2.length})`, cols: p2.length, rows: p2.length, grid: g2 }
+          {
+            label: `Base A: ${f1Label} (${p1.length}×${p1.length})`,
+            cols: p1.length,
+            rows: p1.length,
+            grid: g1,
+            colLabels: Array.from({ length: p1.length }, (_, i) => String(i + 1))
+          },
+          {
+            label: `Base B: ${f2Label} (${p2.length}×${p2.length})`,
+            cols: p2.length,
+            rows: p2.length,
+            grid: g2,
+            colLabels: Array.from({ length: p2.length }, (_, i) => letters[i] || `b${i + 1}`)
+          }
         ],
-        title: `Combined Warp (${p1.tops[0]}/${p1.bottoms[0]} & ${p2.tops[0]}/${p2.bottoms[0]})`,
-        formulaInfo: { tops: `${p1.tops[0]}/${p1.bottoms[0]}`, bottoms: `${p2.tops[0]}/${p2.bottoms[0]}`, suffix: `${d} (LCM=${M})` },
+        title: `Combined Warp (${f1Label} & ${f2Label})`,
+        formulaInfo: { tops: f1Label, bottoms: f2Label, suffix: `(LCM=${M})` },
         steps: [
           `⚠️ শর্ত (Criteria): Combined Twill-এ দুটি আলাদা ফর্মুলা লাগে; রিপিট অসমান হলে লসাগু (LCM) = রো সংখ্যা এবং কলাম = ২×LCM।`,
-          `ধাপ ১: দুটি বেস টুইলের রিপিট ${p1.length} ও ${p2.length}। এদের লসাগু (LCM) = ${M}।`,
-          `ধাপ ২: Warp-way হওয়ায় রো সংখ্যা = ${M} এবং কলাম সংখ্যা = 2×${M} = ${cols}। রিপিট ${cols}×${M}।`,
-          `ধাপ ৩: ১টা পর ১টা কলাম বসাও (1, a, 2, b, ...): ${Object.values(xLabels).join(' ')}।`
+          `ধাপ ১: Base A (${f1Label})-এর রিপিট ${p1.length} ও Base B (${f2Label})-এর রিপিট ${p2.length}। দুটো ডিজাইন একই সাথে শেষ হয়ে পুনরায় একসাথে শুরু হওয়ার জন্য লসাগু (LCM) নেওয়া হয়—এখানে LCM(${p1.length}, ${p2.length}) = ${M}।`,
+          `ধাপ ২: Warp-way হওয়ায় রো সংখ্যা = ${M} এবং কলাম সংখ্যা = 2×${M} = ${cols}। তাই মোট রিপিট ${cols}×${M}।`,
+          `ধাপ ৩: Base A-এর কলামগুলো (1..${p1.length}) ও Base B-এর কলামগুলো (a..${letters[p2.length - 1]}) ১টা পর ১টা বসাও: ${Object.values(xLabels).join(' ')}।`
         ]
       };
     }
@@ -870,6 +898,8 @@
           grid[i * 2 + 1][c] = g2[r2][c % p2.length];
         }
       }
+      const f1Label = p1.tops.map((u, i) => `${u}/${p1.bottoms[i]}`).join(' ');
+      const f2Label = p2.tops.map((u, i) => `${u}/${p2.bottoms[i]}`).join(' ');
       return {
         cols: M,
         rows,
@@ -877,16 +907,28 @@
         axisMode: 'normal',
         customYLabels: yLabels,
         baseDesigns: [
-          { label: `Base A (${p1.length}×${p1.length})`, cols: p1.length, rows: p1.length, grid: g1 },
-          { label: `Base B (${p2.length}×${p2.length})`, cols: p2.length, rows: p2.length, grid: g2 }
+          {
+            label: `Base A: ${f1Label} (${p1.length}×${p1.length})`,
+            cols: p1.length,
+            rows: p1.length,
+            grid: g1,
+            rowLabels: Array.from({ length: p1.length }, (_, i) => String(i + 1))
+          },
+          {
+            label: `Base B: ${f2Label} (${p2.length}×${p2.length})`,
+            cols: p2.length,
+            rows: p2.length,
+            grid: g2,
+            rowLabels: Array.from({ length: p2.length }, (_, i) => letters[i] || `b${i + 1}`)
+          }
         ],
-        title: `Combined Weft (${p1.tops[0]}/${p1.bottoms[0]} & ${p2.tops[0]}/${p2.bottoms[0]})`,
-        formulaInfo: { tops: `${p1.tops[0]}/${p1.bottoms[0]}`, bottoms: `${p2.tops[0]}/${p2.bottoms[0]}`, suffix: `${d} (LCM=${M})` },
+        title: `Combined Weft (${f1Label} & ${f2Label})`,
+        formulaInfo: { tops: f1Label, bottoms: f2Label, suffix: `(LCM=${M})` },
         steps: [
           `⚠️ শর্ত (Criteria): Combined Twill (Weft-way)-এ দুটি ফর্মুলা লাগে; কলাম = LCM এবং রো = ২×LCM।`,
-          `ধাপ ১: দুটি বেস টুইলের রিপিট ${p1.length} ও ${p2.length}। এদের লসাগু (LCM) = ${M}।`,
-          `ধাপ ২: Weft-way হওয়ায় কলাম সংখ্যা = ${M} এবং রো সংখ্যা = 2×${M} = ${rows}। রিপিট ${M}×${rows}।`,
-          `ধাপ ৩: নিচ থেকে ১টা পর ১টা রো বসাও: ${Object.values(yLabels).join(' ')}।`
+          `ধাপ ১: Base A (${f1Label})-এর রিপিট ${p1.length} ও Base B (${f2Label})-এর রিপিট ${p2.length}। দুটো ডিজাইন একই সাথে শেষ হয়ে পুনরায় একসাথে শুরু হওয়ার জন্য লসাগু (LCM) নেওয়া হয়—এখানে LCM(${p1.length}, ${p2.length}) = ${M}।`,
+          `ধাপ ২: Weft-way হওয়ায় কলাম সংখ্যা = ${M} এবং রো সংখ্যা = 2×${M} = ${rows}। তাই মোট রিপিট ${M}×${rows}।`,
+          `ধাপ ৩: Base A-এর রো-গুলো (1..${p1.length}) ও Base B-এর রো-গুলো (a..${letters[p2.length - 1]}) নিচ থেকে ১টা পর ১টা বসাও: ${Object.values(yLabels).join(' ')}।`
         ]
       };
     }

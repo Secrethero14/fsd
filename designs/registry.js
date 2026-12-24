@@ -91,13 +91,28 @@
     return fallback || 'Z';
   };
 
-  // Build stacked fraction HTML from { tops, bottoms, suffix }
+  // Build stacked (or staggered diagonal for multiple twill) fraction HTML from { tops, bottoms, suffix }
   H.formatFractionHTML = function (info) {
     if (!info) return '';
+    const isMulti = Array.isArray(info.tops) && Array.isArray(info.bottoms) &&
+      info.tops.length > 1 && info.tops.length === info.bottoms.length;
+    const rawSuffix = info.suffix ? String(info.suffix).replace(/(^|\s)[ZS](?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim() : '';
+    const suffix = rawSuffix ? `<span class="frac-suffix">${rawSuffix}</span>` : '';
+    const prefix = info.prefix ? `<span class="frac-prefix">${info.prefix}</span>` : '';
+
+    if (isMulti) {
+      const len = info.tops.length;
+      const topCells = [];
+      const botCells = [];
+      for (let i = 0; i < len; i++) {
+        topCells.push(`<span class="frac-num" style="grid-row:1;grid-column:${i * 2 + 1};">${info.tops[i]}</span>`);
+        botCells.push(`<span class="frac-num" style="grid-row:3;grid-column:${i * 2 + 2};">${info.bottoms[i]}</span>`);
+      }
+      return `${prefix}<span class="weave-frac is-staggered" style="grid-template-columns:repeat(${len * 2}, auto);">${topCells.join('')}<span class="frac-bar" style="grid-row:2;"></span>${botCells.join('')}</span>${suffix}`;
+    }
+
     const topStr = Array.isArray(info.tops) ? info.tops.join(' ') : String(info.tops ?? '');
     const botStr = Array.isArray(info.bottoms) ? info.bottoms.join(' ') : String(info.bottoms ?? '');
-    const suffix = info.suffix ? `<span class="frac-suffix">${info.suffix}</span>` : '';
-    const prefix = info.prefix ? `<span class="frac-prefix">${info.prefix}</span>` : '';
     if (!topStr && !botStr) return `${prefix}${suffix}`;
     return `${prefix}<span class="weave-frac"><span class="frac-top">${topStr}</span><span class="frac-bot">${botStr}</span></span>${suffix}`;
   };

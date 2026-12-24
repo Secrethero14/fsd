@@ -1534,7 +1534,7 @@ modeToggleBtn.addEventListener('click', () => {
     renderChecklist();
     stepsTextarea.classList.add('hidden');
     stepsChecklist.classList.add('active');
-    modeToggleBtn.textContent = 'এডিট';
+    modeToggleBtn.textContent = 'টেক্সট';
   } else {
     stepsChecklist.classList.remove('active');
     stepsTextarea.classList.remove('hidden');
@@ -1616,6 +1616,7 @@ resetStepsBtn.addEventListener('click', () => {
   }
   setStepsEditing(false);
   syncStepsMetaUI();
+  if (state.checklistMode) renderChecklist();
   showToast('ডিফল্ট স্টেপসে ফিরে গেছে');
 });
 
@@ -1628,6 +1629,7 @@ window.FSD_APPLY_DESIGN_STEPS = function (designId, autoText) {
   try { localStorage.setItem(SAVED_STEPS_KEY, textToShow); } catch (_) {}
   setStepsEditing(false);
   syncStepsMetaUI();
+  if (state.checklistMode) renderChecklist();
 };
 
 stepsTextarea.value = localStorage.getItem(SAVED_STEPS_KEY) || '';
@@ -1956,18 +1958,34 @@ function saveAndApplyNavTools() {
 toggleCellBorderSwitch.addEventListener('change', saveAndApplyNavTools);
 toggleFreePenSwitch.addEventListener('change', saveAndApplyNavTools);
 
-// Base / Rough Grids (Base A & Base B)
+// Base Helper Grids (Base A & Base B)
 const baseState = {
-  A: { cols: 4, rows: 4, grid: createEmptyGrid(4, 4) },
-  B: { cols: 4, rows: 4, grid: createEmptyGrid(4, 4) }
+  A: { cols: 4, rows: 4, grid: createEmptyGrid(4, 4), colLabels: null, rowLabels: null },
+  B: { cols: 4, rows: 4, grid: createEmptyGrid(4, 4), colLabels: null, rowLabels: null }
 };
 
 function renderBaseGrid(key) {
   const b = baseState[key];
-  const el = document.getElementById(key === 'A' ? 'baseAGridEl' : 'baseBGridEl');
-  el.style.gridTemplateColumns = `repeat(${b.cols}, 24px)`;
-  el.style.gridTemplateRows = `repeat(${b.rows}, 24px)`;
-  el.innerHTML = '';
+  const host = document.getElementById(key === 'A' ? 'baseAGridEl' : 'baseBGridEl');
+  host.className = 'base-mini-wrap';
+  host.style.gridTemplateColumns = '';
+  host.style.gridTemplateRows = '';
+  host.innerHTML = '';
+
+  const yAxis = document.createElement('div');
+  yAxis.className = 'base-y-axis';
+  yAxis.style.gridTemplateRows = `repeat(${b.rows}, 24px)`;
+  for (let r = b.rows - 1; r >= 0; r--) {
+    const lbl = document.createElement('span');
+    lbl.className = 'base-axis-num';
+    lbl.textContent = (b.rowLabels && b.rowLabels[r] != null) ? b.rowLabels[r] : String(r + 1);
+    yAxis.appendChild(lbl);
+  }
+
+  const gridEl = document.createElement('div');
+  gridEl.className = 'base-mini-grid';
+  gridEl.style.gridTemplateColumns = `repeat(${b.cols}, 24px)`;
+  gridEl.style.gridTemplateRows = `repeat(${b.rows}, 24px)`;
   for (let r = b.rows - 1; r >= 0; r--) {
     for (let c = 0; c < b.cols; c++) {
       const cell = document.createElement('div');
@@ -1977,9 +1995,28 @@ function renderBaseGrid(key) {
         b.grid[r][c] = b.grid[r][c] ? null : 'ink';
         cell.textContent = b.grid[r][c] ? '×' : '';
       });
-      el.appendChild(cell);
+      gridEl.appendChild(cell);
     }
   }
+
+  const corner = document.createElement('span');
+  corner.className = 'base-corner';
+  corner.textContent = '#';
+
+  const xAxis = document.createElement('div');
+  xAxis.className = 'base-x-axis';
+  xAxis.style.gridTemplateColumns = `repeat(${b.cols}, 24px)`;
+  for (let c = 0; c < b.cols; c++) {
+    const lbl = document.createElement('span');
+    lbl.className = 'base-axis-num';
+    lbl.textContent = (b.colLabels && b.colLabels[c] != null) ? b.colLabels[c] : String(c + 1);
+    xAxis.appendChild(lbl);
+  }
+
+  host.appendChild(yAxis);
+  host.appendChild(gridEl);
+  host.appendChild(corner);
+  host.appendChild(xAxis);
 }
 
 function bindBaseControls(key, inputId, clearBtnId) {
@@ -2019,18 +2056,25 @@ function bindBaseControls(key, inputId, clearBtnId) {
   });
 }
 
-window.FSD_LOAD_BASE_DESIGNS = function (baseDesigns, showBothManual) {
+window.FSD_LOAD_BASE_DESIGNS = function (baseDesigns, showBothManual, panelTitle) {
   const panel = document.getElementById('baseGridsPanel');
+  const titleEl = document.getElementById('basePanelTitle');
   const cardA = document.getElementById('baseACard');
   const cardB = document.getElementById('baseBCard');
   const labelA = document.getElementById('baseALabel');
   const labelB = document.getElementById('baseBLabel');
-  const mergeBtn = document.getElementById('mergeInterleaveBtn');
 
   if (Array.isArray(baseDesigns) && baseDesigns.length > 0) {
     panel.classList.add('open');
+    if (titleEl) titleEl.textContent = panelTitle || '';
     const a = baseDesigns[0];
-    baseState.A = { cols: a.cols, rows: a.rows, grid: cloneGrid(a.grid) };
+    baseState.A = {
+      cols: a.cols,
+      rows: a.rows,
+      grid: cloneGrid(a.grid),
+      colLabels: Array.isArray(a.colLabels) ? [...a.colLabels] : null,
+      rowLabels: Array.isArray(a.rowLabels) ? [...a.rowLabels] : null
+    };
     document.getElementById('baseARepeat').value = `${a.cols}×${a.rows}`;
     labelA.textContent = a.label || 'Base Design A';
     cardA.style.display = 'flex';
@@ -2038,86 +2082,39 @@ window.FSD_LOAD_BASE_DESIGNS = function (baseDesigns, showBothManual) {
 
     if (baseDesigns.length >= 2) {
       const b = baseDesigns[1];
-      baseState.B = { cols: b.cols, rows: b.rows, grid: cloneGrid(b.grid) };
+      baseState.B = {
+        cols: b.cols,
+        rows: b.rows,
+        grid: cloneGrid(b.grid),
+        colLabels: Array.isArray(b.colLabels) ? [...b.colLabels] : null,
+        rowLabels: Array.isArray(b.rowLabels) ? [...b.rowLabels] : null
+      };
       document.getElementById('baseBRepeat').value = `${b.cols}×${b.rows}`;
       labelB.textContent = b.label || 'Base Design B';
       cardB.style.display = 'flex';
-      mergeBtn.style.display = 'inline-flex';
       renderBaseGrid('B');
     } else {
       cardB.style.display = 'none';
-      mergeBtn.style.display = 'none';
     }
   } else if (showBothManual) {
     panel.classList.add('open');
+    if (titleEl) titleEl.textContent = panelTitle || '';
     cardA.style.display = 'flex';
     cardB.style.display = 'flex';
-    mergeBtn.style.display = 'inline-flex';
     labelA.textContent = 'Base Design A';
     labelB.textContent = 'Base Design B';
   } else {
     panel.classList.remove('open');
+    if (titleEl) titleEl.textContent = '';
     cardA.style.display = 'flex';
     cardB.style.display = 'flex';
-    mergeBtn.style.display = 'inline-flex';
   }
 };
-
-document.getElementById('clearMainOnlyBtn').addEventListener('click', () => {
-  state.grid = createEmptyGrid(state.rows, state.cols);
-  state.borderGrid = createEmptyGrid(state.rows, state.cols);
-  state.strokes = [];
-  pushHistory();
-  renderGrid();
-  showToast('বেস বক্স রেখে মেইন গ্রিড ফাঁকা করা হয়েছে — এখন ম্যানুয়ালি আঁকুন');
-});
 
 bindBaseControls('A', 'baseARepeat', 'baseAClearBtn');
 bindBaseControls('B', 'baseBRepeat', 'baseBClearBtn');
 renderBaseGrid('A');
 renderBaseGrid('B');
-
-document.getElementById('copyAToMainBtn').addEventListener('click', () => {
-  const A = baseState.A;
-  resizeGrid(A.cols, A.rows);
-  for (let r = 0; r < A.rows; r++) {
-    for (let c = 0; c < A.cols; c++) {
-      state.grid[r][c] = A.grid[r][c];
-    }
-  }
-  pushHistory();
-  renderGrid();
-  showToast('Base A মেইন গ্রিডে কপি হয়েছে');
-});
-
-document.getElementById('mergeInterleaveBtn').addEventListener('click', () => {
-  const A = baseState.A;
-  const B = baseState.B;
-  const totalCols = A.cols + B.cols;
-  const totalRows = Math.max(A.rows, B.rows);
-  resizeGrid(totalCols, totalRows);
-  state.grid = createEmptyGrid(totalRows, totalCols);
-
-  let outC = 0;
-  const maxC = Math.max(A.cols, B.cols);
-  for (let c = 0; c < maxC; c++) {
-    if (c < A.cols) {
-      for (let r = 0; r < totalRows; r++) {
-        state.grid[r][outC] = A.grid[r % A.rows][c];
-      }
-      outC++;
-    }
-    if (c < B.cols) {
-      for (let r = 0; r < totalRows; r++) {
-        state.grid[r][outC] = B.grid[r % B.rows][c];
-      }
-      outC++;
-    }
-  }
-  pushHistory();
-  renderGrid();
-  showToast('Base A ও Base B কম্বাইন (1 পর 1) হয়েছে');
-});
 
 [historyToggleBtn, stepsToggleBtn].forEach(b => b.addEventListener('click', () => { leftNavDrawer.classList.remove('open'); navMenuBtn.classList.remove('is-active'); }));
 navMenuBtn.addEventListener('click', () => {
@@ -2227,6 +2224,7 @@ window.addEventListener('resize', renderGrid);
     try {
       localStorage.setItem(KEY, JSON.stringify({
         cols: state.cols, rows: state.rows, axisMode: state.axisMode,
+        designId: el('axisModeSelect').value || '',
         customXLabels: state.customXLabels, customYLabels: state.customYLabels,
         grid: state.grid, borderGrid: state.borderGrid, strokes: state.strokes,
         title: el('designTitle').value
@@ -2286,49 +2284,37 @@ window.addEventListener('resize', renderGrid);
 
   function updateMoveOptions(design) {
     const moveInp = el('moveInput');
-    const moveList = el('validMovesList');
-    const hint = el('validMovesHint');
+    const moveLbl = el('moveLabel');
     if (!design || !design.showMove) {
       moveInp.hidden = true;
-      hint.hidden = true;
+      if (moveLbl) moveLbl.hidden = true;
       return;
     }
     const p = H.parseFormula ? H.parseFormula(el('formulaInput').value.trim() || design.defaultFormula || '') : null;
     const n = p ? p.length : 5;
     const valid = H.getValidMoveNumbers ? H.getValidMoveNumbers(n) : [];
-    moveList.innerHTML = '';
-    valid.forEach(m => {
-      const opt = document.createElement('option');
-      opt.value = String(m);
-      moveList.appendChild(opt);
-    });
-    if (valid.length === 0) {
-      hint.textContent = `(${n}×${n}: কোনো ভ্যালিড Move No. নেই)`;
-    } else {
-      hint.textContent = `ভ্যালিড m: ${valid.join(', ')}`;
+    if (valid.length > 0) {
       const parsedFromText = H.parseMoveSpec ? H.parseMoveSpec(el('formulaInput').value) : null;
       if (parsedFromText && !moveInp.value.trim()) moveInp.value = String(parsedFromText);
       else if (!moveInp.value.trim()) moveInp.value = String(valid[0]);
     }
     moveInp.hidden = false;
-    hint.hidden = false;
+    if (moveLbl) moveLbl.hidden = false;
   }
 
   function syncContextualInputs(design, fillDefault) {
     if (!design) {
-      el('twillDirSelect').hidden = true;
       el('formula2Input').hidden = true;
       el('orderInput').hidden = true;
       el('moveInput').hidden = true;
-      el('validMovesHint').hidden = true;
+      if (el('moveLabel')) el('moveLabel').hidden = true;
       return;
     }
     el('formulaInput').placeholder = design.placeholder || 'যেমন: 2/2';
-    el('twillDirSelect').hidden = !design.showDir;
     el('formula2Input').hidden = !design.showSecondFormula;
     if (design.showSecondFormula) {
       el('formula2Input').placeholder = design.secondPlaceholder || '২য় ফর্মুলা';
-      if (fillDefault && design.defaultSecondFormula) {
+      if ((fillDefault || !el('formula2Input').value.trim()) && design.defaultSecondFormula) {
         el('formula2Input').value = design.defaultSecondFormula;
       }
     }
@@ -2379,7 +2365,7 @@ window.addEventListener('resize', renderGrid);
     const res = design.generate({
       formulaText: text,
       formula2Text: el('formula2Input').value.trim(),
-      dir: el('twillDirSelect').value || 'Z',
+      dir: 'Z',
       moveNo: moveVal,
       orderText: el('orderInput').value.trim(),
       cols: state.cols,
@@ -2418,7 +2404,7 @@ window.addEventListener('resize', renderGrid);
 
     // Load 1 or 2 base helper boxes automatically for multi-step designs
     if (typeof window.FSD_LOAD_BASE_DESIGNS === 'function') {
-      window.FSD_LOAD_BASE_DESIGNS(res.baseDesigns || null, false);
+      window.FSD_LOAD_BASE_DESIGNS(res.baseDesigns || null, false, design.name);
     }
 
     // Apply steps (keeps user's own custom device steps if saved for this design!)
@@ -2448,7 +2434,6 @@ window.addEventListener('resize', renderGrid);
   el('formula2Input').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); applyDesign({ customSize: false }); el('formula2Input').blur(); }
   });
-  el('twillDirSelect').addEventListener('change', () => applyDesign({ customSize: false }));
   el('moveInput').addEventListener('change', () => applyDesign({ customSize: false }));
   el('moveInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); applyDesign({ customSize: false }); el('moveInput').blur(); }
@@ -2460,10 +2445,11 @@ window.addEventListener('resize', renderGrid);
 
   el('axisModeSelect').addEventListener('change', () => {
     const design = getSelectedDesign();
+    try { localStorage.setItem(DKEY, el('axisModeSelect').value || ''); } catch (_) {}
     const isPractice = el('practiceSwitch').checked;
     syncContextualInputs(design, !isPractice);
     if (!design) {
-      if (typeof window.FSD_LOAD_BASE_DESIGNS === 'function') window.FSD_LOAD_BASE_DESIGNS(null, false);
+      if (typeof window.FSD_LOAD_BASE_DESIGNS === 'function') window.FSD_LOAD_BASE_DESIGNS(null, false, '');
       return;
     }
     if (!isPractice) {
@@ -2473,9 +2459,9 @@ window.addEventListener('resize', renderGrid);
       const preview = design.generate({ formulaText: design.defaultFormula || '', dir: 'Z' });
       if (preview && !preview.error) {
         if (typeof window.FSD_LOAD_BASE_DESIGNS === 'function' && preview.baseDesigns) {
-          window.FSD_LOAD_BASE_DESIGNS(preview.baseDesigns, false);
+          window.FSD_LOAD_BASE_DESIGNS(preview.baseDesigns, false, design.name);
         } else if (typeof window.FSD_LOAD_BASE_DESIGNS === 'function') {
-          window.FSD_LOAD_BASE_DESIGNS(null, false);
+          window.FSD_LOAD_BASE_DESIGNS(null, false, '');
         }
         if (Array.isArray(preview.steps) && typeof window.FSD_APPLY_DESIGN_STEPS === 'function') {
           window.FSD_APPLY_DESIGN_STEPS(design.id, `${design.name}\n\n` + preview.steps.join('\n'));
@@ -2505,14 +2491,59 @@ window.addEventListener('resize', renderGrid);
   el('practiceSwitch').addEventListener('change', e => setPractice(e.target.checked));
 
   try {
-    // Default dropdown to "Tap to select" (nothing pre-selected)
-    el('axisModeSelect').value = '';
+    // Restore previously selected design across reloads; show "Tap to select" only on first visit
+    let savedDesignId = localStorage.getItem(DKEY) || '';
+    if (!savedDesignId) {
+      try {
+        const auto = JSON.parse(localStorage.getItem('fsd_autosave_v1') || 'null');
+        if (auto && auto.designId) savedDesignId = auto.designId;
+      } catch (_) {}
+    }
+    const sel = el('axisModeSelect');
+    const validOpt = savedDesignId && Array.from(sel.options).some(o => o.value === savedDesignId);
+    sel.value = validOpt ? savedDesignId : '';
+    const pickText = document.querySelector('.design-pick-text');
+    if (pickText) {
+      const opt = sel.options[sel.selectedIndex];
+      pickText.textContent = (opt && opt.value) ? opt.text.trim() : 'Tap to select';
+    }
+
     formula = localStorage.getItem(FKEY) || '';
     el('formulaInput').value = formula;
-    syncContextualInputs(null, false);
+
+    const restoredDesign = getSelectedDesign();
+    syncContextualInputs(restoredDesign, false);
+
     if (localStorage.getItem(KEY) === '0') {
       el('practiceSwitch').checked = false;
-      setPractice(false);
+      document.body.classList.add('view-only');
+      el('formulaRow').hidden = false;
+    }
+
+    if (restoredDesign && typeof restoredDesign.generate === 'function') {
+      const text = el('formulaInput').value.trim() || restoredDesign.defaultFormula || '';
+      const rawMove = el('moveInput').value.trim();
+      const preview = restoredDesign.generate({
+        formulaText: text,
+        formula2Text: el('formula2Input').value.trim(),
+        dir: 'Z',
+        moveNo: rawMove === '' ? null : parseInt(H.bnToEnDigits(rawMove), 10),
+        orderText: el('orderInput').value.trim(),
+        cols: state.cols,
+        rows: state.rows,
+        customSize: false
+      });
+      if (preview && !preview.error) {
+        if (preview.formulaInfo && H.formatFractionHTML) {
+          el('formulaFraction').innerHTML = H.formatFractionHTML(preview.formulaInfo);
+        }
+        if (typeof window.FSD_LOAD_BASE_DESIGNS === 'function') {
+          window.FSD_LOAD_BASE_DESIGNS(preview.baseDesigns || null, false, restoredDesign.name);
+        }
+        if (Array.isArray(preview.steps) && preview.steps.length > 0 && typeof window.FSD_APPLY_DESIGN_STEPS === 'function') {
+          window.FSD_APPLY_DESIGN_STEPS(restoredDesign.id, `${preview.title || restoredDesign.name}\n\n` + preview.steps.join('\n'));
+        }
+      }
     }
   } catch (_) {}
 })();

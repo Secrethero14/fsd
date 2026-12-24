@@ -55,13 +55,8 @@
         <label class="label-text" for="formulaInput">ফর্মুলা</label>
         <input type="text" id="formulaInput" inputmode="text" enterkeyhint="done" placeholder="যেমন 2/2 বা 3/1" aria-label="Formula" autocomplete="off" />
         <input type="text" id="formula2Input" inputmode="text" enterkeyhint="done" placeholder="২য় ফর্মুলা (যেমন 3/1)" aria-label="Second Formula" autocomplete="off" hidden style="width: 118px;" />
-        <select id="twillDirSelect" aria-label="Twill Direction" hidden style="width: 58px;">
-          <option value="Z">Z</option>
-          <option value="S">S</option>
-        </select>
-        <input type="number" id="moveInput" list="validMovesList" inputmode="numeric" enterkeyhint="done" placeholder="Move" aria-label="Move Number" title="নিজে Move Number লিখুন বা সাজেশন থেকে বেছে নিন" hidden style="width: 72px; text-align: center;" />
-        <datalist id="validMovesList"></datalist>
-        <span id="validMovesHint" class="valid-moves-hint" hidden></span>
+        <label class="label-text" id="moveLabel" for="moveInput" hidden>Move No.</label>
+        <input type="number" id="moveInput" inputmode="numeric" enterkeyhint="done" placeholder="Move No." aria-label="Move Number" title="Move Number লিখুন" hidden style="width: 82px; text-align: center;" />
         <input type="text" id="orderInput" inputmode="text" enterkeyhint="done" placeholder="অর্ডার: 1 4 3 2" aria-label="Thread Order" autocomplete="off" hidden style="width: 120px;" />
         <span id="formulaFraction" class="formula-fraction-box" aria-live="polite"></span>
         <button type="button" class="primary" id="generateDesignBtn" style="padding: 5px 10px;">তৈরি</button>
@@ -160,14 +155,7 @@
   <section class="base-grids-panel" id="baseGridsPanel" aria-label="Base Helper Designs">
     <div class="toolbar-row">
       <div class="group">
-        <span class="label-text" style="color: var(--text);" id="basePanelTitle">বেস / রাফ ডিজাইন বক্স</span>
-      </div>
-      <div class="group">
-        <button id="mergeInterleaveBtn" title="Base A এবং Base B-এর কলামগুলো ১টা পর ১টা (A1, B1, A2, B2...) মেইন গ্রিডে কম্বাইন করুন">
-          A + B কম্বাইন
-        </button>
-        <button id="copyAToMainBtn" title="Base A মেইন গ্রিডে কপি করুন">A → মেইন</button>
-        <button id="clearMainOnlyBtn" title="বেস বক্স রেখে মেইন গ্রিড ফাঁকা করুন (ম্যানুয়াল প্র্যাকটিসের জন্য)">ফাইনাল ফাঁকা (ম্যানুয়াল)</button>
+        <span class="label-text" style="color: var(--text);" id="basePanelTitle"></span>
       </div>
     </div>
     <div class="base-grids-row">

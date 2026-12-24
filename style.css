@@ -712,6 +712,43 @@ body.dark .cell.mark-red { color: #f87171; }
   gap: 8px;
 }
 
+.base-mini-wrap {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 2px;
+}
+
+.base-y-axis {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-width: 18px;
+}
+
+.base-x-axis {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-height: 18px;
+}
+
+.base-corner {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+.base-axis-num {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
 .base-mini-grid {
   display: grid;
   border-top: 1.5px solid var(--grid-outer);
@@ -1249,6 +1286,32 @@ body.view-only:not(:has(#toggleCellBorderSwitch:checked)) .mode-bar { display: n
   align-items: center;
   line-height: 1.08;
   font-variant-numeric: tabular-nums;
+}
+
+.weave-frac.is-staggered {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+  column-gap: 2px;
+  row-gap: 0;
+  line-height: 1.05;
+  padding: 0 2px;
+}
+
+.weave-frac.is-staggered .frac-bar {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  margin: 1px 0;
+}
+
+.weave-frac.is-staggered .frac-num {
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 9px;
+  text-align: center;
+  padding: 0 1px;
 }
 
 .frac-top {
