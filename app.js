@@ -372,6 +372,12 @@ axisModeSelect.addEventListener('change', () => {
   state.axisMode = def ? (def.axisMode || 'normal') : axisModeSelect.value;
   autoDiamondBtn.style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
   autoDiaperBtn.style.display = state.axisMode === 'diaper' ? 'inline-flex' : 'none';
+  if (axisModeSelect.value && typeof window.FSD_LOG_EVENT === 'function') {
+    window.FSD_LOG_EVENT('select_design', {
+      design_id: axisModeSelect.value,
+      design_name: def ? def.name : axisModeSelect.value
+    });
+  }
   renderGrid();
 });
 
@@ -1242,6 +1248,12 @@ function renderThreeBoxSVG(mode) {
 function openPlanModal(mode) {
   state.currentPlanModal = mode;
   planModalBody.innerHTML = '';
+  if (typeof window.FSD_LOG_EVENT === 'function') {
+    window.FSD_LOG_EVENT('open_plan', {
+      plan_mode: mode,
+      repeat_size: `${state.cols}x${state.rows}`
+    });
+  }
 
   if (mode === 'draft') {
     planModalTitle.textContent = 'Drafting Plan';
@@ -2418,6 +2430,12 @@ window.addEventListener('resize', renderGrid);
     pushHistory();
     renderGrid();
     el('fitBtn').click();
+    if (typeof window.FSD_LOG_EVENT === 'function') {
+      window.FSD_LOG_EVENT('generate_design', {
+        design_id: design.id,
+        repeat_size: `${res.cols}x${res.rows}`
+      });
+    }
   }
 
   el('generateDesignBtn').addEventListener('click', () => applyDesign({ customSize: false }));
