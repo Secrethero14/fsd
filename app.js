@@ -2169,7 +2169,7 @@ window.addEventListener('resize', renderGrid);
   $('repeatInput').addEventListener('keydown', e => { if (e.key === 'Enter') setTimeout(fit); });
 
   // বাইরে চাপলে বা ফোনের ব্যাক বাটনে বন্ধ
-  const panels = [['leftNavDrawer','closeLeftNavBtn'], ['historyDrawer','closeHistoryBtn'], ['stepsDrawer','closeStepsBtn'], ['planModalBackdrop','closePlanModalBtn']];
+  const panels = [['leftNavDrawer','closeLeftNavBtn'], ['historyDrawer','closeHistoryBtn'], ['stepsDrawer','closeStepsBtn'], ['planModalBackdrop','closePlanModalBtn'], ['designPickerModal','closeDesignPickerBtn']];
   const isOpen = ([id]) => $(id).classList.contains('open');
   let pushed = false;
   function sync() {
@@ -2224,14 +2224,120 @@ window.addEventListener('resize', renderGrid);
 
 (() => {
   const sel = document.getElementById('axisModeSelect');
+  const btn = document.getElementById('designPickBtn');
   const text = document.querySelector('.design-pick-text');
+  const modal = document.getElementById('designPickerModal');
+  const listEl = document.getElementById('designPickerList');
+  const closeBtn = document.getElementById('closeDesignPickerBtn');
+
   const sync = () => {
     const opt = sel.options[sel.selectedIndex];
     text.textContent = (opt && opt.value) ? opt.text.trim() : 'Tap to select';
   };
+
+  function buildPickerList() {
+    listEl.innerHTML = '';
+    const current = sel.value;
+    Array.from(sel.children).forEach(node => {
+      if (node.tagName === 'OPTGROUP') {
+        const g = document.createElement('div');
+        g.className = 'design-picker-group';
+        g.textContent = node.label;
+        listEl.appendChild(g);
+        Array.from(node.children).forEach(opt => addOptButton(opt, current));
+      } else if (node.tagName === 'OPTION' && node.value) {
+        addOptButton(node, current);
+      }
+    });
+  }
+
+  function addOptButton(opt, current) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'design-picker-opt' + (opt.value === current ? ' is-selected' : '');
+    b.setAttribute('role', 'option');
+    b.setAttribute('aria-selected', opt.value === current ? 'true' : 'false');
+    const lbl = document.createElement('span');
+    lbl.textContent = opt.text.trim();
+    b.appendChild(lbl);
+    if (opt.value === current) {
+      const check = document.createElement('span');
+      check.textContent = '✓';
+      check.setAttribute('aria-hidden', 'true');
+      b.appendChild(check);
+    }
+    b.addEventListener('click', () => {
+      const changed = sel.value !== opt.value;
+      sel.value = opt.value;
+      sync();
+      closePicker();
+      if (changed) sel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    listEl.appendChild(b);
+  }
+
+  function openPicker() {
+    buildPickerList();
+    modal.hidden = false;
+    modal.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    // Always open scrolled right to the top so selected item does not jump to top!
+    listEl.scrollTop = 0;
+  }
+
+  function closePicker() {
+    modal.classList.remove('open');
+    modal.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+  }
+
+  btn.addEventListener('click', openPicker);
+  closeBtn.addEventListener('click', closePicker);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closePicker();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) closePicker();
+  });
+
   sel.addEventListener('change', sync);
   document.addEventListener('click', () => setTimeout(sync));
   sync();
+})();
+
+// PWA Install App Card in Menu
+(() => {
+  const installBtn = document.getElementById('installAppBtn');
+  if (!installBtn) return;
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    showToast('অ্যাপটি সফলভাবে ইনস্টল হয়েছে!');
+  });
+
+  installBtn.addEventListener('click', async () => {
+    const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+    if (isStandalone) {
+      showToast('অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে');
+      return;
+    }
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      try {
+        await deferredPrompt.userChoice;
+      } catch (_) {}
+      deferredPrompt = null;
+      return;
+    }
+    showToast('ব্রাউজার মেনু (⋮ / Share) থেকে "Install app" বা "Add to Home screen" চাপুন');
+  });
 })();
 
 (() => {
