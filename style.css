@@ -1283,11 +1283,14 @@ body .design-title-input:focus { border-color: #2563eb; outline: 2px solid #2563
 .info-page-ack-en { font-size: 13.5px; font-weight: 600; color: var(--muted); padding-top: 6px; border-top: 1px solid var(--border); }
 .nav-dev-section { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
 .nav-dev-heading { width: 100%; font-size: 13px; font-weight: 700; color: var(--text); padding-bottom: 5px; border-bottom: 1.5px solid var(--border); }
-.nav-dev-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--paper); color: var(--text); text-decoration: none; font-size: 12.5px; line-height: 1.4; transition: background-color 0.12s ease, border-color 0.12s ease; }
-.nav-dev-card:hover, .nav-dev-card:active { background: var(--btn-hover); border-color: var(--muted); }
+.nav-dev-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--paper); color: var(--text); text-decoration: none; font-size: 12.5px; line-height: 1.4; transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease; }
+.nav-dev-card:hover, .nav-dev-card:active { background: var(--btn-hover); border-color: #2563eb; }
+.nav-dev-card:active { transform: scale(0.99); }
 .nav-dev-text { min-width: 0; }
-.nav-msg-icon { flex: 0 0 auto; width: 18px; height: 18px; color: var(--muted); }
-.nav-dev-card:hover .nav-msg-icon { color: var(--text); }
+.nav-msg-badge { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: rgba(37, 99, 235, 0.12); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.3); }
+.nav-msg-icon { width: 16px; height: 16px; }
+body.dark .nav-msg-badge { background: rgba(96, 165, 250, 0.16); color: #60a5fa; border-color: rgba(96, 165, 250, 0.35); }
+.nav-dev-card:hover .nav-msg-badge { background: #2563eb; color: #ffffff; border-color: #2563eb; }
 .plan-footer { flex: 0 0 auto; display: flex; justify-content: center; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(128,128,128,.3); }
 .plan-footer button { width: 100%; max-width: 360px; min-height: 48px; justify-content: center; }
 #planModalBody { flex: 1 1 auto; min-height: 0; overflow: auto; }
