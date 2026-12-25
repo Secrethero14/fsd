@@ -2169,7 +2169,7 @@ window.addEventListener('resize', renderGrid);
   $('repeatInput').addEventListener('keydown', e => { if (e.key === 'Enter') setTimeout(fit); });
 
   // বাইরে চাপলে বা ফোনের ব্যাক বাটনে বন্ধ
-  const panels = [['leftNavDrawer','closeLeftNavBtn'], ['historyDrawer','closeHistoryBtn'], ['stepsDrawer','closeStepsBtn'], ['planModalBackdrop','closePlanModalBtn'], ['designPickerModal','closeDesignPickerBtn']];
+  const panels = [['leftNavDrawer','closeLeftNavBtn'], ['historyDrawer','closeHistoryBtn'], ['stepsDrawer','closeStepsBtn'], ['planModalBackdrop','closePlanModalBtn'], ['designPickerModal','closeDesignPickerBtn'], ['infoPageModal','closeInfoPageBtn']];
   const isOpen = ([id]) => $(id).classList.contains('open');
   let pushed = false;
   function sync() {
@@ -2305,19 +2305,18 @@ window.addEventListener('resize', renderGrid);
   sync();
 })();
 
-// PWA Install App Card in Menu
+// PWA Install App Card in Menu (uses early-captured beforeinstallprompt)
 (() => {
   const installBtn = document.getElementById('installAppBtn');
   if (!installBtn) return;
-  let deferredPrompt = null;
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
-    deferredPrompt = e;
+    window.__fsdInstallPrompt = e;
   });
 
   window.addEventListener('appinstalled', () => {
-    deferredPrompt = null;
+    window.__fsdInstallPrompt = null;
     showToast('অ্যাপটি সফলভাবে ইনস্টল হয়েছে!');
   });
 
@@ -2328,15 +2327,83 @@ window.addEventListener('resize', renderGrid);
       showToast('অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে');
       return;
     }
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
+    const promptEvt = window.__fsdInstallPrompt;
+    if (promptEvt && typeof promptEvt.prompt === 'function') {
+      window.__fsdInstallPrompt = null;
+      promptEvt.prompt();
       try {
-        await deferredPrompt.userChoice;
+        const res = await promptEvt.userChoice;
+        if (res && res.outcome === 'accepted') {
+          showToast('অ্যাপ ইনস্টল শুরু হয়েছে...');
+        }
       } catch (_) {}
-      deferredPrompt = null;
       return;
     }
-    showToast('ব্রাউজার মেনু (⋮ / Share) থেকে "Install app" বা "Add to Home screen" চাপুন');
+    showToast('এই ব্রাউজারে অটো-ইনস্টল প্রম্পট এখনো রেডি নয় (বা iOS-এ Share → Add to Home Screen চাপুন)');
+  });
+})();
+
+// Full-page User Guideline & Acknowledgement Views
+(() => {
+  const modal = document.getElementById('infoPageModal');
+  const titleEl = document.getElementById('infoPageTitle');
+  const bodyEl = document.getElementById('infoPageBody');
+  const closeBtn = document.getElementById('closeInfoPageBtn');
+  const guideBtn = document.getElementById('openGuidelineBtn');
+  const ackBtn = document.getElementById('openAckBtn');
+  if (!modal || !guideBtn || !ackBtn) return;
+
+  const PAGES = {
+    guide: {
+      title: 'User Guideline',
+      html: `
+        <div class="info-page-card">
+          <h3>সহজভাবে একটি ডিজাইন যেভাবে আঁকবেন</h3>
+          <p><strong>প্র্যাকটিস মোড কী?</strong> মেনুতে <strong>প্র্যাকটিস মোড</strong> চালু থাকলে আপনি নিজেই ঘরে ট্যাপ/ক্লিক করে × বসাবেন। আর বন্ধ করলে শুধু ফর্মুলা বা ডিজাইন সিলেক্ট করলেই ডিজাইন নিজেই তৈরি হয়ে যাবে।</p>
+          <ol class="info-guide-list">
+            <li><strong>রিপিট সাইজ ঠিক করুন:</strong> ওপরে <code>4×4</code>, <code>6×6</code>, <code>8×8</code> বাটনে চাপুন, অথবা <strong>এডিট</strong> চেপে নিজের মতো সাইজ (যেমন <code>10×8</code>) লিখে <strong>✓ ওকে</strong> দিন।</li>
+            <li><strong>ডিজাইনের ধরন নির্বাচন করুন:</strong> ড্রপডাউন থেকে প্রয়োজনীয় ডিজাইন বাছুন (যেমন Plain, Twill, Diamond, Diaper, Satin, Mock Leno ইত্যাদি)।</li>
+            <li><strong>স্টেপস দেখে আঁকুন:</strong> নিচের <strong>স্টেপস</strong> বাটনে চাপলে ডিজাইনের শর্ত (Criteria) ও ধাপগুলো দেখা যাবে। চাইলে <strong>এডিট</strong> চেপে নিজের মতো নোটও সেভ রাখতে পারবেন।</li>
+            <li><strong>× বসানো ও মোছা:</strong> মাউস বা পেনে ক্লিক-ড্র্যাগ করুন। মোবাইলে আঙুল দিয়ে ট্যাপ করলে × বসবে, আর সোয়াইপ করলে স্ক্রল হবে। একই ঘরে আবার চাপলে মুছে যাবে।</li>
+            <li><strong>অটো ফর্মুলা মোড:</strong> মেনু থেকে <strong>প্র্যাকটিস মোড</strong> বন্ধ করে ফর্মুলা (যেমন <code>2/2</code>, <code>3/1</code>, <code>3/2 1/1</code> বা <code>Move No.</code>) লিখে <strong>তৈরি</strong> চাপুন।</li>
+            <li><strong>ড্রাফটিং ও লিফটিং দেখুন:</strong> নিচের বাটন থেকে শুধু ড্রাফটিং, শুধু লিফটিং, অথবা তীরচিহ্নসহ ৩-বক্স প্ল্যান দেখে ছবি হিসেবে সেভ করতে পারবেন।</li>
+            <li><strong>সেভ ও হিস্ট্রি:</strong> আপনার বর্তমান কাজ নিজে থেকেই অটোসেভ থাকে। আলাদা করে জমা রাখতে মেনুর <strong>সেভ</strong> বাটন চাপুন—হিস্ট্রি কার্ডে ক্লিক করলেই আবার খুলে যাবে।</li>
+            <li><strong>শিক্ষক / ক্লাসের টুল (ঐচ্ছিক):</strong> মেনু থেকে <strong>সেল বর্ডার মার্ক</strong> বা <strong>ফ্রি পেন (Draw)</strong> চালু করে ক্লাসে ঘর হাইলাইট বা দাগ দিয়ে বোঝাতে পারবেন।</li>
+          </ol>
+        </div>`
+    },
+    ack: {
+      title: 'Acknowledgement',
+      html: `
+        <div class="info-page-card">
+          <h3>কৃতজ্ঞতা স্বীকার</h3>
+          <p>এই টুলে ব্যবহৃত ডিজাইনগুলো <strong>Akib ভাই (AE-44)</strong>, উনার নোট এবং <strong>সাইফুল স্যারের</strong> ক্লাস থেকে নেওয়া হয়েছে।</p>
+          <p>এই টুলে কোনো ভুল খুঁজে পেলে বা কোনো পরামর্শ থাকলে আমাদের জানাবেন—মেনুর <strong>Developer</strong> অংশে নাম বা মেসেজ আইকনে ক্লিক করে সরাসরি যোগাযোগ করতে পারেন।</p>
+          <p class="info-page-ack-en">More features will come in future versions.</p>
+        </div>`
+    }
+  };
+
+  function openInfo(key) {
+    const data = PAGES[key];
+    if (!data) return;
+    leftNavDrawer.classList.remove('open');
+    navMenuBtn.classList.remove('is-active');
+    titleEl.textContent = data.title;
+    bodyEl.innerHTML = data.html;
+    bodyEl.scrollTop = 0;
+    modal.classList.add('open');
+  }
+
+  function closeInfo() {
+    modal.classList.remove('open');
+  }
+
+  guideBtn.addEventListener('click', () => openInfo('guide'));
+  ackBtn.addEventListener('click', () => openInfo('ack'));
+  closeBtn.addEventListener('click', closeInfo);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeInfo();
   });
 })();
 

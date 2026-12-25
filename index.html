@@ -12,6 +12,13 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="stylesheet" href="style.css" />
+  <script>
+    window.__fsdInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__fsdInstallPrompt = e;
+    });
+  </script>
 </head>
 <body>
 
@@ -383,42 +390,21 @@
         <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
       </button>
 
-      <details class="nav-info-card">
-        <summary>
-          <span class="nav-action-left">
-            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
-            <span class="nav-toggle-title">User Guideline</span>
-          </span>
-          <svg class="icon nav-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-        </summary>
-        <div class="nav-info-body">
-          <p><strong>প্র্যাকটিস মোড:</strong> চালু থাকলে নিজে ঘরে ক্লিক/ট্যাপ করে × বসাতে পারবে। বন্ধ করলে ফর্মুলা দিলে ডিজাইন নিজেই তৈরি হয়ে যাবে।</p>
-          <ol class="nav-guide-list">
-            <li><strong>রিপিট সাইজ ঠিক করো:</strong> ওপরে <code>4×4</code>, <code>6×6</code>, <code>8×8</code> বাটনে চাপো অথবা <strong>এডিট</strong> চেপে নিজের মতো (যেমন <code>10×8</code>) লিখে <strong>✓ ওকে</strong> দাও।</li>
-            <li><strong>ডিজাইন বাছো:</strong> ড্রপডাউন থেকে ডিজাইনের ধরন নির্বাচন করো।</li>
-            <li><strong>স্টেপস দেখে আঁকো:</strong> নিচের <strong>স্টেপস</strong> বাটনে চাপলে শর্ত ও ধাপগুলো দেখতে পাবে (চাইলে নিজের মতো এডিটও করা যায়)।</li>
-            <li><strong>× বসাও ও মুছো:</strong> মাউস/পেনে ক্লিক-ড্র্যাগ করো। মোবাইলে ট্যাপ করলে × বসবে, সোয়াইপ করলে স্ক্রল হবে। একই ঘরে আবার চাপলে মুছে যাবে।</li>
-            <li><strong>অটো ফর্মুলা মোড:</strong> প্র্যাকটিস মোড বন্ধ করে ফর্মুলা (যেমন <code>2/2</code>, <code>3/1</code>, <code>3/2 1/1</code> বা <code>Move No.</code>) লিখে <strong>তৈরি</strong> চাপো।</li>
-            <li><strong>ড্রাফটিং ও লিফটিং:</strong> নিচের বাটন থেকে শুধু ড্রাফটিং, শুধু লিফটিং, অথবা তীরচিহ্নসহ ৩-বক্স প্ল্যান দেখে ছবি সেভ করতে পারবে।</li>
-            <li><strong>সেভ ও হিস্ট্রি:</strong> বর্তমান কাজ নিজে থেকেই অটোসেভ হয়। আলাদা করে জমা রাখতে মেনুর <strong>সেভ</strong> বাটন চাপো—হিস্ট্রি কার্ডে ক্লিক করলেই আবার খুলবে।</li>
-          </ol>
-        </div>
-      </details>
+      <button type="button" class="nav-action-card" id="openGuidelineBtn">
+        <span class="nav-action-left">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          <span class="nav-toggle-title">User Guideline</span>
+        </span>
+        <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
 
-      <details class="nav-info-card">
-        <summary>
-          <span class="nav-action-left">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/></svg>
-            <span class="nav-toggle-title">Acknowledgement</span>
-          </span>
-          <svg class="icon nav-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
-        </summary>
-        <div class="nav-info-body">
-          <p>এই টুলে ব্যবহৃত ডিজাইনগুলো <strong>Akib ভাই (AE-44)</strong>, উনার নোট এবং <strong>সাইফুল স্যারের</strong> ক্লাস থেকে নেওয়া হয়েছে।</p>
-          <p>কোনো ভুল খুঁজে পেলে বা কোনো পরামর্শ থাকলে আমাদের জানাবেন—নিচের <strong>Developer</strong> অংশে ক্লিক করে সরাসরি যোগাযোগ করতে পারেন।</p>
-          <p class="nav-ack-en">More features will come in future versions.</p>
-        </div>
-      </details>
+      <button type="button" class="nav-action-card" id="openAckBtn">
+        <span class="nav-action-left">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/></svg>
+          <span class="nav-toggle-title">Acknowledgement</span>
+        </span>
+        <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
 
       <div class="nav-dev-section">
         <div class="nav-dev-heading">Developer</div>
@@ -531,6 +517,24 @@
         </button>
       </div>
       <div class="design-picker-list" id="designPickerList" role="listbox"></div>
+    </div>
+  </div>
+
+  <!-- Full-Page View for User Guideline / Acknowledgement -->
+  <div class="modal-backdrop" id="infoPageModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="group">
+          <span class="modal-title" id="infoPageTitle">User Guideline</span>
+        </div>
+      </div>
+      <div class="modal-body info-page-body" id="infoPageBody"></div>
+      <div class="plan-footer">
+        <button type="button" class="primary" id="closeInfoPageBtn">
+          <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+          ফিরে যান
+        </button>
+      </div>
     </div>
   </div>
 
