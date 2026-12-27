@@ -1,6 +1,6 @@
 {
-  "name": "FSD Weave Studio",
-  "short_name": "FSD Studio",
+  "name": "FSD খাতা",
+  "short_name": "FSD খাতা",
   "description": "Fabric Structure & Design weave practice, formula generator, and auto Drafting/Lifting tool.",
   "start_url": "./",
   "scope": "./",
