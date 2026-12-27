@@ -1265,6 +1265,10 @@ body .design-title-input:focus { border-color: #2563eb; outline: 2px solid #2563
 .design-picker-backdrop[hidden] { display: none; }
 .design-picker-card { width: min(360px, 100%); max-height: 82vh; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden; }
 .design-picker-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.design-picker-search-wrap { flex: 0 0 auto; padding: 8px 10px 6px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.design-picker-search { width: 100%; box-sizing: border-box; height: 38px; padding: 0 12px; border: 1.5px solid var(--border); border-radius: 9px; background: var(--paper); color: var(--text); font: inherit; font-size: 13.5px; outline: none; }
+.design-picker-search:focus { border-color: var(--active-bg); }
+.design-picker-empty { text-align: center; font-size: 13px; color: var(--muted); padding: 20px 10px; }
 .design-picker-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
 .design-picker-group { font-size: 11px; font-weight: 700; color: var(--muted); padding: 10px 10px 4px; text-transform: none; letter-spacing: 0.2px; }
 .design-picker-group:first-child { padding-top: 4px; }
@@ -1301,10 +1305,10 @@ label[for="repeatInput"] { display: inline-block; }
 #repeatEditBtn:active { background: rgba(128,128,128,.2); }
 #repeatEditBtn { flex-direction: column; gap: 1px; width: 40px; height: 40px; }
 #repeatEditBtn span { font-size: 10px; line-height: 1; font-weight: 600; }
-body.view-only #crossBar, body.view-only #drawBar, body.view-only .mode-btn[data-mode="cross"], body.view-only .mode-btn[data-mode="draw"], body.view-only .scroll-strip,
+body.view-only #crossBar, body.view-only .mode-btn[data-mode="cross"], body.view-only .scroll-strip,
 body.view-only .rail #undoBtn, body.view-only .rail #redoBtn { display: none !important; }
-body.view-only:not(.bd-mode) #weaveGrid, body.view-only #drawOverlay, body.view-only .x-label, body.view-only .y-label { pointer-events: none; }
-body.view-only:not(:has(#toggleCellBorderSwitch:checked)) .mode-bar { display: none; }
+body.view-only:not(.bd-mode) #weaveGrid, body.view-only:not(.draw-mode) #drawOverlay, body.view-only .x-label, body.view-only .y-label { pointer-events: none; }
+body.view-only:not(:has(#toggleCellBorderSwitch:checked)):not(:has(#toggleFreePenSwitch:checked)) .mode-bar { display: none; }
 #formulaRow[hidden] { display: none; }
 .formula-row-wrap { flex-direction: column; align-items: stretch !important; gap: 8px; width: 100%; }
 .formula-inputs-grid { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; width: 100%; }

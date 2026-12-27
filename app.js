@@ -579,6 +579,8 @@ function setToolMode(mode) {
   cellBorderBar.classList.toggle('visible', mode === 'cellborder');
   drawBar.classList.toggle('visible', mode === 'draw');
   drawOverlay.classList.toggle('active', mode === 'draw');
+  document.body.classList.toggle('bd-mode', mode === 'cellborder');
+  document.body.classList.toggle('draw-mode', mode === 'draw');
   renderOverlayStrokes();
   weaveGrid.classList.toggle('pan-mode', mode === 'pan');
 
@@ -2229,26 +2231,47 @@ window.addEventListener('resize', renderGrid);
   const modal = document.getElementById('designPickerModal');
   const listEl = document.getElementById('designPickerList');
   const closeBtn = document.getElementById('closeDesignPickerBtn');
+  const searchInp = document.getElementById('designSearchInput');
 
   const sync = () => {
     const opt = sel.options[sel.selectedIndex];
     text.textContent = (opt && opt.value) ? opt.text.trim() : 'Tap to select';
   };
 
-  function buildPickerList() {
+  function buildPickerList(query) {
     listEl.innerHTML = '';
     const current = sel.value;
+    const q = String(query || '').trim().toLowerCase();
+    let totalShown = 0;
+
     Array.from(sel.children).forEach(node => {
       if (node.tagName === 'OPTGROUP') {
+        const gLabel = node.label || '';
+        const groupMatch = q && gLabel.toLowerCase().includes(q);
+        const matchedOpts = Array.from(node.children).filter(opt => {
+          if (!q || groupMatch) return true;
+          return opt.text.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q);
+        });
+        if (matchedOpts.length === 0) return;
         const g = document.createElement('div');
         g.className = 'design-picker-group';
-        g.textContent = node.label;
+        g.textContent = gLabel;
         listEl.appendChild(g);
-        Array.from(node.children).forEach(opt => addOptButton(opt, current));
+        matchedOpts.forEach(opt => { addOptButton(opt, current); totalShown++; });
       } else if (node.tagName === 'OPTION' && node.value) {
-        addOptButton(node, current);
+        if (!q || node.text.toLowerCase().includes(q) || node.value.toLowerCase().includes(q)) {
+          addOptButton(node, current);
+          totalShown++;
+        }
       }
     });
+
+    if (totalShown === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'design-picker-empty';
+      empty.textContent = 'কোনো ডিজাইন পাওয়া যায়নি';
+      listEl.appendChild(empty);
+    }
   }
 
   function addOptButton(opt, current) {
@@ -2277,7 +2300,8 @@ window.addEventListener('resize', renderGrid);
   }
 
   function openPicker() {
-    buildPickerList();
+    if (searchInp) searchInp.value = '';
+    buildPickerList('');
     modal.hidden = false;
     modal.classList.add('open');
     btn.setAttribute('aria-expanded', 'true');
@@ -2287,6 +2311,13 @@ window.addEventListener('resize', renderGrid);
     } else {
       listEl.scrollTop = 0;
     }
+  }
+
+  if (searchInp) {
+    searchInp.addEventListener('input', () => {
+      buildPickerList(searchInp.value);
+      listEl.scrollTop = 0;
+    });
   }
 
   function closePicker() {
@@ -2736,9 +2767,11 @@ window.addEventListener('resize', renderGrid);
     if (!on) {
       const design = getSelectedDesign();
       syncContextualInputs(design, !el('formulaInput').value.trim());
-      if (state.toolMode === 'draw' || state.toolMode === 'cross') {
+      if (state.toolMode === 'cross') {
         const bd = document.querySelector('.mode-btn[data-mode="cellborder"]');
+        const dr = document.querySelector('.mode-btn[data-mode="draw"]');
         if (el('toggleCellBorderSwitch').checked && bd) bd.click();
+        else if (el('toggleFreePenSwitch').checked && dr) dr.click();
       }
       if (design) applyDesign({ customSize: false });
     }
@@ -2818,6 +2851,7 @@ window.addEventListener('resize', renderGrid);
   };
   const refresh = () => {
     document.body.classList.toggle('bd-mode', state.toolMode === 'cellborder');
+    document.body.classList.toggle('draw-mode', state.toolMode === 'draw');
     if (!typed && document.activeElement !== name) name.value = autoName();
   };
   // লেখার সময় বিরক্ত করে না; বক্স খালি রেখে বের হলে আবার অটো নাম বসে
