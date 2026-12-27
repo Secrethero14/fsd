@@ -372,6 +372,8 @@ body.dark button.is-active .swatch-colored {
 .paper-wrapper {
   width: 100%;
   max-width: 960px;
+  box-sizing: border-box;
+  overflow: hidden;
   background: var(--paper);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -1251,7 +1253,7 @@ body .design-title-input:focus { border-color: #2563eb; outline: 2px solid #2563
 .label-btns { display: flex; gap: 8px; }
 .label-btns button { flex: 1; min-height: 42px; border: 1px solid #bbb; border-radius: 8px; background: #fff; color: #111; font: inherit; }
 .label-btns #labelOk { background: #111114; color: #fff; }
-.axis-controls { flex-wrap: nowrap !important; gap: 6px !important; }
+.axis-controls { display: flex; flex-wrap: wrap !important; align-items: center; justify-content: center; gap: 6px !important; width: 100%; max-width: 100%; box-sizing: border-box; }
 .axis-controls .zoom-controls { flex: 0 0 auto; }
 #fitBtn { flex: 0 0 auto; padding: 0 8px; }
 .design-pick { position: relative; flex: 1 1 0; min-width: 0; max-width: 190px; height: 36px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 8px; border: 1.5px solid rgba(128,128,128,.45); border-radius: 9px; background: var(--surface); color: var(--text); font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; cursor: pointer; }
@@ -1266,9 +1268,9 @@ body .design-title-input:focus { border-color: #2563eb; outline: 2px solid #2563
 .design-picker-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
 .design-picker-group { font-size: 11px; font-weight: 700; color: var(--muted); padding: 10px 10px 4px; text-transform: none; letter-spacing: 0.2px; }
 .design-picker-group:first-child { padding-top: 4px; }
-.design-picker-opt { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
-.design-picker-opt:hover, .design-picker-opt:active { background: var(--btn-hover); }
-.design-picker-opt.is-selected { background: var(--active-bg); color: var(--active-text); font-weight: 700; }
+.design-picker-opt { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--paper); color: var(--text); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; margin-bottom: 4px; transition: background-color 0.12s ease, border-color 0.12s ease; }
+.design-picker-opt:hover, .design-picker-opt:active { background: var(--btn-hover); border-color: var(--muted); }
+.design-picker-opt.is-selected { background: var(--active-bg); color: var(--active-text); border-color: var(--active-bg); font-weight: 700; }
 
 /* Menu Action, Info & Developer Cards (no toggle switches) */
 .nav-action-card { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--paper); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: background-color 0.12s ease, border-color 0.12s ease; }
@@ -1304,8 +1306,27 @@ body.view-only .rail #undoBtn, body.view-only .rail #redoBtn { display: none !im
 body.view-only:not(.bd-mode) #weaveGrid, body.view-only #drawOverlay, body.view-only .x-label, body.view-only .y-label { pointer-events: none; }
 body.view-only:not(:has(#toggleCellBorderSwitch:checked)) .mode-bar { display: none; }
 #formulaRow[hidden] { display: none; }
-#formulaInput { flex: 1 1 140px; min-width: 0; min-height: 42px; padding: 0 12px; border: 1.5px solid #8a8a8f; border-radius: 10px; font-size: 16px; background: rgba(128,128,128,.07); color: inherit; }
+.formula-row-wrap { flex-direction: column; align-items: stretch !important; gap: 8px; width: 100%; }
+.formula-inputs-grid { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; width: 100%; }
+.formula-field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 130px; min-width: 0; }
+.formula-field[hidden] { display: none; }
+.formula-field-move { flex: 0 1 110px; }
+#formulaInput, #formula2Input, #moveInput { width: 100%; box-sizing: border-box; min-width: 0; min-height: 40px; padding: 0 12px; border: 1.5px solid #8a8a8f; border-radius: 10px; font-size: 16px; background: rgba(128,128,128,.07); color: inherit; }
+#moveInput { text-align: center; }
 #formulaInput.bad { border-color: #dc2626; outline: 2px solid rgba(220,38,38,.35); }
+.formula-action-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.formula-action-left { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.create-design-btn { margin-left: auto; flex: 0 0 auto; min-height: 38px; padding: 6px 14px; font-weight: 700; white-space: nowrap; }
+.numpad-syms { display: inline-flex; align-items: center; gap: 4px; }
+.sym-btn { min-width: 30px; height: 30px; padding: 0 6px; border: 1px solid var(--border); border-radius: 7px; background: var(--paper); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.sym-btn:active { background: var(--btn-hover); }
+.frac-amp { font-size: 12px; font-weight: 700; color: var(--muted); padding: 0 2px; }
+.practice-popup-backdrop { position: fixed; inset: 0; z-index: 1300; background: rgba(0, 0, 0, 0.48); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.practice-popup-backdrop[hidden] { display: none; }
+.practice-popup-card { width: min(340px, 100%); background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-lg); padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.practice-popup-title { font-size: 16px; font-weight: 700; color: var(--text); }
+.practice-popup-msg { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--text); }
+.practice-popup-btn { width: 100%; min-height: 44px; justify-content: center; margin-top: 4px; }
 
 /* Stacked Fraction Formula Display */
 .formula-fraction-box {

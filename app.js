@@ -2169,7 +2169,7 @@ window.addEventListener('resize', renderGrid);
   $('repeatInput').addEventListener('keydown', e => { if (e.key === 'Enter') setTimeout(fit); });
 
   // বাইরে চাপলে বা ফোনের ব্যাক বাটনে বন্ধ
-  const panels = [['leftNavDrawer','closeLeftNavBtn'], ['historyDrawer','closeHistoryBtn'], ['stepsDrawer','closeStepsBtn'], ['planModalBackdrop','closePlanModalBtn'], ['designPickerModal','closeDesignPickerBtn'], ['infoPageModal','closeInfoPageBtn']];
+  const panels = [['leftNavDrawer','closeLeftNavBtn'], ['historyDrawer','closeHistoryBtn'], ['stepsDrawer','closeStepsBtn'], ['planModalBackdrop','closePlanModalBtn'], ['designPickerModal','closeDesignPickerBtn'], ['infoPageModal','closeInfoPageBtn'], ['practiceInfoModal','closePracticeInfoBtn']];
   const isOpen = ([id]) => $(id).classList.contains('open');
   let pushed = false;
   function sync() {
@@ -2281,8 +2281,12 @@ window.addEventListener('resize', renderGrid);
     modal.hidden = false;
     modal.classList.add('open');
     btn.setAttribute('aria-expanded', 'true');
-    // Always open scrolled right to the top so selected item does not jump to top!
-    listEl.scrollTop = 0;
+    const selectedEl = listEl.querySelector('.design-picker-opt.is-selected');
+    if (selectedEl) {
+      requestAnimationFrame(() => selectedEl.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    } else {
+      listEl.scrollTop = 0;
+    }
   }
 
   function closePicker() {
@@ -2365,7 +2369,7 @@ window.addEventListener('resize', renderGrid);
             <li><strong>ডিজাইনের ধরন নির্বাচন করুন:</strong> ড্রপডাউন থেকে প্রয়োজনীয় ডিজাইন বাছুন (যেমন Plain, Twill, Diamond, Diaper, Satin, Mock Leno ইত্যাদি)।</li>
             <li><strong>স্টেপস দেখে আঁকুন:</strong> নিচের <strong>স্টেপস</strong> বাটনে চাপলে ডিজাইনের শর্ত (Criteria) ও ধাপগুলো দেখা যাবে। চাইলে <strong>এডিট</strong> চেপে নিজের মতো নোটও সেভ রাখতে পারবেন।</li>
             <li><strong>× বসানো ও মোছা:</strong> মাউস বা পেনে ক্লিক-ড্র্যাগ করুন। মোবাইলে আঙুল দিয়ে ট্যাপ করলে × বসবে, আর সোয়াইপ করলে স্ক্রল হবে। একই ঘরে আবার চাপলে মুছে যাবে।</li>
-            <li><strong>অটো ফর্মুলা মোড:</strong> মেনু থেকে <strong>প্র্যাকটিস মোড</strong> বন্ধ করে ফর্মুলা (যেমন <code>2/2</code>, <code>3/1</code>, <code>3/2 1/1</code> বা <code>Move No.</code>) লিখে <strong>তৈরি</strong> চাপুন।</li>
+            <li><strong>অটো ফর্মুলা মোড:</strong> মেনু থেকে <strong>প্র্যাকটিস মোড</strong> বন্ধ করে ফর্মুলা (যেমন <code>2/2</code>, <code>3/1</code>, <code>3/2 1/1</code> বা <code>Move No.</code>) লিখে <strong>Create Design</strong> চাপুন।</li>
             <li><strong>ড্রাফটিং ও লিফটিং দেখুন:</strong> নিচের বাটন থেকে শুধু ড্রাফটিং, শুধু লিফটিং, অথবা তীরচিহ্নসহ ৩-বক্স প্ল্যান দেখে ছবি হিসেবে সেভ করতে পারবেন।</li>
             <li><strong>সেভ ও হিস্ট্রি:</strong> আপনার বর্তমান কাজ নিজে থেকেই অটোসেভ থাকে। আলাদা করে জমা রাখতে মেনুর <strong>সেভ</strong> বাটন চাপুন—হিস্ট্রি কার্ডে ক্লিক করলেই আবার খুলে যাবে।</li>
             <li><strong>শিক্ষক / ক্লাসের টুল (ঐচ্ছিক):</strong> মেনু থেকে <strong>সেল বর্ডার মার্ক</strong> বা <strong>ফ্রি পেন (Draw)</strong> চালু করে ক্লাসে ঘর হাইলাইট বা দাগ দিয়ে বোঝাতে পারবেন।</li>
@@ -2475,11 +2479,10 @@ window.addEventListener('resize', renderGrid);
   }
 
   function updateMoveOptions(design) {
+    const moveField = el('moveField');
     const moveInp = el('moveInput');
-    const moveLbl = el('moveLabel');
     if (!design || !design.showMove) {
-      moveInp.hidden = true;
-      if (moveLbl) moveLbl.hidden = true;
+      if (moveField) moveField.hidden = true;
       return;
     }
     const p = H.parseFormula ? H.parseFormula(el('formulaInput').value.trim() || design.defaultFormula || '') : null;
@@ -2490,29 +2493,32 @@ window.addEventListener('resize', renderGrid);
       if (parsedFromText && !moveInp.value.trim()) moveInp.value = String(parsedFromText);
       else if (!moveInp.value.trim()) moveInp.value = String(valid[0]);
     }
-    moveInp.hidden = false;
-    if (moveLbl) moveLbl.hidden = false;
+    if (moveField) moveField.hidden = false;
   }
 
   function syncContextualInputs(design, fillDefault) {
+    const f1Label = el('formula1Label');
+    const f2Field = el('formula2Field');
+    const f2Label = el('formula2Label');
+    const moveField = el('moveField');
     if (!design) {
-      el('formula2Input').hidden = true;
-      el('orderInput').hidden = true;
-      el('moveInput').hidden = true;
-      if (el('moveLabel')) el('moveLabel').hidden = true;
+      if (f1Label) f1Label.textContent = 'ফর্মুলা';
+      if (f2Field) f2Field.hidden = true;
+      if (moveField) moveField.hidden = true;
       return;
     }
-    el('formulaInput').placeholder = design.placeholder || 'যেমন: 2/2';
-    el('formula2Input').hidden = !design.showSecondFormula;
+    el('formulaInput').placeholder = design.placeholder || '2/2 বা 3/1';
     if (design.showSecondFormula) {
-      el('formula2Input').placeholder = design.secondPlaceholder || '২য় ফর্মুলা';
+      if (f1Label) f1Label.textContent = 'Base 1 Formula';
+      if (f2Label) f2Label.textContent = 'Base 2 Formula';
+      if (f2Field) f2Field.hidden = false;
+      el('formula2Input').placeholder = design.secondPlaceholder || '3/1';
       if ((fillDefault || !el('formula2Input').value.trim()) && design.defaultSecondFormula) {
         el('formula2Input').value = design.defaultSecondFormula;
       }
-    }
-    el('orderInput').hidden = !design.showOrder;
-    if (design.showOrder) {
-      el('orderInput').placeholder = design.orderPlaceholder || 'অর্ডার: 1 4 3 2';
+    } else {
+      if (f1Label) f1Label.textContent = 'ফর্মুলা';
+      if (f2Field) f2Field.hidden = true;
     }
     if (fillDefault && design.defaultFormula) {
       el('formulaInput').value = design.defaultFormula;
@@ -2523,6 +2529,28 @@ window.addEventListener('resize', renderGrid);
     }
     updateMoveOptions(design);
   }
+
+  // Quick symbol chips for numeric keypad inputs (/, ×, +, Space)
+  let lastFormulaTarget = el('formulaInput');
+  ['formulaInput', 'formula2Input', 'repeatInput'].forEach(id => {
+    const inp = el(id);
+    if (inp) inp.addEventListener('focus', () => { lastFormulaTarget = inp; });
+  });
+  document.querySelectorAll('.sym-btn').forEach(b => {
+    b.addEventListener('pointerdown', e => e.preventDefault());
+    b.addEventListener('click', () => {
+      const target = lastFormulaTarget || el('formulaInput');
+      if (!target) return;
+      const sym = b.dataset.sym || '';
+      const start = target.selectionStart ?? target.value.length;
+      const end = target.selectionEnd ?? target.value.length;
+      target.value = target.value.slice(0, start) + sym + target.value.slice(end);
+      target.focus();
+      const pos = start + sym.length;
+      try { target.setSelectionRange(pos, pos); } catch (_) {}
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
 
   function showError(msg) {
     const errEl = el('formulaError');
@@ -2559,7 +2587,7 @@ window.addEventListener('resize', renderGrid);
       formula2Text: el('formula2Input').value.trim(),
       dir: 'Z',
       moveNo: moveVal,
-      orderText: el('orderInput').value.trim(),
+      orderText: '',
       cols: state.cols,
       rows: state.rows,
       customSize: !!options.customSize
@@ -2630,14 +2658,13 @@ window.addEventListener('resize', renderGrid);
   el('moveInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); applyDesign({ customSize: false }); el('moveInput').blur(); }
   });
-  el('orderInput').addEventListener('change', () => applyDesign({ customSize: false }));
-  el('orderInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); applyDesign({ customSize: false }); el('orderInput').blur(); }
-  });
 
   el('axisModeSelect').addEventListener('change', () => {
     const design = getSelectedDesign();
     try { localStorage.setItem(DKEY, el('axisModeSelect').value || ''); } catch (_) {}
+    state.axisMode = design ? (design.axisMode || 'normal') : 'normal';
+    el('autoDiamondBtn').style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
+    el('autoDiaperBtn').style.display = state.axisMode === 'diaper' ? 'inline-flex' : 'none';
     const isPractice = el('practiceSwitch').checked;
     syncContextualInputs(design, !isPractice);
     if (!design) {
@@ -2650,6 +2677,7 @@ window.addEventListener('resize', renderGrid);
       // Even in Practice Mode, show the Criteria & Steps (or user custom steps) + base boxes for 1/2-base designs!
       const preview = design.generate({ formulaText: design.defaultFormula || '', dir: 'Z' });
       if (preview && !preview.error) {
+        if (preview.title) el('designTitle').value = preview.title;
         if (typeof window.FSD_LOAD_BASE_DESIGNS === 'function' && preview.baseDesigns) {
           window.FSD_LOAD_BASE_DESIGNS(preview.baseDesigns, false, design.name);
         } else if (typeof window.FSD_LOAD_BASE_DESIGNS === 'function') {
@@ -2659,6 +2687,7 @@ window.addEventListener('resize', renderGrid);
           window.FSD_APPLY_DESIGN_STEPS(design.id, `${design.name}\n\n` + preview.steps.join('\n'));
         }
       }
+      el('fitBtn').click();
     }
   });
 
@@ -2666,7 +2695,41 @@ window.addEventListener('resize', renderGrid);
     if (!el('practiceSwitch').checked && getSelectedDesign() && formula) setTimeout(() => applyDesign({ customSize: true }));
   });
 
-  function setPractice(on) {
+  const practiceModal = el('practiceInfoModal');
+  const practiceTitle = el('practiceInfoTitle');
+  const practiceMsg = el('practiceInfoMsg');
+  const closePracticeBtn = el('closePracticeInfoBtn');
+
+  function showPracticePopup(on) {
+    if (!practiceModal) return;
+    if (on) {
+      practiceTitle.textContent = 'প্র্যাকটিস মোড চালু';
+      practiceMsg.textContent = 'এখন আপনাকে নিজে ম্যানুয়ালি × বসাতে হবে।';
+    } else {
+      practiceTitle.textContent = 'প্র্যাকটিস মোড বন্ধ';
+      practiceMsg.textContent = 'শুধু ফর্মুলা নাম্বার, রিপিট সাইজ ও ডিজাইন সিলেক্ট করলেই কাঙ্ক্ষিত ডিজাইনটি অটোমেটিক তৈরি হবে।';
+    }
+    practiceModal.hidden = false;
+    practiceModal.classList.add('open');
+  }
+
+  function closePracticePopup() {
+    if (!practiceModal) return;
+    practiceModal.classList.remove('open');
+    practiceModal.hidden = true;
+  }
+
+  if (closePracticeBtn) closePracticeBtn.addEventListener('click', closePracticePopup);
+  if (practiceModal) {
+    practiceModal.addEventListener('click', e => {
+      if (e.target === practiceModal) closePracticePopup();
+    });
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && practiceModal && !practiceModal.hidden) closePracticePopup();
+  });
+
+  function setPractice(on, announce) {
     document.body.classList.toggle('view-only', !on);
     el('formulaRow').hidden = on;
     try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (_) {}
@@ -2679,8 +2742,9 @@ window.addEventListener('resize', renderGrid);
       }
       if (design) applyDesign({ customSize: false });
     }
+    if (announce) showPracticePopup(on);
   }
-  el('practiceSwitch').addEventListener('change', e => setPractice(e.target.checked));
+  el('practiceSwitch').addEventListener('change', e => setPractice(e.target.checked, true));
 
   try {
     // Restore previously selected design across reloads; show "Tap to select" only on first visit
@@ -2720,7 +2784,7 @@ window.addEventListener('resize', renderGrid);
         formula2Text: el('formula2Input').value.trim(),
         dir: 'Z',
         moveNo: rawMove === '' ? null : parseInt(H.bnToEnDigits(rawMove), 10),
-        orderText: el('orderInput').value.trim(),
+        orderText: '',
         cols: state.cols,
         rows: state.rows,
         customSize: false

@@ -91,30 +91,53 @@
     return fallback || 'Z';
   };
 
-  // Build stacked (or staggered diagonal for multiple twill) fraction HTML from { tops, bottoms, suffix }
+  // Build staggered diagonal fraction HTML for BOTH single and multiple formulas
+  function renderStaggeredPair(topsArr, bottomsArr) {
+    const len = Math.max(topsArr.length, bottomsArr.length);
+    const topCells = [];
+    const botCells = [];
+    for (let i = 0; i < len; i++) {
+      if (topsArr[i] !== undefined && topsArr[i] !== '') {
+        topCells.push(`<span class="frac-num" style="grid-row:1;grid-column:${i * 2 + 1};">${topsArr[i]}</span>`);
+      }
+      if (bottomsArr[i] !== undefined && bottomsArr[i] !== '') {
+        botCells.push(`<span class="frac-num" style="grid-row:3;grid-column:${i * 2 + 2};">${bottomsArr[i]}</span>`);
+      }
+    }
+    return `<span class="weave-frac is-staggered" style="grid-template-columns:repeat(${len * 2}, auto);">${topCells.join('')}<span class="frac-bar" style="grid-row:2;"></span>${botCells.join('')}</span>`;
+  }
+
+  function parseInlineFormulaToStaggered(str) {
+    const pairs = String(str || '').trim().match(/(\d+)\s*\/\s*(\d+)/g);
+    if (!pairs) return null;
+    const tops = [];
+    const bots = [];
+    pairs.forEach((pr) => {
+      const m = pr.match(/(\d+)\s*\/\s*(\d+)/);
+      if (m) { tops.push(m[1]); bots.push(m[2]); }
+    });
+    return tops.length ? renderStaggeredPair(tops, bots) : null;
+  }
+
   H.formatFractionHTML = function (info) {
     if (!info) return '';
-    const isMulti = Array.isArray(info.tops) && Array.isArray(info.bottoms) &&
-      info.tops.length > 1 && info.tops.length === info.bottoms.length;
     const rawSuffix = info.suffix ? String(info.suffix).replace(/(^|\s)[ZS](?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim() : '';
     const suffix = rawSuffix ? `<span class="frac-suffix">${rawSuffix}</span>` : '';
     const prefix = info.prefix ? `<span class="frac-prefix">${info.prefix}</span>` : '';
 
-    if (isMulti) {
-      const len = info.tops.length;
-      const topCells = [];
-      const botCells = [];
-      for (let i = 0; i < len; i++) {
-        topCells.push(`<span class="frac-num" style="grid-row:1;grid-column:${i * 2 + 1};">${info.tops[i]}</span>`);
-        botCells.push(`<span class="frac-num" style="grid-row:3;grid-column:${i * 2 + 2};">${info.bottoms[i]}</span>`);
+    // Dual formulas (e.g. Combined Twill / Even Corkscrew: "2/2" & "3/1")
+    if (typeof info.tops === 'string' && info.tops.includes('/') && typeof info.bottoms === 'string' && info.bottoms.includes('/')) {
+      const f1 = parseInlineFormulaToStaggered(info.tops);
+      const f2 = parseInlineFormulaToStaggered(info.bottoms);
+      if (f1 && f2) {
+        return `${prefix}${f1}<span class="frac-amp">&amp;</span>${f2}${suffix}`;
       }
-      return `${prefix}<span class="weave-frac is-staggered" style="grid-template-columns:repeat(${len * 2}, auto);">${topCells.join('')}<span class="frac-bar" style="grid-row:2;"></span>${botCells.join('')}</span>${suffix}`;
     }
 
-    const topStr = Array.isArray(info.tops) ? info.tops.join(' ') : String(info.tops ?? '');
-    const botStr = Array.isArray(info.bottoms) ? info.bottoms.join(' ') : String(info.bottoms ?? '');
-    if (!topStr && !botStr) return `${prefix}${suffix}`;
-    return `${prefix}<span class="weave-frac"><span class="frac-top">${topStr}</span><span class="frac-bot">${botStr}</span></span>${suffix}`;
+    const topsArr = Array.isArray(info.tops) ? info.tops : (String(info.tops ?? '').trim() ? String(info.tops).trim().split(/\s+/) : []);
+    const botsArr = Array.isArray(info.bottoms) ? info.bottoms : (String(info.bottoms ?? '').trim() ? String(info.bottoms).trim().split(/\s+/) : []);
+    if (!topsArr.length && !botsArr.length) return `${prefix}${suffix}`;
+    return `${prefix}${renderStaggeredPair(topsArr, botsArr)}${suffix}`;
   };
 
   // Build basic twill column-major grid (row 0 = bottom, col 0 = left)

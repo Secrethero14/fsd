@@ -28,7 +28,7 @@
       <div class="group">
         <label class="label-text" for="repeatInput">রিপিট সাইজ</label>
         <div class="repeat-input-wrap">
-          <input type="text" id="repeatInput" value="8×8" placeholder="8x8 বা ৮×৮" aria-label="Repeat Size" />
+          <input type="text" id="repeatInput" inputmode="numeric" value="8×8" placeholder="8x8 বা ৮×৮" aria-label="Repeat Size" />
           <button type="button" id="repeatEditBtn" aria-label="রিপিট সাইজ এডিট করুন" title="এডিট করুন"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg><span>এডিট</span></button>
           <button class="primary" id="applySizeBtn">✓ ওকে</button>
         </div>
@@ -57,16 +57,32 @@
     </div>
 
     <!-- Formula row (practice mode off) -->
-    <div class="toolbar-row" id="formulaRow" hidden>
-      <div class="group" style="flex-wrap: wrap; align-items: center;">
-        <label class="label-text" for="formulaInput">ফর্মুলা</label>
-        <input type="text" id="formulaInput" inputmode="text" enterkeyhint="done" placeholder="যেমন 2/2 বা 3/1" aria-label="Formula" autocomplete="off" />
-        <input type="text" id="formula2Input" inputmode="text" enterkeyhint="done" placeholder="২য় ফর্মুলা (যেমন 3/1)" aria-label="Second Formula" autocomplete="off" hidden style="width: 118px;" />
-        <label class="label-text" id="moveLabel" for="moveInput" hidden>Move No.</label>
-        <input type="number" id="moveInput" inputmode="numeric" enterkeyhint="done" placeholder="Move No." aria-label="Move Number" title="Move Number লিখুন" hidden style="width: 82px; text-align: center;" />
-        <input type="text" id="orderInput" inputmode="text" enterkeyhint="done" placeholder="অর্ডার: 1 4 3 2" aria-label="Thread Order" autocomplete="off" hidden style="width: 120px;" />
-        <span id="formulaFraction" class="formula-fraction-box" aria-live="polite"></span>
-        <button type="button" class="primary" id="generateDesignBtn" style="padding: 5px 10px;">তৈরি</button>
+    <div class="toolbar-row formula-row-wrap" id="formulaRow" hidden>
+      <div class="formula-inputs-grid">
+        <div class="formula-field" id="formula1Field">
+          <label class="label-text" id="formula1Label" for="formulaInput">ফর্মুলা</label>
+          <input type="text" id="formulaInput" inputmode="numeric" enterkeyhint="done" placeholder="2/2 বা 3/1" aria-label="Formula" autocomplete="off" />
+        </div>
+        <div class="formula-field" id="formula2Field" hidden>
+          <label class="label-text" id="formula2Label" for="formula2Input">Base 2 Formula</label>
+          <input type="text" id="formula2Input" inputmode="numeric" enterkeyhint="done" placeholder="3/1" aria-label="Second Formula" autocomplete="off" />
+        </div>
+        <div class="formula-field formula-field-move" id="moveField" hidden>
+          <label class="label-text" id="moveLabel" for="moveInput">Move No.</label>
+          <input type="number" id="moveInput" inputmode="numeric" enterkeyhint="done" placeholder="Move No." aria-label="Move Number" title="Move Number লিখুন" />
+        </div>
+      </div>
+      <div class="formula-action-row">
+        <div class="formula-action-left">
+          <span id="formulaFraction" class="formula-fraction-box" aria-live="polite"></span>
+          <div class="numpad-syms" aria-label="Quick symbols">
+            <button type="button" class="sym-btn" data-sym="/">/</button>
+            <button type="button" class="sym-btn" data-sym="×">×</button>
+            <button type="button" class="sym-btn" data-sym="+">+</button>
+            <button type="button" class="sym-btn" data-sym=" " title="Space">␣</button>
+          </div>
+        </div>
+        <button type="button" class="primary create-design-btn" id="generateDesignBtn">Create Design</button>
       </div>
       <div id="formulaError" class="formula-error" hidden></div>
     </div>
@@ -415,7 +431,7 @@
           </span>
         </a>
         <a class="nav-dev-card" href="https://www.linkedin.com/in/md-tahmidul-islam-arnab-580587320" target="_blank" rel="noopener noreferrer">
-          <span class="nav-dev-text">App maintained &amp; APK file made by <strong>Arnab</strong></span>
+          <span class="nav-dev-text">App maintained &amp; APK file made by <strong>Arnab, RTEC.</strong></span>
           <span class="nav-msg-badge" aria-hidden="true">
             <svg class="icon nav-msg-icon" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
           </span>
@@ -539,6 +555,14 @@
           ফিরে যান
         </button>
       </div>
+    </div>
+  </div>
+
+  <div id="practiceInfoModal" class="practice-popup-backdrop" hidden>
+    <div class="practice-popup-card" role="dialog" aria-modal="true" aria-labelledby="practiceInfoTitle">
+      <div class="practice-popup-title" id="practiceInfoTitle">প্র্যাকটিস মোড</div>
+      <p class="practice-popup-msg" id="practiceInfoMsg"></p>
+      <button type="button" class="primary practice-popup-btn" id="closePracticeInfoBtn">✓ ঠিক আছে</button>
     </div>
   </div>
 
