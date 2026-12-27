@@ -1307,7 +1307,11 @@ label[for="repeatInput"] { display: inline-block; }
 #repeatEditBtn span { font-size: 10px; line-height: 1; font-weight: 600; }
 body.view-only #crossBar, body.view-only .mode-btn[data-mode="cross"], body.view-only .scroll-strip,
 body.view-only .rail #undoBtn, body.view-only .rail #redoBtn { display: none !important; }
-body.view-only:not(.bd-mode) #weaveGrid, body.view-only:not(.draw-mode) #drawOverlay, body.view-only .x-label, body.view-only .y-label { pointer-events: none; }
+body.view-only:not(.bd-mode) #weaveGrid, body.view-only:not(.draw-mode) #drawOverlay, body.view-only .x-label, body.view-only .y-label,
+body.view-only .base-mini-grid, body.view-only #baseARepeat, body.view-only #baseBRepeat { pointer-events: none; }
+body.view-only #baseAClearBtn, body.view-only #baseBClearBtn { display: none; }
+body.view-only .base-mini-cell { cursor: default; }
+body.view-only .base-mini-cell:hover { background: transparent; }
 body.view-only:not(:has(#toggleCellBorderSwitch:checked)):not(:has(#toggleFreePenSwitch:checked)) .mode-bar { display: none; }
 #formulaRow[hidden] { display: none; }
 .formula-row-wrap { flex-direction: column; align-items: stretch !important; gap: 8px; width: 100%; }

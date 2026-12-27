@@ -2013,6 +2013,7 @@ function renderBaseGrid(key) {
       cell.className = 'base-mini-cell';
       cell.textContent = b.grid[r][c] ? '×' : '';
       cell.addEventListener('click', () => {
+        if (document.body.classList.contains('view-only')) return;
         b.grid[r][c] = b.grid[r][c] ? null : 'ink';
         cell.textContent = b.grid[r][c] ? '×' : '';
       });
