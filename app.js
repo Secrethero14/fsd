@@ -2562,28 +2562,6 @@ window.addEventListener('resize', renderGrid);
     updateMoveOptions(design);
   }
 
-  // Quick symbol chips for numeric keypad inputs (/, ×, +, Space)
-  let lastFormulaTarget = el('formulaInput');
-  ['formulaInput', 'formula2Input', 'repeatInput'].forEach(id => {
-    const inp = el(id);
-    if (inp) inp.addEventListener('focus', () => { lastFormulaTarget = inp; });
-  });
-  document.querySelectorAll('.sym-btn').forEach(b => {
-    b.addEventListener('pointerdown', e => e.preventDefault());
-    b.addEventListener('click', () => {
-      const target = lastFormulaTarget || el('formulaInput');
-      if (!target) return;
-      const sym = b.dataset.sym || '';
-      const start = target.selectionStart ?? target.value.length;
-      const end = target.selectionEnd ?? target.value.length;
-      target.value = target.value.slice(0, start) + sym + target.value.slice(end);
-      target.focus();
-      const pos = start + sym.length;
-      try { target.setSelectionRange(pos, pos); } catch (_) {}
-      target.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-  });
-
   function showError(msg) {
     const errEl = el('formulaError');
     if (msg) {

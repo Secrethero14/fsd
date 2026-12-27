@@ -28,7 +28,7 @@
       <div class="group">
         <label class="label-text" for="repeatInput">রিপিট সাইজ</label>
         <div class="repeat-input-wrap">
-          <input type="text" id="repeatInput" inputmode="numeric" value="8×8" placeholder="8x8 বা ৮×৮" aria-label="Repeat Size" />
+          <input type="text" id="repeatInput" value="8×8" placeholder="8x8 বা ৮×৮" aria-label="Repeat Size" />
           <button type="button" id="repeatEditBtn" aria-label="রিপিট সাইজ এডিট করুন" title="এডিট করুন"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg><span>এডিট</span></button>
           <button class="primary" id="applySizeBtn">✓ ওকে</button>
         </div>
@@ -61,11 +61,11 @@
       <div class="formula-inputs-grid">
         <div class="formula-field" id="formula1Field">
           <label class="label-text" id="formula1Label" for="formulaInput">ফর্মুলা</label>
-          <input type="text" id="formulaInput" inputmode="numeric" enterkeyhint="done" placeholder="2/2 বা 3/1" aria-label="Formula" autocomplete="off" />
+          <input type="text" id="formulaInput" inputmode="text" enterkeyhint="done" placeholder="2/2 বা 3/1" aria-label="Formula" autocomplete="off" />
         </div>
         <div class="formula-field" id="formula2Field" hidden>
           <label class="label-text" id="formula2Label" for="formula2Input">Base 2 Formula</label>
-          <input type="text" id="formula2Input" inputmode="numeric" enterkeyhint="done" placeholder="3/1" aria-label="Second Formula" autocomplete="off" />
+          <input type="text" id="formula2Input" inputmode="text" enterkeyhint="done" placeholder="3/1" aria-label="Second Formula" autocomplete="off" />
         </div>
         <div class="formula-field formula-field-move" id="moveField" hidden>
           <label class="label-text" id="moveLabel" for="moveInput">Move No.</label>
@@ -75,12 +75,6 @@
       <div class="formula-action-row">
         <div class="formula-action-left">
           <span id="formulaFraction" class="formula-fraction-box" aria-live="polite"></span>
-          <div class="numpad-syms" aria-label="Quick symbols">
-            <button type="button" class="sym-btn" data-sym="/">/</button>
-            <button type="button" class="sym-btn" data-sym="×">×</button>
-            <button type="button" class="sym-btn" data-sym="+">+</button>
-            <button type="button" class="sym-btn" data-sym=" " title="Space">␣</button>
-          </div>
         </div>
         <button type="button" class="primary create-design-btn" id="generateDesignBtn">Create Design</button>
       </div>

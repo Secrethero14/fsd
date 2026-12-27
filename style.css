@@ -1325,9 +1325,6 @@ body.view-only:not(:has(#toggleCellBorderSwitch:checked)):not(:has(#toggleFreePe
 .formula-action-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
 .formula-action-left { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .create-design-btn { margin-left: auto; flex: 0 0 auto; min-height: 38px; padding: 6px 14px; font-weight: 700; white-space: nowrap; }
-.numpad-syms { display: inline-flex; align-items: center; gap: 4px; }
-.sym-btn { min-width: 30px; height: 30px; padding: 0 6px; border: 1px solid var(--border); border-radius: 7px; background: var(--paper); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-.sym-btn:active { background: var(--btn-hover); }
 .frac-amp { font-size: 12px; font-weight: 700; color: var(--muted); padding: 0 2px; }
 .practice-popup-backdrop { position: fixed; inset: 0; z-index: 1300; background: rgba(0, 0, 0, 0.48); display: flex; align-items: center; justify-content: center; padding: 18px; }
 .practice-popup-backdrop[hidden] { display: none; }
