@@ -2555,7 +2555,8 @@ const YOUTUBE_GUIDE_URL = ''; // ইউটিউব ভিডিও লিংক
     if (e.key === 'Escape' && modal.classList.contains('open')) closeInfo();
   });
 
-  // Welcome Popup shown when opening the app
+  // Welcome Popup shown ONLY ONCE on first open per device
+  const WELCOME_SEEN_KEY = 'fsd_welcome_seen_v1';
   const welcomeModal = document.getElementById('welcomeModal');
   const closeWelcomeBtn = document.getElementById('closeWelcomeBtn');
   const welcomeLearnBtn = document.getElementById('welcomeLearnBtn');
@@ -2563,13 +2564,19 @@ const YOUTUBE_GUIDE_URL = ''; // ইউটিউব ভিডিও লিংক
 
   function closeWelcome() {
     if (!welcomeModal) return;
+    try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch (_) {}
     welcomeModal.classList.remove('open');
     welcomeModal.hidden = true;
   }
 
+  let alreadySeenWelcome = false;
+  try { alreadySeenWelcome = localStorage.getItem(WELCOME_SEEN_KEY) === '1'; } catch (_) {}
+
   if (welcomeModal) {
-    welcomeModal.hidden = false;
-    welcomeModal.classList.add('open');
+    if (!alreadySeenWelcome) {
+      welcomeModal.hidden = false;
+      welcomeModal.classList.add('open');
+    }
     if (closeWelcomeBtn) closeWelcomeBtn.addEventListener('click', closeWelcome);
     if (welcomeSkipBtn) {
       welcomeSkipBtn.addEventListener('click', () => {
