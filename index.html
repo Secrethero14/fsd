@@ -64,7 +64,7 @@
           <input type="text" id="formulaInput" inputmode="text" enterkeyhint="done" placeholder="2/2 বা 3/1" aria-label="Formula" autocomplete="off" />
         </div>
         <div class="formula-field" id="formula2Field" hidden>
-          <label class="label-text" id="formula2Label" for="formula2Input">Base 2 Formula</label>
+          <label class="label-text" id="formula2Label" for="formula2Input">Base B Formula</label>
           <input type="text" id="formula2Input" inputmode="text" enterkeyhint="done" placeholder="3/1" aria-label="Second Formula" autocomplete="off" />
         </div>
         <div class="formula-field formula-field-move" id="moveField" hidden>
@@ -418,7 +418,7 @@
 
       <div class="nav-dev-section">
         <div class="nav-dev-heading">Developer</div>
-        <a class="nav-dev-card" href="https://web.facebook.com/rafii14.chowdhury/" target="_blank" rel="noopener noreferrer">
+        <a class="nav-dev-card" href="https://www.facebook.com/rafii14.chowdhury/" target="_blank" rel="noopener noreferrer">
           <span class="nav-dev-text">This tool is built by <strong>Rafi, RTEC.</strong></span>
           <span class="nav-msg-badge" aria-hidden="true">
             <svg class="icon nav-msg-icon" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
@@ -560,6 +560,20 @@
       <div class="practice-popup-title" id="practiceInfoTitle">প্র্যাকটিস মোড</div>
       <p class="practice-popup-msg" id="practiceInfoMsg"></p>
       <button type="button" class="primary practice-popup-btn" id="closePracticeInfoBtn">✓ ঠিক আছে</button>
+    </div>
+  </div>
+
+  <div id="welcomeModal" class="welcome-backdrop" hidden>
+    <div class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+      <button type="button" class="welcome-close-btn" id="closeWelcomeBtn" aria-label="বন্ধ করুন">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+      <div class="welcome-title" id="welcomeTitle">Welcome to FSD খাতা</div>
+      <p class="welcome-sub">এই খাতা ব্যবহারের —</p>
+      <div class="welcome-actions">
+        <button type="button" class="primary welcome-btn" id="welcomeLearnBtn">নিয়ম জানতে চাই</button>
+        <button type="button" class="welcome-btn welcome-btn-secondary" id="welcomeSkipBtn">নিয়ম জানতে চাই না</button>
+      </div>
     </div>
   </div>
 

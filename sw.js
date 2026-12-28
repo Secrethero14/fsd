@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fsd-khata-v15';
+const CACHE_NAME = 'fsd-khata-v16';
 const ASSETS = [
   './',
   './index.html',

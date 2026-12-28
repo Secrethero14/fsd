@@ -264,7 +264,7 @@ function getDiamondSourceIndex(idx, total) {
 // Dynamic Axis Labels for Normal, Diamond, Diaper, Quarters (works for ANY N, even or odd!)
 function getAxisLabel(idx, total, isX) {
   const customMap = isX ? state.customXLabels : state.customYLabels;
-  if (customMap && customMap[idx] !== undefined && customMap[idx] !== '') {
+  if (customMap && Object.prototype.hasOwnProperty.call(customMap, idx)) {
     return customMap[idx];
   }
   if (state.axisMode === 'normal' || state.axisMode === 'quarters') {
@@ -804,6 +804,16 @@ weaveGrid.addEventListener('pointercancel', () => {
   panDrag = null;
   touchTapCandidate = null;
   finishGridStroke();
+});
+window.addEventListener('pointerup', () => {
+  if (state.isDrawing) finishGridStroke();
+  touchTapCandidate = null;
+  panDrag = null;
+});
+window.addEventListener('pointercancel', () => {
+  state.isDrawing = false;
+  touchTapCandidate = null;
+  panDrag = null;
 });
 
 let axisDragMode = null;
@@ -1961,6 +1971,8 @@ function applyNavToolsState(cfg) {
 
   toggleCellBorderSwitch.checked = !!cfg.cellborder;
   toggleFreePenSwitch.checked = !!cfg.draw;
+  document.body.classList.toggle('has-cellborder', !!cfg.cellborder);
+  document.body.classList.toggle('has-draw', !!cfg.draw);
 
   if ((!cfg.cellborder && state.toolMode === 'cellborder') || (!cfg.draw && state.toolMode === 'draw')) {
     setToolMode('cross');
@@ -2172,20 +2184,55 @@ window.addEventListener('resize', renderGrid);
   $('repeatInput').addEventListener('keydown', e => { if (e.key === 'Enter') setTimeout(fit); });
 
   // বাইরে চাপলে বা ফোনের ব্যাক বাটনে বন্ধ
-  const panels = [['leftNavDrawer','closeLeftNavBtn'], ['historyDrawer','closeHistoryBtn'], ['stepsDrawer','closeStepsBtn'], ['planModalBackdrop','closePlanModalBtn'], ['designPickerModal','closeDesignPickerBtn'], ['infoPageModal','closeInfoPageBtn'], ['practiceInfoModal','closePracticeInfoBtn']];
-  const isOpen = ([id]) => $(id).classList.contains('open');
+  const panels = [
+    ['leftNavDrawer','closeLeftNavBtn'],
+    ['historyDrawer','closeHistoryBtn'],
+    ['stepsDrawer','closeStepsBtn'],
+    ['planModalBackdrop','closePlanModalBtn'],
+    ['designPickerModal','closeDesignPickerBtn'],
+    ['infoPageModal','closeInfoPageBtn'],
+    ['practiceInfoModal','closePracticeInfoBtn'],
+    ['welcomeModal','closeWelcomeBtn']
+  ];
+  const isOpen = ([id]) => {
+    const node = $(id);
+    return !!(node && node.classList.contains('open'));
+  };
   let pushed = false;
-  function sync() {
+  let ignoringPop = false;
+  let syncTimer = 0;
+  function syncNow() {
     $('scrim').classList.toggle('on', panels.slice(0, 2).some(isOpen));
     const any = panels.some(isOpen);
-    if (any && !pushed) { history.pushState({ panel: true }, ''); pushed = true; }
-    else if (!any && pushed) { pushed = false; history.back(); }
+    if (any && !pushed) {
+      history.pushState({ panel: true }, '');
+      pushed = true;
+    } else if (!any && pushed) {
+      pushed = false;
+      ignoringPop = true;
+      history.back();
+      setTimeout(() => { ignoringPop = false; }, 120);
+    }
   }
-  const closeAll = list => list.filter(isOpen).forEach(([, btn]) => $(btn).click());
+  function sync() {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncNow, 0);
+  }
+  const closeAll = list => list.filter(isOpen).forEach(([, btn]) => {
+    const b = $(btn);
+    if (b) b.click();
+  });
   const watcher = new MutationObserver(sync);
-  panels.forEach(([id]) => watcher.observe($(id), { attributes: true, attributeFilter: ['class'] }));
-  window.addEventListener('popstate', () => { if (pushed) { pushed = false; closeAll(panels); } });
+  panels.forEach(([id]) => {
+    const node = $(id);
+    if (node) watcher.observe(node, { attributes: true, attributeFilter: ['class'] });
+  });
+  window.addEventListener('popstate', () => {
+    if (ignoringPop) { ignoringPop = false; return; }
+    if (pushed) { pushed = false; closeAll(panels); $('scrim').classList.remove('on'); }
+  });
   $('scrim').addEventListener('click', () => closeAll(panels.slice(0, 2)));
+  syncNow();
 })();
 
 (() => {
@@ -2357,10 +2404,18 @@ window.addEventListener('resize', renderGrid);
   });
 
   installBtn.addEventListener('click', async () => {
-    const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-      window.navigator.standalone === true;
+    const ua = navigator.userAgent || '';
+    const isApkWebView = /;\s*wv\)/i.test(ua) ||
+      Boolean(window.FSD_IS_APK || window.Android || window.AndroidApp) ||
+      document.referrer.startsWith('android-app://');
+    const isStandalone = (window.matchMedia && (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.matchMedia('(display-mode: minimal-ui)').matches
+    )) || window.navigator.standalone === true || isApkWebView;
+
     if (isStandalone) {
-      showToast('অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে');
+      showToast('অ্যাপটি ইন্সটল আছে');
       return;
     }
     const promptEvt = window.__fsdInstallPrompt;
@@ -2375,11 +2430,13 @@ window.addEventListener('resize', renderGrid);
       } catch (_) {}
       return;
     }
-    showToast('এই ব্রাউজারে অটো-ইনস্টল প্রম্পট এখনো রেডি নয় (বা iOS-এ Share → Add to Home Screen চাপুন)');
+    showToast('এই ব্রাউজার থেকে সরাসরি ইনস্টল হচ্ছে না — মেনু (⋮ / Share) → Install app / Add to Home Screen চাপুন');
   });
 })();
 
-// Full-page User Guideline & Acknowledgement Views
+// Full-page User Guideline & Acknowledgement Views + Welcome Popup
+const YOUTUBE_GUIDE_URL = ''; // ইউটিউব ভিডিও লিংক পেলে এখানে বসিয়ে দাও
+
 (() => {
   const modal = document.getElementById('infoPageModal');
   const titleEl = document.getElementById('infoPageTitle');
@@ -2389,10 +2446,31 @@ window.addEventListener('resize', renderGrid);
   const ackBtn = document.getElementById('openAckBtn');
   if (!modal || !guideBtn || !ackBtn) return;
 
+  function buildVideoCardHTML() {
+    const hasUrl = Boolean(YOUTUBE_GUIDE_URL && YOUTUBE_GUIDE_URL.trim());
+    const actionEl = hasUrl
+      ? `<a class="guide-video-btn" href="${YOUTUBE_GUIDE_URL.trim()}" target="_blank" rel="noopener noreferrer">ভিডিও দেখুন</a>`
+      : `<button type="button" class="guide-video-btn is-disabled" id="guideVideoPendingBtn">ভিডিও দেখুন</button>`;
+    return `
+      <div class="guide-video-card">
+        <div class="guide-video-info">
+          <span class="guide-video-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+          </span>
+          <div class="guide-video-text">
+            <span class="guide-video-title">ভিডিও টিউটোরিয়াল (YouTube)</span>
+            <span class="guide-video-sub">${hasUrl ? 'FSD খাতা ব্যবহারের সহজ ভিডিও গাইড' : 'ভিডিও টিউটোরিয়াল শীঘ্রই যুক্ত করা হবে'}</span>
+          </div>
+        </div>
+        ${actionEl}
+      </div>`;
+  }
+
   const PAGES = {
     guide: {
       title: 'User Guideline',
-      html: `
+      getHtml: () => `
+        ${buildVideoCardHTML()}
         <div class="info-page-card">
           <h3>সহজভাবে একটি ডিজাইন যেভাবে আঁকবেন</h3>
           <p><strong>প্র্যাকটিস মোড কী?</strong> মেনুতে <strong>প্র্যাকটিস মোড</strong> চালু থাকলে আপনি নিজেই ঘরে ট্যাপ/ক্লিক করে × বসাবেন। আর বন্ধ করলে শুধু ফর্মুলা বা ডিজাইন সিলেক্ট করলেই ডিজাইন নিজেই তৈরি হয়ে যাবে।</p>
@@ -2410,7 +2488,7 @@ window.addEventListener('resize', renderGrid);
     },
     ack: {
       title: 'Acknowledgement',
-      html: `
+      getHtml: () => `
         <div class="info-page-card">
           <h3>কৃতজ্ঞতা স্বীকার</h3>
           <p>এই টুলে ব্যবহৃত ডিজাইনগুলো <strong>Akib ভাই (AE-44)</strong>, উনার নোট এবং <strong>সাইফুল স্যারের</strong> ক্লাস থেকে নেওয়া হয়েছে।</p>
@@ -2426,7 +2504,13 @@ window.addEventListener('resize', renderGrid);
     leftNavDrawer.classList.remove('open');
     navMenuBtn.classList.remove('is-active');
     titleEl.textContent = data.title;
-    bodyEl.innerHTML = data.html;
+    bodyEl.innerHTML = data.getHtml();
+    const pendingBtn = document.getElementById('guideVideoPendingBtn');
+    if (pendingBtn) {
+      pendingBtn.addEventListener('click', () => {
+        showToast('ভিডিও লিংক শীঘ্রই যুক্ত করা হবে');
+      });
+    }
     bodyEl.scrollTop = 0;
     modal.classList.add('open');
   }
@@ -2441,6 +2525,42 @@ window.addEventListener('resize', renderGrid);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modal.classList.contains('open')) closeInfo();
   });
+
+  // Welcome Popup shown when opening the app
+  const welcomeModal = document.getElementById('welcomeModal');
+  const closeWelcomeBtn = document.getElementById('closeWelcomeBtn');
+  const welcomeLearnBtn = document.getElementById('welcomeLearnBtn');
+  const welcomeSkipBtn = document.getElementById('welcomeSkipBtn');
+
+  function closeWelcome() {
+    if (!welcomeModal) return;
+    welcomeModal.classList.remove('open');
+    welcomeModal.hidden = true;
+  }
+
+  if (welcomeModal) {
+    welcomeModal.hidden = false;
+    welcomeModal.classList.add('open');
+    if (closeWelcomeBtn) closeWelcomeBtn.addEventListener('click', closeWelcome);
+    if (welcomeSkipBtn) {
+      welcomeSkipBtn.addEventListener('click', () => {
+        closeWelcome();
+        showToast('ঠিক আছে, তাহলে নিজে নিজেই এক্সপ্লোর করে দেখে নিন।');
+      });
+    }
+    if (welcomeLearnBtn) {
+      welcomeLearnBtn.addEventListener('click', () => {
+        closeWelcome();
+        openInfo('guide');
+      });
+    }
+    welcomeModal.addEventListener('click', (e) => {
+      if (e.target === welcomeModal) closeWelcome();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !welcomeModal.hidden) closeWelcome();
+    });
+  }
 })();
 
 (() => {
@@ -2541,8 +2661,8 @@ window.addEventListener('resize', renderGrid);
     }
     el('formulaInput').placeholder = design.placeholder || '2/2 বা 3/1';
     if (design.showSecondFormula) {
-      if (f1Label) f1Label.textContent = 'Base 1 Formula';
-      if (f2Label) f2Label.textContent = 'Base 2 Formula';
+      if (f1Label) f1Label.textContent = 'Base A Formula';
+      if (f2Label) f2Label.textContent = 'Base B Formula';
       if (f2Field) f2Field.hidden = false;
       el('formula2Input').placeholder = design.secondPlaceholder || '3/1';
       if ((fillDefault || !el('formula2Input').value.trim()) && design.defaultSecondFormula) {

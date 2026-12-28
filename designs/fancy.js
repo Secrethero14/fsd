@@ -375,20 +375,31 @@
         }
       }
 
+      const xLabels = {};
+      const yLabels = {};
+      for (let i = 0; i < n; i++) {
+        xLabels[i * 2] = String(i + 1);
+        xLabels[i * 2 + 1] = '';
+        yLabels[i * 2] = String(i + 1);
+        yLabels[i * 2 + 1] = '';
+      }
+
       return {
         cols: total,
         rows: total,
         grid,
         axisMode: 'normal',
+        customXLabels: xLabels,
+        customYLabels: yLabels,
         baseDesigns: [{ label: `Base A: 1/${n - 1} Sateen (${n}×${n})`, cols: n, rows: n, grid: baseA }],
         title: `${total}×${total} Plain-base Crepe`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: 'Z' },
         steps: [
           `⚠️ শর্ত (Criteria): Plain-base Crepe-এ বেস Sateen ${n}×${n} হলে ফাইনাল রিপিট হবে দ্বিগুণ (${total}×${total})। Float ৩-এর বেশি হওয়া যাবে না।`,
-          `ধাপ ১: Base A বক্সে একটি ${n}×${n} Regular বা Irregular Sateen আঁকো।`,
-          `ধাপ ২: Sateen-এর × বিন্দুগুলো ১ ঘর পরপর (কলাম 1,3,5... এবং রো 1,3,5...) বসিয়ে সম্প্রসারণ করো।`,
-          `ধাপ ৩: প্রতিটি Sateen বিন্দু থেকে Multiple Twill (${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')}) বসাও।`,
-          'ধাপ ৪: মাঝের ফাঁকা কলামগুলোতে (2,4,6...) Plain Weave বসিয়ে দাও।'
+          `ধাপ ১: Base A বক্সে একটি ${n}×${n} Regular বা Irregular Sateen আঁকো (নাম্বারিং: 1..${n})।`,
+          `ধাপ ২: ফাইনাল গ্রিডে নিচে ও বামে ১ ঘর পরপর গ্যাপ দিয়ে Base A-এর নাম্বার বসাও (1, ফাঁকা, 2, ফাঁকা, 3, ...)—মাঝের ফাঁকা রো ও কলামে কোনো নাম্বার হবে না।`,
+          `ধাপ ৩: Base A-এর প্রতিটি × বিন্দু ওই নাম্বার মিলিয়ে ফাইনাল গ্রিডে বসাও এবং সেখান থেকে Multiple Twill (${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')}) আঁকো।`,
+          'ধাপ ৪: মাঝের ফাঁকা (নাম্বারবিহীন) কলামগুলোতে Plain Weave বসিয়ে দাও।'
         ]
       };
     }
