@@ -1492,6 +1492,7 @@ historyToggleBtn.addEventListener('click', () => {
 });
 
 closeStepsBtn.addEventListener('click', () => {
+  if (isEditingSteps && typeof saveCustomStepsNow === 'function') saveCustomStepsNow(false);
   stepsDrawer.classList.remove('open');
   syncDrawerButtons();
 });
@@ -1560,7 +1561,20 @@ const editStepsBtn = document.getElementById('editStepsBtn');
 const resetStepsBtn = document.getElementById('resetStepsBtn');
 const stepsCustomNote = document.getElementById('stepsCustomNote');
 let currentAutoSteps = '';
+let currentStepsKey = '';
 let isEditingSteps = false;
+let stepsAutoSaveTimer = 0;
+
+function saveCustomStepsNow(showMsg) {
+  const key = getCurrentStepsDesignKey();
+  const map = getCustomStepsMap();
+  map[key] = stepsTextarea.value;
+  setCustomStepsMap(map);
+  try { localStorage.setItem(SAVED_STEPS_KEY, stepsTextarea.value); } catch (_) {}
+  syncStepsMetaUI();
+  if (state.checklistMode) renderChecklist();
+  if (showMsg) showToast('আপনার কাস্টম স্টেপস এই ডিভাইসে সেভ হয়েছে');
+}
 
 function getCustomStepsMap() {
   try { return JSON.parse(localStorage.getItem(CUSTOM_STEPS_KEY) || '{}'); } catch (_) { return {}; }
@@ -1604,14 +1618,21 @@ editStepsBtn.addEventListener('click', () => {
     setStepsEditing(true);
     return;
   }
-  const key = getCurrentStepsDesignKey();
-  const map = getCustomStepsMap();
-  map[key] = stepsTextarea.value;
-  setCustomStepsMap(map);
-  try { localStorage.setItem(SAVED_STEPS_KEY, stepsTextarea.value); } catch (_) {}
+  clearTimeout(stepsAutoSaveTimer);
+  saveCustomStepsNow(true);
   setStepsEditing(false);
-  syncStepsMetaUI();
-  showToast('আপনার কাস্টম স্টেপস এই ডিভাইসে সেভ হয়েছে');
+});
+
+stepsTextarea.addEventListener('input', () => {
+  if (!isEditingSteps) return;
+  clearTimeout(stepsAutoSaveTimer);
+  stepsAutoSaveTimer = setTimeout(() => saveCustomStepsNow(false), 250);
+});
+
+stepsTextarea.addEventListener('blur', () => {
+  if (!isEditingSteps) return;
+  clearTimeout(stepsAutoSaveTimer);
+  saveCustomStepsNow(false);
 });
 
 resetStepsBtn.addEventListener('click', () => {
@@ -1636,6 +1657,10 @@ window.FSD_APPLY_DESIGN_STEPS = function (designId, autoText) {
   currentAutoSteps = autoText || '';
   const map = getCustomStepsMap();
   const key = designId || '__general__';
+  if (key !== currentStepsKey) {
+    state.checkedSteps = {};
+    currentStepsKey = key;
+  }
   const textToShow = Object.prototype.hasOwnProperty.call(map, key) ? map[key] : currentAutoSteps;
   stepsTextarea.value = textToShow;
   try { localStorage.setItem(SAVED_STEPS_KEY, textToShow); } catch (_) {}
@@ -1758,7 +1783,11 @@ function renderSavedHistory() {
       if (typeof item.steps === 'string') {
         stepsTextarea.value = item.steps;
         localStorage.setItem(SAVED_STEPS_KEY, item.steps);
+        state.checkedSteps = {};
         if (state.checklistMode) renderChecklist();
+      }
+      if (typeof window.FSD_LOAD_BASE_DESIGNS === 'function') {
+        window.FSD_LOAD_BASE_DESIGNS(null, false, '');
       }
       pushHistory();
       renderGrid();
@@ -2798,6 +2827,8 @@ const YOUTUBE_GUIDE_URL = ''; // ইউটিউব ভিডিও লিংক
     const isPractice = el('practiceSwitch').checked;
     syncContextualInputs(design, !isPractice);
     if (!design) {
+      el('formulaFraction').innerHTML = '';
+      showError('');
       if (typeof window.FSD_LOAD_BASE_DESIGNS === 'function') window.FSD_LOAD_BASE_DESIGNS(null, false, '');
       return;
     }

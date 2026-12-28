@@ -47,9 +47,10 @@
         rows: R,
         grid: H.buildBasicTwillGrid(p.seq, d, C, R),
         axisMode: 'normal',
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Basic Twill`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Basic Twill`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          '⚠️ শর্ত (Criteria): Basic Twill-এ ফর্মুলার মোট যোগফল কমপক্ষে ৩ হতে হবে (যেমন 2/1 = 3, 2/2 = 4)।',
           `ধাপ ১: ফর্মুলার যোগফল = ${p.length}। তাই বেস রিপিট সাইজ ${p.length}×${p.length} (বর্তমান গ্রিড ${C}×${R})।`,
           `ধাপ ২: # এর পাশের ১ নম্বর কলামে নিচ থেকে ফর্মুলা অনুযায়ী আপ (×) ও ডাউন (ফাঁকা) বসাও।`,
           `ধাপ ৩: যেহেতু এটি ${d}-Twill, তাই প্রতিটি পরের কলামে প্যাটার্নটি ১ ঘর করে ${d === 'Z' ? 'ওপরে' : 'নিচে'} সরিয়ে বসাও।`
@@ -88,7 +89,7 @@
         axisMode: 'normal',
         customXLabels: xLabels,
         baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Horizontal Zig-zag`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Horizontal Zig-zag`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
           `⚠️ শর্ত (Criteria): Horizontal Zig-zag-এ বেস ${L}×${L} টুইলের পর রিপিট হয় (2L)×L = ${cols}×${L}।`,
@@ -129,7 +130,7 @@
         axisMode: 'normal',
         customYLabels: yLabels,
         baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Vertical Zig-zag`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Vertical Zig-zag`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
           `⚠️ শর্ত (Criteria): Vertical Zig-zag-এ বেস ${L}×${L} টুইলের পর রিপিট হয় L×(2L) = ${L}×${rows}।`,
@@ -174,7 +175,7 @@
         axisMode: 'normal',
         customXLabels: xLabels,
         baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Horizontal Herringbone`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Horizontal Herringbone`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
           `⚠️ শর্ত (Criteria): Herringbone-এ পরের অর্ধেকে শুধু কলামের ক্রমই উল্টো হয় না, Up↔Down-ও উল্টে যায় (তাই ড্যাশ ${L}'..1')।`,
@@ -219,7 +220,7 @@
         axisMode: 'normal',
         customYLabels: yLabels,
         baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Vertical Herringbone`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Vertical Herringbone`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
           `⚠️ শর্ত (Criteria): Vertical Herringbone-এ ওপরের অর্ধেকে রো-এর ক্রম ও Up↔Down দুটোই উল্টে যায় (${L}'..1')।`,
@@ -266,9 +267,10 @@
         rows: R,
         grid,
         axisMode: 'diamond',
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Diamond`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Diamond`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          '⚠️ শর্ত (Criteria): Diamond-এ মোট রিপিট বেস ইউনিটের দ্বিগুণ এবং গ্রিডকে সমান ৪ ভাগে ভাগ করতে হয়।',
           `ধাপ ১: বেস ইউনিট (${baseC}×${baseR}) এর জন্য মোট রিপিট সাইজ = ${C}×${R}। ৪ ভাগে ভাগ করো।`,
           `ধাপ ২: X ও Y উভয় অক্ষে নাম্বারিং করো: ${xOrd}।`,
           `ধাপ ৩: নিচে-বামের বেস ভাগে ${d}-Twill আঁকো।`,
@@ -312,9 +314,10 @@
         rows: R,
         grid,
         axisMode: 'diaper',
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Diaper`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Diaper`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          '⚠️ শর্ত (Criteria): Diaper-এ মোট রিপিট বেস ইউনিটের দ্বিগুণ এবং বিপরীত কোয়ার্টারে Up↔Down উল্টাতে হয়।',
           `ধাপ ১: বেস ইউনিট (${baseC}×${baseR}) এর জন্য মোট রিপিট সাইজ = ${C}×${R}। ৪ ভাগে ভাগ করো।`,
           `ধাপ ২: X ও Y উভয় অক্ষে নাম্বারিং করো: 1..${baseC}, ${baseC}'..1'।`,
           `ধাপ ৩: নিচে-বামের ভাগে ${d}-Twill আঁকো।`,
@@ -357,7 +360,7 @@
         axisMode: 'normal',
         customXLabels: xLabels,
         baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Broken Twill`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Broken Twill`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
           '⚠️ শর্ত (Criteria): Broken Twill-এ শুধু পরের অর্ধেকের কলাম ক্রম উল্টো হয়, Up↔Down ইনভার্ট হয় না।',
@@ -406,7 +409,7 @@
         axisMode: 'normal',
         customXLabels: xLabels,
         baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Re-arranged (Warp)`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Re-arranged (Warp)`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
           '⚠️ শর্ত (Criteria): আগে একটি বেস টুইল এঁকে তারপর কলামের ক্রম (যেমন 1 4 3 2 বা 3 4 1 2) অনুযায়ী সাজাতে হয়।',
@@ -453,7 +456,7 @@
         axisMode: 'normal',
         customYLabels: yLabels,
         baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Re-arranged (Weft)`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Re-arranged (Weft)`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
           '⚠️ শর্ত (Criteria): আগে একটি বেস টুইল এঁকে তারপর রো-এর ক্রম (যেমন 1 4 3 2) অনুযায়ী সাজাতে হয়।',
@@ -636,9 +639,10 @@
         rows: L,
         grid,
         axisMode: 'normal',
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Warp-way Stepped Twill`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Warp-way Stepped Twill`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          '⚠️ শর্ত (Criteria): Warp-way Stepped Twill-এ প্রতি বেস কলাম শেষে পরের কলামটি উল্টে (Up↔Down) শুরু করতে হয়।',
           `ধাপ ১: প্রথমে ${L}×${L} বেস ${d}-Twill আঁকো।`,
           `ধাপ ২: প্রতি ${L}টি কলাম শেষে পরের কলামে "step" দাও — অর্থাৎ আগের কলামের ঠিক বিপরীত (Up→Down, Down→Up) বসাও।`,
           `ধাপ ৩: সেখান থেকে আবার ${d}-Twill নিয়মে ${L}টি কলাম আগাও — যতক্ষণ না ১ নম্বর কলামের প্যাটার্নটি আবার ফিরে আসে (${cols}×${L})।`
@@ -689,9 +693,10 @@
         rows,
         grid,
         axisMode: 'normal',
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Weft-way Stepped Twill`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Weft-way Stepped Twill`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          '⚠️ শর্ত (Criteria): Weft-way Stepped Twill-এ প্রতি বেস রো শেষে পরের রো-টি উল্টে (Up↔Down) শুরু করতে হয়।',
           `ধাপ ১: প্রথমে ${L}×${L} বেস ${d}-Twill আঁকো।`,
           `ধাপ ২: প্রতি ${L}টি রো শেষে পরের রো-তে "step" দাও — আগের রো-এর বিপরীত (Up→Down, Down→Up)।`,
           `ধাপ ৩: এভাবে চলতে থাকবে যতক্ষণ না ১ নম্বর রো-এর প্যাটার্ন ফিরে আসে (${L}×${rows})।`
@@ -734,7 +739,7 @@
         axisMode: 'normal',
         customXLabels: xLabels,
         baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Warp Elongated`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Warp Elongated`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
           `⚠️ শর্ত (Criteria): Elongated Twill-এ L বিজোড় হলে বাদ যাওয়া কলামগুলো শেষে বসে (L×L); L জোড় হলে বাদ যাওয়াগুলো লাগে না।`,
@@ -781,7 +786,7 @@
         axisMode: 'normal',
         customYLabels: yLabels,
         baseDesigns: [{ label: `Base Twill A (${L}×${L})`, cols: L, rows: L, grid: base }],
-        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} ${d} Weft Elongated`,
+        title: `${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')} Weft Elongated`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
           `⚠️ শর্ত (Criteria): Elongated Twill (Weft-way)-এ L বিজোড় হলে বাদ যাওয়া রো-গুলো ওপরে বসে (L×L); L জোড় হলে বাদ যাওয়াগুলো লাগে না।`,
@@ -956,6 +961,7 @@
         title: `Single Shaded Twill ${L}×${L}`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          '⚠️ শর্ত (Criteria): Single Shaded Twill-এ Warp Up ক্রমান্বয়ে কমে (বা বাড়ে) ও মোট রিপিট = ফর্মুলার সব সংখ্যার যোগফল।',
           `ধাপ ১: ফর্মুলাটি হলো Multiple Twill (${p.tops.map((u, i) => `${u}/${p.bottoms[i]}`).join(' ')}), মোট রিপিট = ${L}×${L}।`,
           'ধাপ ২: ক্রমান্বয়ে Warp Up কমতে থাকে এবং Warp Down বাড়তে থাকে।',
           `ধাপ ৩: # এর পাশের ১ নম্বর কলামে নিচ থেকে ফর্মুলা বসিয়ে ${d}-Twill নিয়মে প্রতি কলামে ১ ঘর ${d === 'Z' ? 'ওপরে' : 'নিচে'} সরাও।`
@@ -986,6 +992,7 @@
         title: `Double Shaded Twill ${L}×${L}`,
         formulaInfo: { tops: p.tops, bottoms: p.bottoms, suffix: d },
         steps: [
+          '⚠️ শর্ত (Criteria): Double Shaded Twill-এ Warp Up প্রথমে ক্রমান্বয়ে বাড়ে ও পরে কমে; মোট রিপিট = সব সংখ্যার যোগফল।',
           `ধাপ ১: Double Shaded ফর্মুলার মোট রিপিট = ${L}×${L}।`,
           'ধাপ ২: প্রথমে Warp Up ধীরে ধীরে বাড়ে, তারপর আবার ধীরে ধীরে কমে।',
           `ধাপ ৩: ${d}-Twill নিয়মে পুরো ${L}×${L} গ্রিড ভরো।`
