@@ -1378,6 +1378,7 @@ label[for="repeatInput"] { display: inline-block; }
 #repeatEditBtn { flex-direction: column; gap: 1px; width: 40px; height: 40px; }
 #repeatEditBtn span { font-size: 10px; line-height: 1; font-weight: 600; }
 body.view-only #crossBar, body.view-only .mode-btn[data-mode="cross"], body.view-only .scroll-strip,
+body.view-only #autoFillBtn, body.view-only #autoDiamondBtn, body.view-only #autoDiaperBtn,
 body.view-only .rail #undoBtn, body.view-only .rail #redoBtn { display: none !important; }
 body.view-only:not(.bd-mode) #weaveGrid, body.view-only:not(.draw-mode) #drawOverlay, body.view-only:not(.bd-mode) .x-label, body.view-only:not(.bd-mode) .y-label,
 body.view-only:not(.bd-mode) .base-mini-grid, body.view-only:not(.bd-mode) .base-axis-num, body.view-only #baseARepeat, body.view-only #baseBRepeat { pointer-events: none; }

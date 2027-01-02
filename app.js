@@ -88,6 +88,34 @@ const footerHint = document.getElementById('footerHint');
 const axisModeSelect = document.getElementById('axisModeSelect');
 const autoDiamondBtn = document.getElementById('autoDiamondBtn');
 const autoDiaperBtn = document.getElementById('autoDiaperBtn');
+const autoFillBtn = document.getElementById('autoFillBtn');
+
+const AUTO_FILL_RULES = {
+  'regular-matt': { mode: 'copy-invert', label: 'কপি+উল্টো (৪-ভাগ)', tip: 'নিচে-বামের ভাগ থেকে বাকি ৩ ভাগ কপি ও উল্টো (Up↔Down) করুন' },
+  'stitch-matt': { mode: 'copy-invert', label: 'কপি+উল্টো (৪-ভাগ)', tip: 'নিচে-বামের ভাগ থেকে বাকি ৩ ভাগ কপি ও উল্টো (Up↔Down) করুন' },
+  'fancy-matt': { mode: 'copy-invert', label: 'কপি+উল্টো (৪-ভাগ)', tip: 'নিচে-বামের ভাগ থেকে বাকি ৩ ভাগ কপি ও উল্টো (Up↔Down) করুন' },
+  'mock-leno': { mode: 'copy-invert', label: 'কপি+উল্টো (৪-ভাগ)', tip: 'নিচে-বামের ভাগ থেকে বাকি ৩ ভাগ কপি ও উল্টো (Up↔Down) করুন' },
+  'cw-birds-eye': { mode: 'copy-invert', label: 'কপি+উল্টো (৪-ভাগ)', tip: 'নিচে-বামের Motif থেকে বাকি ৩ ভাগ কপি ও উল্টো (Up↔Down) করুন' },
+  'horizontal-zigzag': { mode: 'zigzag-h', label: 'মিরর (Horizontal)', tip: 'বামের অর্ধেক থেকে ডানপাশে Zig-zag মিরর করুন' },
+  'vertical-zigzag': { mode: 'zigzag-v', label: 'মিরর (Vertical)', tip: 'নিচের অর্ধেক থেকে ওপরে Zig-zag মিরর করুন' },
+  'horizontal-herringbone': { mode: 'herringbone-h', label: 'মিরর+উল্টো (H)', tip: 'বামের অর্ধেক থেকে ডানপাশে উল্টে (Herringbone) বসান' },
+  'vertical-herringbone': { mode: 'herringbone-v', label: 'মিরর+উল্টো (V)', tip: 'নিচের অর্ধেক থেকে ওপরে উল্টে (Herringbone) বসান' },
+  'crepe-reversing': { mode: 'crepe-reverse', label: 'রিভার্স (৪-ভাগ)', tip: 'আঁকা মোটিফ থেকে বাকি ৩ ভাগ ডানে-বামে ও Up↔Down উল্টে বসান' }
+};
+
+function syncAutoFillBtn(designId) {
+  if (!autoFillBtn) return;
+  const rule = AUTO_FILL_RULES[designId || ''];
+  if (!rule) {
+    autoFillBtn.style.display = 'none';
+    autoFillBtn.dataset.fillMode = '';
+    return;
+  }
+  autoFillBtn.textContent = rule.label;
+  autoFillBtn.title = rule.tip;
+  autoFillBtn.dataset.fillMode = rule.mode;
+  autoFillBtn.style.display = 'inline-flex';
+}
 
 const crossBar = document.getElementById('crossBar');
 const cellBorderBar = document.getElementById('cellBorderBar');
@@ -470,6 +498,96 @@ function fillQuadrants(invertReverse) {
 
 autoDiamondBtn.addEventListener('click', () => fillQuadrants(false));
 autoDiaperBtn.addEventListener('click', () => fillQuadrants(true));
+
+if (autoFillBtn) {
+  autoFillBtn.addEventListener('click', () => {
+    const mode = autoFillBtn.dataset.fillMode;
+    if (!mode) return;
+    const hC = Math.ceil(state.cols / 2);
+    const hR = Math.ceil(state.rows / 2);
+    let msg = '';
+
+    if (mode === 'copy-invert') {
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          if (r < hR && c < hC) continue;
+          const srcVal = state.grid[r % hR][c % hC];
+          const sameDiag = r >= hR && c >= hC;
+          state.grid[r][c] = sameDiag ? srcVal : (srcVal ? null : 'ink');
+        }
+      }
+      msg = '৪-ভাগ (কপি+উল্টো) তৈরি হয়েছে';
+    } else if (mode === 'zigzag-h') {
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = hC; c < state.cols; c++) {
+          const srcC = getDiamondSourceIndex(c, state.cols);
+          state.grid[r][c] = state.grid[r][srcC];
+        }
+      }
+      msg = 'Horizontal Zig-zag মিরর তৈরি হয়েছে';
+    } else if (mode === 'zigzag-v') {
+      for (let r = hR; r < state.rows; r++) {
+        const srcR = getDiamondSourceIndex(r, state.rows);
+        for (let c = 0; c < state.cols; c++) {
+          state.grid[r][c] = state.grid[srcR][c];
+        }
+      }
+      msg = 'Vertical Zig-zag মিরর তৈরি হয়েছে';
+    } else if (mode === 'herringbone-h') {
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = hC; c < state.cols; c++) {
+          const srcC = Math.max(0, hC - 1 - (c - hC));
+          state.grid[r][c] = state.grid[r][srcC] ? null : 'ink';
+        }
+      }
+      msg = 'Horizontal Herringbone তৈরি হয়েছে';
+    } else if (mode === 'herringbone-v') {
+      for (let r = hR; r < state.rows; r++) {
+        const srcR = Math.max(0, hR - 1 - (r - hR));
+        for (let c = 0; c < state.cols; c++) {
+          state.grid[r][c] = state.grid[srcR][c] ? null : 'ink';
+        }
+      }
+      msg = 'Vertical Herringbone তৈরি হয়েছে';
+    } else if (mode === 'crepe-reverse') {
+      let tlHasMark = false;
+      let blHasMark = false;
+      for (let lr = 0; lr < hR; lr++) {
+        for (let lc = 0; lc < hC; lc++) {
+          if (state.grid[hR + lr] && state.grid[hR + lr][lc]) tlHasMark = true;
+          if (state.grid[lr] && state.grid[lr][lc]) blHasMark = true;
+        }
+      }
+      const useBL = !tlHasMark && blHasMark;
+      const motif = Array.from({ length: hR }, (_, lr) =>
+        Array.from({ length: hC }, (_, lc) => {
+          const sr = useBL ? lr : (hR + lr);
+          return (state.grid[sr] && state.grid[sr][lc]) || null;
+        })
+      );
+      for (let r = 0; r < state.rows; r++) {
+        for (let c = 0; c < state.cols; c++) {
+          const inTL = r >= hR && c < hC;
+          const inBR = r < hR && c >= hC;
+          const lr = r % hR;
+          const lc = c % hC;
+          const keepSame = useBL ? !(inTL || inBR) : (inTL || inBR);
+          if (keepSame) {
+            state.grid[r][c] = motif[lr][lc];
+          } else {
+            const flipC = Math.max(0, hC - 1 - lc);
+            state.grid[r][c] = motif[lr][flipC] ? null : 'ink';
+          }
+        }
+      }
+      msg = 'Crepe ৪-ভাগ (রিভার্স+উল্টো) তৈরি হয়েছে';
+    }
+
+    pushHistory();
+    renderGrid();
+    showToast(msg);
+  });
+}
 
 let lastLabel = '', lastLabelAt = 0;
 function editLabel(store, i, title) {
@@ -1873,6 +1991,7 @@ function renderSavedHistory() {
       }
       autoDiamondBtn.style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
       autoDiaperBtn.style.display = state.axisMode === 'diaper' ? 'inline-flex' : 'none';
+      syncAutoFillBtn(targetId);
       state.customXLabels = item.customXLabels ? { ...item.customXLabels } : {};
       state.customYLabels = item.customYLabels ? { ...item.customYLabels } : {};
       state.grid = cloneGrid(item.grid);
@@ -2871,6 +2990,7 @@ const YOUTUBE_GUIDE_URL = ''; // ইউটিউব ভিডিও লিংক
       state.axisMode = d.axisMode || 'normal';
       el('autoDiamondBtn').style.display = state.axisMode === 'diamond' ? 'inline-flex' : 'none';
       el('autoDiaperBtn').style.display = state.axisMode === 'diaper' ? 'inline-flex' : 'none';
+      syncAutoFillBtn(d.designId || '');
       state.customXLabels = d.customXLabels || {};
       state.customYLabels = d.customYLabels || {};
       state.grid = d.grid;
@@ -2931,6 +3051,7 @@ const YOUTUBE_GUIDE_URL = ''; // ইউটিউব ভিডিও লিংক
 
   function syncContextualInputs(design, fillDefault) {
     syncDoubleClothPens(design);
+    syncAutoFillBtn(design ? design.id : '');
     const f1Label = el('formula1Label');
     const f2Field = el('formula2Field');
     const f2Label = el('formula2Label');
