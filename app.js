@@ -343,6 +343,9 @@ function renderGrid() {
   weaveGrid.style.gridTemplateColumns = `repeat(${state.cols}, ${cellSize}px)`;
   weaveGrid.style.gridTemplateRows = `repeat(${state.rows}, ${cellSize}px)`;
 
+  const isCWGrid = Array.isArray(state.bgGrid) && state.bgGrid.some(row => Array.isArray(row) && row.some(Boolean));
+  weaveGrid.classList.toggle('is-cw', isCWGrid);
+
   weaveGrid.innerHTML = '';
   yAxis.innerHTML = '';
   xAxis.innerHTML = '';

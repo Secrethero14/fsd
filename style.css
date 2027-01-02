@@ -606,18 +606,47 @@ body.dark .cell.mark-dc-f2b { color: #f4f4f6; }
 body.dark .cell.mark-dc-wadded { color: #c084fc; }
 
 /* Color & Weave cell shading (keeps black × readable) */
-.cell.bg-orange { background: #fb923c; color: #111113 !important; }
-.cell.bg-blue { background: #60a5fa; color: #0f172a !important; }
-.cell.bg-green { background: #4ade80; color: #052e16 !important; }
-.cell.bg-red { background: #f87171; color: #111113 !important; }
-body.dark .cell.bg-orange { background: #ea580c; color: #ffffff !important; }
-body.dark .cell.bg-blue { background: #2563eb; color: #ffffff !important; }
-body.dark .cell.bg-green { background: #16a34a; color: #ffffff !important; }
-body.dark .cell.bg-red { background: #dc2626; color: #ffffff !important; }
+.weave-grid.is-cw {
+  background: #64646e;
+  border-top-color: #27272a;
+  border-left-color: #27272a;
+}
+.weave-grid.is-cw .cell {
+  border-right-color: #64646e;
+  border-bottom-color: #64646e;
+  background-clip: padding-box;
+}
+.weave-grid.is-cw .cell.last-col { border-right-color: #27272a; }
+.weave-grid.is-cw .cell.last-row { border-bottom-color: #27272a; }
+.weave-grid.is-cw .cell.split-right { border-right-color: #27272a; }
+.weave-grid.is-cw .cell.split-bottom { border-bottom-color: #27272a; }
+
+body.dark .weave-grid.is-cw {
+  background: #a1a1aa;
+  border-top-color: #e4e4e7;
+  border-left-color: #e4e4e7;
+}
+body.dark .weave-grid.is-cw .cell {
+  border-right-color: #a1a1aa;
+  border-bottom-color: #a1a1aa;
+}
+body.dark .weave-grid.is-cw .cell.last-col { border-right-color: #e4e4e7; }
+body.dark .weave-grid.is-cw .cell.last-row { border-bottom-color: #e4e4e7; }
+body.dark .weave-grid.is-cw .cell.split-right { border-right-color: #f4f4f6; }
+body.dark .weave-grid.is-cw .cell.split-bottom { border-bottom-color: #f4f4f6; }
+
+.cell.bg-orange { background-color: #fb923c; color: #111113 !important; }
+.cell.bg-blue { background-color: #60a5fa; color: #0f172a !important; }
+.cell.bg-green { background-color: #4ade80; color: #052e16 !important; }
+.cell.bg-red { background-color: #f87171; color: #111113 !important; }
+body.dark .cell.bg-orange { background-color: #ea580c; color: #ffffff !important; }
+body.dark .cell.bg-blue { background-color: #2563eb; color: #ffffff !important; }
+body.dark .cell.bg-green { background-color: #16a34a; color: #ffffff !important; }
+body.dark .cell.bg-red { background-color: #dc2626; color: #ffffff !important; }
 
 /* Color & Weave matched axis letter tags (O=Orange, B=Blue, G=Green, R=Red) */
-.y-label.has-cw-tag { display: flex; align-items: center; justify-content: flex-end; gap: 3px; padding-left: 7px; padding-right: 4px; width: auto !important; min-width: 34px; }
-.x-label.has-cw-tag { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; padding-top: 2px; padding-bottom: 6px; height: auto !important; }
+.y-label.has-cw-tag { display: flex; align-items: center; justify-content: flex-end; gap: 3px; padding-left: 7px; padding-right: 4px; width: auto !important; min-width: 34px; border-radius: 0; }
+.x-label.has-cw-tag { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; padding-top: 2px; padding-bottom: 6px; height: auto !important; border-radius: 0; }
 .cw-tag { font-size: 0.82em; font-weight: 800; line-height: 1; }
 .cw-tag-orange { color: #c2410c; }
 .cw-tag-blue { color: #1d4ed8; }
