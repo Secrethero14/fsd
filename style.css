@@ -592,6 +592,7 @@ body.dark .cell.mark-stitch { background: #ef4444; }
 .swatch-stitch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #dc2626; vertical-align: middle; }
 body.dark .swatch-stitch { background: #ef4444; }
 .dc-sym-icon { width: 15px; height: 15px; flex: 0 0 auto; }
+body:not(.is-double-cloth) .dc-pen-btn { display: none !important; }
 .cell-sym-svg { width: 72%; height: 72%; display: block; pointer-events: none; }
 .cell.mark-dc-back { color: #16a34a; }
 .cell.mark-dc-mutual { color: #d97706; }

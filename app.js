@@ -302,6 +302,17 @@ const DC_SYM_SVG = {
   'dc-f2b': '<svg class="cell-sym-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,4 20.5,19 3.5,19" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>',
   'dc-wadded': '<svg class="cell-sym-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,3.5 20.5,12 12,20.5 3.5,12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>'
 };
+const DC_PEN_IDS = new Set(Object.keys(DC_SYM_SVG));
+
+function syncDoubleClothPens(design) {
+  const isDC = !!(design && design.family === 'double-cloth');
+  document.body.classList.toggle('is-double-cloth', isDC);
+  if (!isDC && DC_PEN_IDS.has(state.activePen)) {
+    const inkBtn = document.querySelector('.pen-btn[data-pen="ink"]');
+    document.querySelectorAll('.pen-btn').forEach(b => b.classList.toggle('is-active', b === inkBtn));
+    state.activePen = 'ink';
+  }
+}
 
 function applyCellVisuals(el, r, c) {
   const mark = state.grid[r][c];
@@ -1850,6 +1861,8 @@ function renderSavedHistory() {
       state.axisMode = item.axisMode || 'normal';
       const targetId = item.designId || (Array.from(axisModeSelect.options).some(o => o.value === state.axisMode) ? state.axisMode : '');
       axisModeSelect.value = targetId;
+      const targetDef = (window.FSD_DESIGNS || []).find(d => d.id === targetId) || null;
+      syncDoubleClothPens(targetDef);
       const pickText = document.querySelector('.design-pick-text');
       if (pickText) {
         const opt = axisModeSelect.options[axisModeSelect.selectedIndex];
@@ -2914,6 +2927,7 @@ const YOUTUBE_GUIDE_URL = ''; // ইউটিউব ভিডিও লিংক
   }
 
   function syncContextualInputs(design, fillDefault) {
+    syncDoubleClothPens(design);
     const f1Label = el('formula1Label');
     const f2Field = el('formula2Field');
     const f2Label = el('formula2Label');
