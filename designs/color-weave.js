@@ -115,10 +115,15 @@
           title: `${C}×${R} ${name} (${orderLabel})`,
           formulaInfo: { tops: weaveFormula.split('/')[0], bottoms: weaveFormula.split('/')[1], suffix: `(${orderLabel})` },
           steps: [
-            `⚠️ শর্ত (Criteria): ${name}-এ বেস উইভ ${weaveFormula} এবং Order of Coloring = ${orderLabel} (O = Orange/কমলা, B = Blue/নীল)। Drafting ও Lifting Plan সবসময় উইভ (×) অনুযায়ী হবে—রঙ দেখে নয়!`,
-            `ধাপ ১: ${C}×${R} গ্রিডে নিচে (Warp) ও বামে (Weft) ${orderLabel} অনুপাতে O (Orange/কমলা) ও B (Blue/নীল) চিহ্নিত করো।`,
+            `⚠️ শর্ত (Criteria): ${name}-এ বেস উইভ ${weaveFormula} এবং Order of Coloring = ${orderLabel}। Drafting ও Lifting Plan সবসময় উইভ (×) অনুযায়ী হবে—রঙ দেখে নয়!`,
+            'সিম্বল পরিচিতি:',
+            '× = Warp up (নিচের কলামের রঙ বসবে)।',
+            'ফাঁকা ঘর = Warp down / Weft up (বামের রো-এর রঙ বসবে)।',
+            'O = Orange (কমলা রঙের সুতা)।',
+            'B = Blue (নীল রঙের সুতা)।',
+            `ধাপ ১: ${C}×${R} গ্রিডে নিচে (Warp) ও বামে (Weft) ${orderLabel} অনুপাতে O ও B চিহ্নিত করো।`,
             `ধাপ ২: ${baseLabel} পুরো গ্রিডে রিপিট করে × বসাও।`,
-            'ধাপ ৩: প্রতিটি Warp Up (×) ঘরে ওই কলামের (নিচের) রঙ এবং প্রতিটি ফাঁকা (Warp Down) ঘরে ওই রো-এর (বামের) রঙ ভরাট করো।',
+            'ধাপ ৩: প্রতিটি × ঘরে ওই কলামের (নিচের) রঙ এবং ফাঁকা ঘরে ওই রো-এর (বামের) রঙ ভরাট করো।',
             ...(stepsNote ? [stepsNote] : [])
           ]
         });
@@ -257,10 +262,15 @@
         title: "8×8 Bird's Eye Effect (2:2)",
         formulaInfo: { tops: 'M', bottoms: '2:2', suffix: 'Motif' },
         steps: [
-          '⚠️ শর্ত (Criteria): Bird\'s Eye Effect-এ ৮×৮ গ্রিডকে সমান ৪ ভাগে ভাগ করে কোনাকুনি একই Motif ও বাকি ২ ভাগে উল্টো Motif (Up↔Down) বসাতে হয়। (O = Orange/কমলা, B = Blue/নীল)',
+          '⚠️ শর্ত (Criteria): Bird\'s Eye Effect-এ ৮×৮ গ্রিডকে সমান ৪ ভাগে ভাগ করে কোনাকুনি একই Motif ও বাকি ২ ভাগে উল্টো Motif (Up↔Down) বসাতে হয়।',
+          'সিম্বল পরিচিতি:',
+          '× = Warp up (নিচের কলামের রঙ বসবে)।',
+          'ফাঁকা ঘর = Warp down / Weft up (বামের রো-এর রঙ বসবে)।',
+          'O = Orange (কমলা রঙের সুতা)।',
+          'B = Blue (নীল রঙের সুতা)।',
           'ধাপ ১: Warp ও Weft-এ শুরু ও শেষে O এবং মাঝে ২:২ অনুপাতে (O, B, B, O, O, B, B, O) রঙ চিহ্নিত করো।',
           'ধাপ ২: নিচে-বাম ও ওপরে-ডান কোয়ার্টারে Motif A বসাও; বাকি ২ কোয়ার্টারে Up↔Down উল্টে দাও।',
-          'ধাপ ৩: প্রতিটি Warp Up (×) ঘরে নিচের রঙ এবং ফাঁকা ঘরে বামের রঙ ভরাট করো।'
+          'ধাপ ৩: প্রতিটি × ঘরে নিচের রঙ এবং ফাঁকা ঘরে বামের রঙ ভরাট করো।'
         ]
       });
     }

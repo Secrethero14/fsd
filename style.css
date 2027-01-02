@@ -597,10 +597,12 @@ body.dark .swatch-stitch { background: #ef4444; }
 .cell.mark-dc-mutual { color: #d97706; }
 .cell.mark-dc-b2f { color: #dc2626; }
 .cell.mark-dc-f2b { color: var(--ink-x); }
+.cell.mark-dc-wadded { color: #9333ea; }
 body.dark .cell.mark-dc-back { color: #4ade80; }
 body.dark .cell.mark-dc-mutual { color: #fbbf24; }
 body.dark .cell.mark-dc-b2f { color: #f87171; }
 body.dark .cell.mark-dc-f2b { color: #f4f4f6; }
+body.dark .cell.mark-dc-wadded { color: #c084fc; }
 
 /* Color & Weave cell shading (keeps black × readable) */
 .cell.bg-orange { background: #fb923c; color: #111113 !important; }

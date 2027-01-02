@@ -299,7 +299,8 @@ const DC_SYM_SVG = {
   'dc-back': '<svg class="cell-sym-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M6.8 6.8l10.4 10.4M17.2 6.8L6.8 17.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>',
   'dc-mutual': '<svg class="cell-sym-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
   'dc-b2f': '<svg class="cell-sym-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,4 20.5,19 3.5,19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>',
-  'dc-f2b': '<svg class="cell-sym-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,4 20.5,19 3.5,19" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>'
+  'dc-f2b': '<svg class="cell-sym-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,4 20.5,19 3.5,19" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  'dc-wadded': '<svg class="cell-sym-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,3.5 20.5,12 12,20.5 3.5,12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>'
 };
 
 function applyCellVisuals(el, r, c) {
@@ -307,7 +308,7 @@ function applyCellVisuals(el, r, c) {
   const bdKey = state.borderGrid[r][c];
   const bgKey = (state.bgGrid && state.bgGrid[r]) ? state.bgGrid[r][c] : null;
 
-  el.classList.remove('mark-ink', 'mark-blue', 'mark-green', 'mark-amber', 'mark-red', 'mark-purple', 'mark-stitch', 'mark-dc-back', 'mark-dc-mutual', 'mark-dc-b2f', 'mark-dc-f2b', 'bg-orange', 'bg-blue', 'bg-green', 'bg-red');
+  el.classList.remove('mark-ink', 'mark-blue', 'mark-green', 'mark-amber', 'mark-red', 'mark-purple', 'mark-stitch', 'mark-dc-back', 'mark-dc-mutual', 'mark-dc-b2f', 'mark-dc-f2b', 'mark-dc-wadded', 'bg-orange', 'bg-blue', 'bg-green', 'bg-red');
   el.textContent = '';
   if (bgKey) el.classList.add(`bg-${bgKey}`);
   if (mark) {
@@ -1108,7 +1109,8 @@ function renderThreeBoxSVG(mode) {
     'dc-back': isDark ? '#4ade80' : '#16a34a',
     'dc-mutual': isDark ? '#fbbf24' : '#d97706',
     'dc-b2f': isDark ? '#f87171' : '#dc2626',
-    'dc-f2b': isDark ? '#f4f4f6' : '#111113'
+    'dc-f2b': isDark ? '#f4f4f6' : '#111113',
+    'dc-wadded': isDark ? '#c084fc' : '#9333ea'
   };
 
   const maxDim = mode === 'full' ? (state.cols + shafts) : Math.max(state.cols, shafts, state.rows);
@@ -1170,6 +1172,12 @@ function renderThreeBoxSVG(mode) {
             points: `${cx},${cy - hh} ${cx + hw},${cy + hh} ${cx - hw},${cy + hh}`,
             fill: m === 'dc-f2b' ? colFill : 'none',
             stroke: colFill, 'stroke-width': 1.8, 'stroke-linejoin': 'round'
+          });
+        } else if (m === 'dc-wadded') {
+          const rad = cell * 0.3;
+          addEl('polygon', {
+            points: `${cx},${cy - rad} ${cx + rad},${cy} ${cx},${cy + rad} ${cx - rad},${cy}`,
+            fill: 'none', stroke: colFill, 'stroke-width': 1.8, 'stroke-linejoin': 'round'
           });
         } else if (m) {
           addEl('text', {
@@ -1941,7 +1949,8 @@ exportBtn.addEventListener('click', () => {
     'dc-back': isDark ? '#4ade80' : '#16a34a',
     'dc-mutual': isDark ? '#fbbf24' : '#d97706',
     'dc-b2f': isDark ? '#f87171' : '#dc2626',
-    'dc-f2b': isDark ? '#f4f4f6' : '#111113'
+    'dc-f2b': isDark ? '#f4f4f6' : '#111113',
+    'dc-wadded': isDark ? '#c084fc' : '#9333ea'
   };
   const bdPalette = isDark ? BORDER_COLORS_DARK : BORDER_COLORS_LIGHT;
   const bgPalette = isDark
@@ -2034,6 +2043,14 @@ exportBtn.addEventListener('click', () => {
           ctx.lineJoin = 'round';
           ctx.stroke();
         }
+      } else if (mark === 'dc-wadded') {
+        const cx = x + cellPx / 2, cy = y + cellPx / 2, rad = cellPx * 0.3;
+        ctx.strokeStyle = colors['dc-wadded'];
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - rad); ctx.lineTo(cx + rad, cy); ctx.lineTo(cx, cy + rad); ctx.lineTo(cx - rad, cy); ctx.closePath();
+        ctx.stroke();
       } else if (mark) {
         ctx.fillStyle = bgKey ? (isDark ? '#ffffff' : '#111113') : colors[mark];
         ctx.font = '700 22px sans-serif';

@@ -103,8 +103,23 @@
     return bestShift;
   }
 
-  function makeLegendNote() {
-    return 'সিম্বল: × = Face, ⊗ (বৃত্তে ক্রস) = Back, ○ (বৃত্ত) = Mutual (F×B), △ (ফাঁকা ত্রিভুজ) = Back→Face স্টিচ, ▲ (ভরাট ত্রিভুজ) = Face→Back স্টিচ।';
+  const DC_LEGEND = {
+    face: '× = Face warp up।',
+    back: '⊗ (বৃত্তে ক্রস) = Back warp up।',
+    mutual: '○ (বৃত্ত) = Mutual point (F×B, Face warp up)।',
+    mutualCW: '○ (বৃত্ত) = Mutual point (F×B এবং S×B)।',
+    mutualCWeft: '○ (বৃত্ত) = Mutual point (F×B এবং F×S)।',
+    f2b: '▲ (ভরাট ত্রিভুজ) = Face→Back stitching।',
+    b2f: '△ (ফাঁকা ত্রিভুজ) = Back→Face stitching।',
+    wWarp: '◇ (ফাঁকা বরফি) = Wadded warp up (W×B)।',
+    wWeft: '◇ (ফাঁকা বরফি) = Face warp up over Wadded weft (F×W)।',
+    cwF: '△ (ফাঁকা ত্রিভুজ) = Stitching warp (S) up on Face pick।',
+    cwB: '▲ (ভরাট ত্রিভুজ) = Stitching warp (S) down on Back pick।',
+    cweftS: '△ (ফাঁকা ত্রিভুজ) = Back end up on Stitching pick (S)।'
+  };
+
+  function makeLegendLines(keys) {
+    return ['সিম্বল পরিচিতি:', ...keys.map((k) => DC_LEGEND[k])];
   }
 
   // Build standard 1:1 Self-stitched Double Cloth (Face-to-Back / Back-to-Face / Combined)
@@ -174,6 +189,12 @@
       ]
     };
 
+    const legendKeys = cfg.mode === 'f2b'
+      ? ['face', 'back', 'mutual', 'f2b']
+      : cfg.mode === 'b2f'
+        ? ['face', 'back', 'mutual', 'b2f']
+        : ['face', 'back', 'mutual', 'b2f', 'f2b'];
+
     return {
       cols,
       rows,
@@ -188,7 +209,8 @@
       title: `${cols}×${rows} ${cfg.title}`,
       formulaInfo: { tops: face.label, bottoms: back.label, suffix: 'F:B=1:1' },
       steps: [
-        `⚠️ শর্ত (Criteria): F:B = 1:1 রেশিওতে মোট রিপিট = ২×LCM(${face.length}, ${back.length}) = ${cols}×${rows}। Divided Draft ব্যবহৃত হয়। ${makeLegendNote()}`,
+        `⚠️ শর্ত (Criteria): F:B = 1:1 রেশিওতে মোট রিপিট = ২×LCM(${face.length}, ${back.length}) = ${cols}×${rows}। Divided Draft ব্যবহৃত হয়।`,
+        ...makeLegendLines(legendKeys),
         'ধাপ ১: নিচে ও বামে ১ ঘর পরপর F, B, F, B... চিহ্নিত করো।',
         `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নরমাল ×) এবং B×B ঘরে Back Weave (${back.label}, বৃত্তে ক্রস ⊗) বসাও।`,
         'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তুলে দাও (বৃত্ত ○ — Mutual Point)।',
@@ -302,8 +324,8 @@
           } else if (cType === 0 && !rIsFace) {
             grid[r][c] = 'dc-mutual';
           } else if (cType === 2 && !rIsFace) {
-            // Wadded warp up over all back picks
-            grid[r][c] = 'purple';
+            // Wadded warp up over all back picks (hollow diamond ◇)
+            grid[r][c] = 'dc-wadded';
           }
         }
       }
@@ -328,11 +350,12 @@
         title: `${cols}×${rows} Warp Wadded Double Cloth`,
         formulaInfo: { tops: face.label, bottoms: back.label, suffix: 'F:B:W=1:1:1' },
         steps: [
-          `⚠️ শর্ত (Criteria): Warp Wadded-এ ওয়ার্পে F:B:W = 1:1:1 (${cols} কলাম) এবং ওয়েফটে F:B = 1:1 (${rows} রো)। ${makeLegendNote()} বেগুনি × = Wadded সুতা।`,
+          `⚠️ শর্ত (Criteria): Warp Wadded-এ ওয়ার্পে F:B:W = 1:1:1 (${cols} কলাম) এবং ওয়েফটে F:B = 1:1 (${rows} রো)।`,
+          ...makeLegendLines(['face', 'back', 'mutual', 'wWarp', 'b2f']),
           'ধাপ ১: কলামে F, B, W... এবং রো-তে F, B... চিহ্নিত করো।',
           `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নরমাল ×) এবং B×B ঘরে Back Weave (${back.label}, বৃত্তে ক্রস ⊗) বসাও।`,
           'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তোলো (বৃত্ত ○)।',
-          'ধাপ ৪: সব W (Wadded) কলামকে সব Back (B) রো-তে ওপরে তোলো (বেগুনি ×)।',
+          'ধাপ ৪: সব W (Wadded) কলামকে সব Back (B) রো-তে ওপরে তোলো (ফাঁকা বরফি ◇)।',
           'ধাপ ৫: নির্বাচিত B×F ঘরে Back-to-Face stitching point (ফাঁকা ত্রিভুজ △) বসাও।'
         ]
       };
@@ -384,8 +407,8 @@
           } else if (cIsFace && rType === 1) {
             grid[r][c] = 'dc-mutual';
           } else if (cIsFace && rType === 2) {
-            // All face ends up over all wadding picks
-            grid[r][c] = 'purple';
+            // All face ends up over all wadding picks (hollow diamond ◇)
+            grid[r][c] = 'dc-wadded';
           }
         }
       }
@@ -410,11 +433,12 @@
         title: `${cols}×${rows} Weft Wadded Double Cloth`,
         formulaInfo: { tops: face.label, bottoms: back.label, suffix: 'F:B:W=1:1:1' },
         steps: [
-          `⚠️ শর্ত (Criteria): Weft Wadded-এ ওয়েফটে F:B:W = 1:1:1 (${rows} রো) এবং ওয়ার্পে F:B = 1:1 (${cols} কলাম)। ${makeLegendNote()} বেগুনি × = Wadded সুতা।`,
+          `⚠️ শর্ত (Criteria): Weft Wadded-এ ওয়েফটে F:B:W = 1:1:1 (${rows} রো) এবং ওয়ার্পে F:B = 1:1 (${cols} কলাম)।`,
+          ...makeLegendLines(['face', 'back', 'mutual', 'wWeft', 'b2f']),
           'ধাপ ১: কলামে F, B... এবং রো-তে F, B, W... চিহ্নিত করো।',
           `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নরমাল ×) এবং B×B ঘরে Back Weave (${back.label}, বৃত্তে ক্রস ⊗) বসাও।`,
           'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তোলো (বৃত্ত ○)।',
-          'ধাপ ৪: সব W (Wadded) রো-তে সব Face (F) কলাম ওপরে তোলো (বেগুনি ×)।',
+          'ধাপ ৪: সব W (Wadded) রো-তে সব Face (F) কলাম ওপরে তোলো (ফাঁকা বরফি ◇)।',
           'ধাপ ৫: নির্বাচিত B×F ঘরে Back-to-Face stitching point (ফাঁকা ত্রিভুজ △) বসাও।'
         ]
       };
@@ -494,7 +518,8 @@
         title: `${cols}×${rows} Centre Warp Stitch Double Cloth`,
         formulaInfo: { tops: face.label, bottoms: back.label, suffix: 'S (Warp)' },
         steps: [
-          `⚠️ শর্ত (Criteria): Centre Warp Stitch-এ অতিরিক্ত চিকন S (Stitching) ওয়ার্প সুতা থাকে (মোট ${cols}×${rows})। ${makeLegendNote()}`,
+          `⚠️ শর্ত (Criteria): Centre Warp Stitch-এ অতিরিক্ত চিকন S (Stitching) ওয়ার্প সুতা থাকে (মোট ${cols}×${rows})।`,
+          ...makeLegendLines(['face', 'back', 'mutualCW', 'cwF', 'cwB']),
           'ধাপ ১: কলামে F, B-এর মাঝে একটি Stitching সুতা (S) এবং রো-তে F, B... চিহ্নিত করো।',
           `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নরমাল ×) ও B×B ঘরে Back Weave (${back.label}, বৃত্তে ক্রস ⊗) বসাও।`,
           'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তোলো (বৃত্ত ○) এবং S কলামকে বাকি Back রো-তে ওপরে রাখো (○)।',
@@ -582,7 +607,8 @@
         title: `${cols}×${rows} Centre Weft Stitch Double Cloth`,
         formulaInfo: { tops: face.label, bottoms: back.label, suffix: 'S (Weft)' },
         steps: [
-          `⚠️ শর্ত (Criteria): Centre Weft Stitch-এ অতিরিক্ত চিকন S (Stitching) ওয়েফট সুতা থাকে (মোট ${cols}×${rows})। ${makeLegendNote()}`,
+          `⚠️ শর্ত (Criteria): Centre Weft Stitch-এ অতিরিক্ত চিকন S (Stitching) ওয়েফট সুতা থাকে (মোট ${cols}×${rows})।`,
+          ...makeLegendLines(['face', 'back', 'mutualCWeft', 'cweftS']),
           'ধাপ ১: কলামে F, B... এবং রো-তে F, B-এর মাঝে Stitching রো (S) চিহ্নিত করো।',
           `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নরমাল ×) ও B×B ঘরে Back Weave (${back.label}, বৃত্তে ক্রস ⊗) বসাও।`,
           'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তোলো (বৃত্ত ○)।',
