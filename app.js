@@ -328,6 +328,7 @@ function renderGrid() {
   xAxis.innerHTML = '';
 
   const threadHex = { orange: '#f97316', blue: '#2563eb', green: '#16a34a', red: '#dc2626' };
+  const threadLetter = { orange: 'O', blue: 'B', green: 'G', red: 'R' };
 
   for (let r = state.rows - 1; r >= 0; r--) {
     const yLab = document.createElement('div');
@@ -335,10 +336,14 @@ function renderGrid() {
     yLab.dataset.row = r;
     yLab.style.height = `${cellSize}px`;
     yLab.style.fontSize = `${labelFont}px`;
-    yLab.textContent = getAxisLabel(r, state.rows, false);
+    const baseYLbl = getAxisLabel(r, state.rows, false);
     const yt = state.yThreadColors && state.yThreadColors[r];
     if (yt && threadHex[yt]) {
+      yLab.classList.add('has-cw-tag');
       yLab.style.boxShadow = `inset 4px 0 0 ${threadHex[yt]}`;
+      yLab.innerHTML = `<span class="cw-tag cw-tag-${yt}">${threadLetter[yt]}</span><span>${baseYLbl}</span>`;
+    } else {
+      yLab.textContent = baseYLbl;
     }
     yLab.title = `রো ${r + 1} (ডাবল-ক্লিক: নাম্বার বদলান | সেল-বর্ডার মোডে ক্লিক: পুরো রো মার্ক)`;
     yAxis.appendChild(yLab);
@@ -368,10 +373,14 @@ function renderGrid() {
     xLab.dataset.col = c;
     xLab.style.width = `${cellSize}px`;
     xLab.style.fontSize = `${labelFont}px`;
-    xLab.textContent = getAxisLabel(c, state.cols, true);
+    const baseXLbl = getAxisLabel(c, state.cols, true);
     const xt = state.xThreadColors && state.xThreadColors[c];
     if (xt && threadHex[xt]) {
+      xLab.classList.add('has-cw-tag');
       xLab.style.boxShadow = `inset 0 -4px 0 ${threadHex[xt]}`;
+      xLab.innerHTML = `<span>${baseXLbl}</span><span class="cw-tag cw-tag-${xt}">${threadLetter[xt]}</span>`;
+    } else {
+      xLab.textContent = baseXLbl;
     }
     xLab.title = `কলাম ${c + 1} (ডাবল-ক্লিক: নাম্বার বদলান | সেল-বর্ডার মোডে ক্লিক: পুরো কলাম মার্ক)`;
     xAxis.appendChild(xLab);
@@ -1873,10 +1882,11 @@ function renderSavedHistory() {
 exportBtn.addEventListener('click', () => {
   const isDark = document.body.classList.contains('dark');
   const cellPx = 40;
-  const padLeft = 48;
+  const hasCW = (state.xThreadColors && state.xThreadColors.length > 0) || (state.yThreadColors && state.yThreadColors.length > 0);
+  const padLeft = hasCW ? 62 : 48;
   const padRight = 24;
   const padTop = designTitle.value.trim() ? 52 : 24;
-  const padBottom = 44;
+  const padBottom = hasCW ? 58 : 44;
 
   const width = padLeft + state.cols * cellPx + padRight;
   const height = padTop + state.rows * cellPx + padBottom;
@@ -1916,8 +1926,22 @@ exportBtn.addEventListener('click', () => {
     ctx.fillText(designTitle.value.trim(), width / 2, 26);
   }
 
+  const cwLetter = { orange: 'O', blue: 'B', green: 'G', red: 'R' };
+  const cwTagColor = isDark
+    ? { orange: '#fb923c', blue: '#60a5fa', green: '#4ade80', red: '#f87171' }
+    : { orange: '#c2410c', blue: '#1d4ed8', green: '#15803d', red: '#b91c1c' };
+
   for (let r = 0; r < state.rows; r++) {
     const y = padTop + (state.rows - 1 - r) * cellPx;
+    const yt = state.yThreadColors && state.yThreadColors[r];
+    if (yt && cwLetter[yt]) {
+      ctx.fillStyle = cwTagColor[yt];
+      ctx.fillRect(padLeft - 48, y + 6, 4, cellPx - 12);
+      ctx.font = '800 11px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(cwLetter[yt], padLeft - 28, y + cellPx / 2);
+    }
 
     ctx.fillStyle = textColor;
     ctx.font = '600 13px sans-serif';
@@ -2020,7 +2044,16 @@ exportBtn.addEventListener('click', () => {
   ctx.textAlign = 'center';
   for (let c = 0; c < state.cols; c++) {
     const x = padLeft + c * cellPx + cellPx / 2;
+    ctx.fillStyle = textColor;
     ctx.fillText(getAxisLabel(c, state.cols, true), x, axisY);
+    const xt = state.xThreadColors && state.xThreadColors[c];
+    if (xt && cwLetter[xt]) {
+      ctx.fillStyle = cwTagColor[xt];
+      ctx.font = '800 11px sans-serif';
+      ctx.fillText(cwLetter[xt], x, axisY + 16);
+      ctx.fillRect(padLeft + c * cellPx + 6, axisY + 24, cellPx - 12, 4);
+      ctx.font = '600 13px sans-serif';
+    }
   }
 
   const link = document.createElement('a');

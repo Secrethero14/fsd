@@ -602,6 +602,19 @@ body.dark .cell.bg-blue { background: #2563eb; color: #ffffff !important; }
 body.dark .cell.bg-green { background: #16a34a; color: #ffffff !important; }
 body.dark .cell.bg-red { background: #dc2626; color: #ffffff !important; }
 
+/* Color & Weave matched axis letter tags (O=Orange, B=Blue, G=Green, R=Red) */
+.y-label.has-cw-tag { display: flex; align-items: center; justify-content: flex-end; gap: 3px; padding-left: 7px; padding-right: 4px; width: auto !important; min-width: 34px; }
+.x-label.has-cw-tag { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; padding-top: 2px; padding-bottom: 6px; height: auto !important; }
+.cw-tag { font-size: 0.82em; font-weight: 800; line-height: 1; }
+.cw-tag-orange { color: #c2410c; }
+.cw-tag-blue { color: #1d4ed8; }
+.cw-tag-green { color: #15803d; }
+.cw-tag-red { color: #b91c1c; }
+body.dark .cw-tag-orange { color: #fb923c; }
+body.dark .cw-tag-blue { color: #60a5fa; }
+body.dark .cw-tag-green { color: #4ade80; }
+body.dark .cw-tag-red { color: #f87171; }
+
 /* Freehand Draw Overlay Canvas */
 #drawOverlay {
   position: absolute;
