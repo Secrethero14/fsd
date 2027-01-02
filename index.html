@@ -122,6 +122,12 @@
       <button class="pen-btn" data-pen="red">
         <span class="pen-swatch swatch-colored" style="color: #dc2626;">×</span> লাল
       </button>
+      <button class="pen-btn" data-pen="purple">
+        <span class="pen-swatch swatch-colored" style="color: #9333ea;">×</span> বেগুনি
+      </button>
+      <button class="pen-btn" data-pen="stitch" title="Double Cloth স্টিচিং পয়েন্ট (লাল সলিড বক্স)">
+        <span class="pen-swatch swatch-stitch"></span> স্টিচ
+      </button>
       <button class="pen-btn" data-pen="erase">
         <svg class="icon" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
         রাবার
@@ -268,6 +274,15 @@
             <option value="plain-base-crepe">Plain-base Crepe Weave</option>
             <option value="crepe-reversing">Crepe Weave by Reversing</option>
             <option value="crepe-superimposing">Crepe by Superimposing</option>
+          </optgroup>
+          <optgroup label="Double Cloth (Part-B)">
+            <option value="dc-face-to-back">Face to Back Stitch Double Cloth</option>
+            <option value="dc-back-to-face">Back to Face Stitch Double Cloth</option>
+            <option value="dc-combined-stitch">Combined Stitch Double Cloth</option>
+            <option value="dc-warp-wadded">Warp Wadded Double Cloth</option>
+            <option value="dc-weft-wadded">Weft Wadded Double Cloth</option>
+            <option value="dc-centre-warp">Centre Warp Stitch Double Cloth</option>
+            <option value="dc-centre-weft">Centre Weft Stitch Double Cloth</option>
           </optgroup>
         </select>
         <button id="autoDiamondBtn" style="display:none;" title="নিচে-বামের বেস ইউনিট থেকে বাকি ৩ ভাগ মিরর (Diamond) করুন">মিরর (Diamond)</button>
@@ -586,6 +601,7 @@
   <script src="designs/twill.js"></script>
   <script src="designs/satin.js"></script>
   <script src="designs/fancy.js"></script>
+  <script src="designs/double-cloth.js"></script>
   <script src="app.js"></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-TRZ32ZJ4CL"></script>
   <script defer src="analytics.js"></script>

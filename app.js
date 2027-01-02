@@ -296,11 +296,11 @@ function applyCellVisuals(el, r, c) {
   const mark = state.grid[r][c];
   const bdKey = state.borderGrid[r][c];
 
-  el.classList.remove('mark-ink', 'mark-blue', 'mark-green', 'mark-amber', 'mark-red');
+  el.classList.remove('mark-ink', 'mark-blue', 'mark-green', 'mark-amber', 'mark-red', 'mark-purple', 'mark-stitch');
   el.textContent = '';
   if (mark) {
     el.classList.add(`mark-${mark}`);
-    el.textContent = '×';
+    el.textContent = mark === 'stitch' ? '' : '×';
   }
 
   const bdColor = getCellBorderColor(bdKey);
@@ -1067,7 +1067,9 @@ function renderThreeBoxSVG(mode) {
     blue: isDark ? '#60a5fa' : '#2563eb',
     green: isDark ? '#4ade80' : '#16a34a',
     amber: isDark ? '#fbbf24' : '#d97706',
-    red: isDark ? '#f87171' : '#dc2626'
+    red: isDark ? '#f87171' : '#dc2626',
+    purple: isDark ? '#c084fc' : '#9333ea',
+    stitch: isDark ? '#ef4444' : '#dc2626'
   };
 
   const maxDim = mode === 'full' ? (state.cols + shafts) : Math.max(state.cols, shafts, state.rows);
@@ -1110,7 +1112,12 @@ function renderThreeBoxSVG(mode) {
           fill: 'none', stroke: lineColor, 'stroke-width': 1
         });
         const m = getMark(r, c);
-        if (m) {
+        if (m === 'stitch') {
+          addEl('rect', {
+            x: x + 1, y: y + 1, width: cell - 2, height: cell - 2,
+            fill: markPalette.stitch
+          });
+        } else if (m) {
           addEl('text', {
             x: x + cell / 2, y: y + cell / 2 + cell * 0.2,
             'text-anchor': 'middle', 'font-size': Math.round(cell * 0.62), 'font-weight': 700,
@@ -1870,7 +1877,9 @@ exportBtn.addEventListener('click', () => {
     blue: isDark ? '#60a5fa' : '#2563eb',
     green: isDark ? '#4ade80' : '#16a34a',
     amber: isDark ? '#fbbf24' : '#d97706',
-    red: isDark ? '#f87171' : '#dc2626'
+    red: isDark ? '#f87171' : '#dc2626',
+    purple: isDark ? '#c084fc' : '#9333ea',
+    stitch: isDark ? '#ef4444' : '#dc2626'
   };
   const bdPalette = isDark ? BORDER_COLORS_DARK : BORDER_COLORS_LIGHT;
   const drawPalette = isDark ? DRAW_COLORS_DARK : DRAW_COLORS_LIGHT;
@@ -1907,7 +1916,10 @@ exportBtn.addEventListener('click', () => {
         ctx.strokeRect(x + 2, y + 2, cellPx - 4, cellPx - 4);
       }
 
-      if (mark) {
+      if (mark === 'stitch') {
+        ctx.fillStyle = colors.stitch;
+        ctx.fillRect(x + 1, y + 1, cellPx - 2, cellPx - 2);
+      } else if (mark) {
         ctx.fillStyle = colors[mark];
         ctx.font = '700 22px sans-serif';
         ctx.textAlign = 'center';
