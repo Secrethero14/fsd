@@ -104,7 +104,7 @@
   }
 
   function makeLegendNote() {
-    return 'সিম্বল: নীল × = Face, সবুজ × = Back, হলুদ × = Mutual (F×B), লাল সলিড বক্স = Stitching Point।';
+    return 'সিম্বল: × = Face, ⊗ (বৃত্তে ক্রস) = Back, ○ (বৃত্ত) = Mutual (F×B), △ (ফাঁকা ত্রিভুজ) = Back→Face স্টিচ, ▲ (ভরাট ত্রিভুজ) = Face→Back স্টিচ।';
   }
 
   // Build standard 1:1 Self-stitched Double Cloth (Face-to-Back / Back-to-Face / Combined)
@@ -138,39 +138,39 @@
         if (cIsFace && rIsFace) {
           grid[r][c] = face.grid[ri % face.length][ci % face.length] ? 'blue' : null;
         } else if (!cIsFace && !rIsFace) {
-          grid[r][c] = back.grid[ri % back.length][ci % back.length] ? 'green' : null;
+          grid[r][c] = back.grid[ri % back.length][ci % back.length] ? 'dc-back' : null;
         } else if (cIsFace && !rIsFace) {
-          // Mutual point: all Face ends raised over Back picks
-          grid[r][c] = 'amber';
+          // Mutual point: hollow circle ○
+          grid[r][c] = 'dc-mutual';
         }
       }
     }
 
-    // Apply stitching points (solid red box)
+    // Apply stitching points (▲ filled triangle = F→B, △ hollow triangle = B→F)
     if (cfg.mode === 'f2b' || cfg.mode === 'combined') {
       const f2bShift = findBestDiagonalShift(face.grid, back.grid, L, 'f2b');
       for (let b = 0; b < L; b++) {
         const f = (b + f2bShift) % L;
-        grid[b * 2 + 1][f * 2] = 'stitch';
+        grid[b * 2 + 1][f * 2] = 'dc-f2b';
       }
     }
     if (cfg.mode === 'b2f' || cfg.mode === 'combined') {
       const b2fShift = findBestDiagonalShift(face.grid, back.grid, L, 'b2f');
       for (let fr = 0; fr < L; fr++) {
         const bc = (fr + b2fShift) % L;
-        grid[fr * 2][bc * 2 + 1] = 'stitch';
+        grid[fr * 2][bc * 2 + 1] = 'dc-b2f';
       }
     }
 
     const modeSteps = {
       f2b: [
-        'ধাপ ৪ (Stitching): নির্বাচিত F×B ঘরে Face end-কে Back pick-এর নিচে নামিয়ে লাল সলিড বক্স বসাও।'
+        'ধাপ ৪ (Stitching): নির্বাচিত F×B ঘরে Face end-কে Back pick-এর নিচে নামিয়ে ভরাট ত্রিভুজ (▲) বসাও।'
       ],
       b2f: [
-        'ধাপ ৪ (Stitching): নির্বাচিত B×F ঘরে Back end-কে Face pick-এর ওপরে তুলে লাল সলিড বক্স বসাও।'
+        'ধাপ ৪ (Stitching): নির্বাচিত B×F ঘরে Back end-কে Face pick-এর ওপরে তুলে ফাঁকা ত্রিভুজ (△) বসাও।'
       ],
       combined: [
-        'ধাপ ৪ (Stitching): নির্বাচিত F×B ঘরে Face-to-Back ও B×F ঘরে Back-to-Face—দুটোতেই লাল সলিড বক্স বসাও।'
+        'ধাপ ৪ (Stitching): নির্বাচিত F×B ঘরে ভরাট ত্রিভুজ (▲) ও B×F ঘরে ফাঁকা ত্রিভুজ (△) বসাও।'
       ]
     };
 
@@ -190,8 +190,8 @@
       steps: [
         `⚠️ শর্ত (Criteria): F:B = 1:1 রেশিওতে মোট রিপিট = ২×LCM(${face.length}, ${back.length}) = ${cols}×${rows}। Divided Draft ব্যবহৃত হয়। ${makeLegendNote()}`,
         'ধাপ ১: নিচে ও বামে ১ ঘর পরপর F, B, F, B... চিহ্নিত করো।',
-        `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নীল ×) এবং B×B ঘরে Back Weave (${back.label}, সবুজ ×) বসাও।`,
-        'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তুলে দাও (হলুদ × — Mutual Point)।',
+        `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নরমাল ×) এবং B×B ঘরে Back Weave (${back.label}, বৃত্তে ক্রস ⊗) বসাও।`,
+        'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তুলে দাও (বৃত্ত ○ — Mutual Point)।',
         ...modeSteps[cfg.mode]
       ]
     };
@@ -298,9 +298,9 @@
           if (cType === 0 && rIsFace) {
             grid[r][c] = face.grid[ri % face.length][ci % face.length] ? 'blue' : null;
           } else if (cType === 1 && !rIsFace) {
-            grid[r][c] = back.grid[ri % back.length][ci % back.length] ? 'green' : null;
+            grid[r][c] = back.grid[ri % back.length][ci % back.length] ? 'dc-back' : null;
           } else if (cType === 0 && !rIsFace) {
-            grid[r][c] = 'amber';
+            grid[r][c] = 'dc-mutual';
           } else if (cType === 2 && !rIsFace) {
             // Wadded warp up over all back picks
             grid[r][c] = 'purple';
@@ -311,7 +311,7 @@
       const b2fShift = findBestDiagonalShift(face.grid, back.grid, L, 'b2f');
       for (let fr = 0; fr < L; fr++) {
         const bc = (fr + b2fShift) % L;
-        grid[fr * 2][bc * 3 + 1] = 'stitch';
+        grid[fr * 2][bc * 3 + 1] = 'dc-b2f';
       }
 
       return {
@@ -330,10 +330,10 @@
         steps: [
           `⚠️ শর্ত (Criteria): Warp Wadded-এ ওয়ার্পে F:B:W = 1:1:1 (${cols} কলাম) এবং ওয়েফটে F:B = 1:1 (${rows} রো)। ${makeLegendNote()} বেগুনি × = Wadded সুতা।`,
           'ধাপ ১: কলামে F, B, W... এবং রো-তে F, B... চিহ্নিত করো।',
-          `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নীল ×) এবং B×B ঘরে Back Weave (${back.label}, সবুজ ×) বসাও।`,
-          'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তোলো (হলুদ ×)।',
+          `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নরমাল ×) এবং B×B ঘরে Back Weave (${back.label}, বৃত্তে ক্রস ⊗) বসাও।`,
+          'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তোলো (বৃত্ত ○)।',
           'ধাপ ৪: সব W (Wadded) কলামকে সব Back (B) রো-তে ওপরে তোলো (বেগুনি ×)।',
-          'ধাপ ৫: নির্বাচিত B×F ঘরে Back-to-Face stitching point (লাল সলিড বক্স) বসাও।'
+          'ধাপ ৫: নির্বাচিত B×F ঘরে Back-to-Face stitching point (ফাঁকা ত্রিভুজ △) বসাও।'
         ]
       };
     }
@@ -380,9 +380,9 @@
           if (cIsFace && rType === 0) {
             grid[r][c] = face.grid[ri % face.length][ci % face.length] ? 'blue' : null;
           } else if (!cIsFace && rType === 1) {
-            grid[r][c] = back.grid[ri % back.length][ci % back.length] ? 'green' : null;
+            grid[r][c] = back.grid[ri % back.length][ci % back.length] ? 'dc-back' : null;
           } else if (cIsFace && rType === 1) {
-            grid[r][c] = 'amber';
+            grid[r][c] = 'dc-mutual';
           } else if (cIsFace && rType === 2) {
             // All face ends up over all wadding picks
             grid[r][c] = 'purple';
@@ -393,7 +393,7 @@
       const b2fShift = findBestDiagonalShift(face.grid, back.grid, L, 'b2f');
       for (let fr = 0; fr < L; fr++) {
         const bc = (fr + b2fShift) % L;
-        grid[fr * 3][bc * 2 + 1] = 'stitch';
+        grid[fr * 3][bc * 2 + 1] = 'dc-b2f';
       }
 
       return {
@@ -412,10 +412,10 @@
         steps: [
           `⚠️ শর্ত (Criteria): Weft Wadded-এ ওয়েফটে F:B:W = 1:1:1 (${rows} রো) এবং ওয়ার্পে F:B = 1:1 (${cols} কলাম)। ${makeLegendNote()} বেগুনি × = Wadded সুতা।`,
           'ধাপ ১: কলামে F, B... এবং রো-তে F, B, W... চিহ্নিত করো।',
-          `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নীল ×) এবং B×B ঘরে Back Weave (${back.label}, সবুজ ×) বসাও।`,
-          'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তোলো (হলুদ ×)।',
+          `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নরমাল ×) এবং B×B ঘরে Back Weave (${back.label}, বৃত্তে ক্রস ⊗) বসাও।`,
+          'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তোলো (বৃত্ত ○)।',
           'ধাপ ৪: সব W (Wadded) রো-তে সব Face (F) কলাম ওপরে তোলো (বেগুনি ×)।',
-          'ধাপ ৫: নির্বাচিত B×F ঘরে Back-to-Face stitching point (লাল সলিড বক্স) বসাও।'
+          'ধাপ ৫: নির্বাচিত B×F ঘরে Back-to-Face stitching point (ফাঁকা ত্রিভুজ △) বসাও।'
         ]
       };
     }
@@ -469,12 +469,13 @@
           if (ct.type === 'F' && rIsFace) {
             grid[r][c] = face.grid[ri % face.length][ct.idx % face.length] ? 'blue' : null;
           } else if (ct.type === 'B' && !rIsFace) {
-            grid[r][c] = back.grid[ri % back.length][ct.idx % back.length] ? 'green' : null;
+            grid[r][c] = back.grid[ri % back.length][ct.idx % back.length] ? 'dc-back' : null;
           } else if (ct.type === 'F' && !rIsFace) {
-            grid[r][c] = 'amber';
+            grid[r][c] = 'dc-mutual';
           } else if (ct.type === 'S') {
-            if (r === stitchFaceRow || r === stitchBackRow) grid[r][c] = 'stitch';
-            else if (!rIsFace) grid[r][c] = 'amber';
+            if (r === stitchFaceRow) grid[r][c] = 'dc-b2f';
+            else if (r === stitchBackRow) grid[r][c] = 'dc-f2b';
+            else if (!rIsFace) grid[r][c] = 'dc-mutual';
           }
         }
       }
@@ -495,9 +496,9 @@
         steps: [
           `⚠️ শর্ত (Criteria): Centre Warp Stitch-এ অতিরিক্ত চিকন S (Stitching) ওয়ার্প সুতা থাকে (মোট ${cols}×${rows})। ${makeLegendNote()}`,
           'ধাপ ১: কলামে F, B-এর মাঝে একটি Stitching সুতা (S) এবং রো-তে F, B... চিহ্নিত করো।',
-          `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নীল ×) ও B×B ঘরে Back Weave (${back.label}, সবুজ ×) বসাও।`,
-          'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তোলো (হলুদ ×) এবং S কলামকে বাকি Back রো-তে ওপরে রাখো।',
-          'ধাপ ৪: S কলামটিকে নির্বাচিত ১টি Face pick এবং ১টি Back pick-এ ওপরে তুলে লাল সলিড বক্স বসাও।'
+          `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নরমাল ×) ও B×B ঘরে Back Weave (${back.label}, বৃত্তে ক্রস ⊗) বসাও।`,
+          'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তোলো (বৃত্ত ○) এবং S কলামকে বাকি Back রো-তে ওপরে রাখো (○)।',
+          'ধাপ ৪: S কলামটিকে নির্বাচিত Face pick-এ ফাঁকা ত্রিভুজ (△) এবং Back pick-এ ভরাট ত্রিভুজ (▲) দিয়ে স্টিচ করো।'
         ]
       };
     }
@@ -545,12 +546,12 @@
       for (let r = 0; r < rows; r++) {
         const rt = rowTypes[r];
         if (rt.type === 'S') {
-          // On stitching pick S: all Face ends up (amber) + 1 Back end stitching (red solid box)
+          // On stitching pick S: all Face ends up (○) + 1 Back end stitching (△)
           for (let c = 0; c < cols; c++) {
-            if (c % 2 === 0) grid[r][c] = 'amber';
+            if (c % 2 === 0) grid[r][c] = 'dc-mutual';
           }
           const bTarget = sCount === 0 ? Math.min(L - 1, Math.floor(L / 4)) : Math.min(L - 1, Math.floor((L * 3) / 4));
-          grid[r][bTarget * 2 + 1] = 'stitch';
+          grid[r][bTarget * 2 + 1] = 'dc-b2f';
           sCount++;
           continue;
         }
@@ -560,9 +561,9 @@
           if (cIsFace && rt.type === 'F') {
             grid[r][c] = face.grid[rt.idx % face.length][ci % face.length] ? 'blue' : null;
           } else if (!cIsFace && rt.type === 'B') {
-            grid[r][c] = back.grid[rt.idx % back.length][ci % back.length] ? 'green' : null;
+            grid[r][c] = back.grid[rt.idx % back.length][ci % back.length] ? 'dc-back' : null;
           } else if (cIsFace && rt.type === 'B') {
-            grid[r][c] = 'amber';
+            grid[r][c] = 'dc-mutual';
           }
         }
       }
@@ -583,9 +584,9 @@
         steps: [
           `⚠️ শর্ত (Criteria): Centre Weft Stitch-এ অতিরিক্ত চিকন S (Stitching) ওয়েফট সুতা থাকে (মোট ${cols}×${rows})। ${makeLegendNote()}`,
           'ধাপ ১: কলামে F, B... এবং রো-তে F, B-এর মাঝে Stitching রো (S) চিহ্নিত করো।',
-          `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নীল ×) ও B×B ঘরে Back Weave (${back.label}, সবুজ ×) বসাও।`,
-          'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তোলো (হলুদ ×)।',
-          'ধাপ ৪: প্রতিটি S রো-তে সব Face end ওপরে রাখো (হলুদ ×) এবং নির্বাচিত ১টি Back end ওপরে তুলে লাল সলিড বক্স বসাও।'
+          `ধাপ ২: F×F ঘরে Face Weave (${face.label}, নরমাল ×) ও B×B ঘরে Back Weave (${back.label}, বৃত্তে ক্রস ⊗) বসাও।`,
+          'ধাপ ৩: সব F×B ঘরে Face warp ওপরে তোলো (বৃত্ত ○)।',
+          'ধাপ ৪: প্রতিটি S রো-তে সব Face end ওপরে রাখো (বৃত্ত ○) এবং নির্বাচিত ১টি Back end ওপরে তুলে ফাঁকা ত্রিভুজ (△) বসাও।'
         ]
       };
     }

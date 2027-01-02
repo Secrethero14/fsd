@@ -295,17 +295,25 @@ function getCellBorderColor(bdKey) {
   return (isDark ? BORDER_COLORS_DARK : BORDER_COLORS_LIGHT)[bdKey] || '';
 }
 
+const DC_SYM_SVG = {
+  'dc-back': '<svg class="cell-sym-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M6.8 6.8l10.4 10.4M17.2 6.8L6.8 17.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>',
+  'dc-mutual': '<svg class="cell-sym-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+  'dc-b2f': '<svg class="cell-sym-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,4 20.5,19 3.5,19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+  'dc-f2b': '<svg class="cell-sym-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,4 20.5,19 3.5,19" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>'
+};
+
 function applyCellVisuals(el, r, c) {
   const mark = state.grid[r][c];
   const bdKey = state.borderGrid[r][c];
   const bgKey = (state.bgGrid && state.bgGrid[r]) ? state.bgGrid[r][c] : null;
 
-  el.classList.remove('mark-ink', 'mark-blue', 'mark-green', 'mark-amber', 'mark-red', 'mark-purple', 'mark-stitch', 'bg-orange', 'bg-blue', 'bg-green', 'bg-red');
+  el.classList.remove('mark-ink', 'mark-blue', 'mark-green', 'mark-amber', 'mark-red', 'mark-purple', 'mark-stitch', 'mark-dc-back', 'mark-dc-mutual', 'mark-dc-b2f', 'mark-dc-f2b', 'bg-orange', 'bg-blue', 'bg-green', 'bg-red');
   el.textContent = '';
   if (bgKey) el.classList.add(`bg-${bgKey}`);
   if (mark) {
     el.classList.add(`mark-${mark}`);
-    el.textContent = mark === 'stitch' ? '' : '×';
+    if (DC_SYM_SVG[mark]) el.innerHTML = DC_SYM_SVG[mark];
+    else el.textContent = mark === 'stitch' ? '' : '×';
   }
 
   const bdColor = getCellBorderColor(bdKey);
@@ -1096,7 +1104,11 @@ function renderThreeBoxSVG(mode) {
     amber: isDark ? '#fbbf24' : '#d97706',
     red: isDark ? '#f87171' : '#dc2626',
     purple: isDark ? '#c084fc' : '#9333ea',
-    stitch: isDark ? '#ef4444' : '#dc2626'
+    stitch: isDark ? '#ef4444' : '#dc2626',
+    'dc-back': isDark ? '#4ade80' : '#16a34a',
+    'dc-mutual': isDark ? '#fbbf24' : '#d97706',
+    'dc-b2f': isDark ? '#f87171' : '#dc2626',
+    'dc-f2b': isDark ? '#f4f4f6' : '#111113'
   };
 
   const maxDim = mode === 'full' ? (state.cols + shafts) : Math.max(state.cols, shafts, state.rows);
@@ -1139,16 +1151,31 @@ function renderThreeBoxSVG(mode) {
           fill: 'none', stroke: lineColor, 'stroke-width': 1
         });
         const m = getMark(r, c);
+        const colFill = typeof m === 'string' ? (markPalette[m] || textColor) : textColor;
+        const cx = x + cell / 2;
+        const cy = y + cell / 2;
         if (m === 'stitch') {
-          addEl('rect', {
-            x: x + 1, y: y + 1, width: cell - 2, height: cell - 2,
-            fill: markPalette.stitch
+          addEl('rect', { x: x + 1, y: y + 1, width: cell - 2, height: cell - 2, fill: markPalette.stitch });
+        } else if (m === 'dc-mutual') {
+          addEl('circle', { cx, cy, r: cell * 0.28, fill: 'none', stroke: colFill, 'stroke-width': 1.8 });
+        } else if (m === 'dc-back') {
+          const rad = cell * 0.31;
+          const d = rad * 0.62;
+          addEl('circle', { cx, cy, r: rad, fill: 'none', stroke: colFill, 'stroke-width': 1.6 });
+          addEl('path', { d: `M${cx - d} ${cy - d}L${cx + d} ${cy + d}M${cx + d} ${cy - d}L${cx - d} ${cy + d}`, stroke: colFill, 'stroke-width': 1.6, 'stroke-linecap': 'round' });
+        } else if (m === 'dc-b2f' || m === 'dc-f2b') {
+          const hw = cell * 0.3;
+          const hh = cell * 0.28;
+          addEl('polygon', {
+            points: `${cx},${cy - hh} ${cx + hw},${cy + hh} ${cx - hw},${cy + hh}`,
+            fill: m === 'dc-f2b' ? colFill : 'none',
+            stroke: colFill, 'stroke-width': 1.8, 'stroke-linejoin': 'round'
           });
         } else if (m) {
           addEl('text', {
-            x: x + cell / 2, y: y + cell / 2 + cell * 0.2,
+            x: cx, y: cy + cell * 0.2,
             'text-anchor': 'middle', 'font-size': Math.round(cell * 0.62), 'font-weight': 700,
-            fill: typeof m === 'string' ? (markPalette[m] || textColor) : textColor
+            fill: colFill
           }, '×');
         }
       }
@@ -1910,7 +1937,11 @@ exportBtn.addEventListener('click', () => {
     amber: isDark ? '#fbbf24' : '#d97706',
     red: isDark ? '#f87171' : '#dc2626',
     purple: isDark ? '#c084fc' : '#9333ea',
-    stitch: isDark ? '#ef4444' : '#dc2626'
+    stitch: isDark ? '#ef4444' : '#dc2626',
+    'dc-back': isDark ? '#4ade80' : '#16a34a',
+    'dc-mutual': isDark ? '#fbbf24' : '#d97706',
+    'dc-b2f': isDark ? '#f87171' : '#dc2626',
+    'dc-f2b': isDark ? '#f4f4f6' : '#111113'
   };
   const bdPalette = isDark ? BORDER_COLORS_DARK : BORDER_COLORS_LIGHT;
   const bgPalette = isDark
@@ -1973,6 +2004,36 @@ exportBtn.addEventListener('click', () => {
       if (mark === 'stitch') {
         ctx.fillStyle = colors.stitch;
         ctx.fillRect(x + 1, y + 1, cellPx - 2, cellPx - 2);
+      } else if (mark === 'dc-mutual') {
+        ctx.strokeStyle = colors['dc-mutual'];
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(x + cellPx / 2, y + cellPx / 2, cellPx * 0.28, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (mark === 'dc-back') {
+        const cx = x + cellPx / 2, cy = y + cellPx / 2, rad = cellPx * 0.32, d = rad * 0.62;
+        ctx.strokeStyle = colors['dc-back'];
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - d, cy - d); ctx.lineTo(cx + d, cy + d);
+        ctx.moveTo(cx + d, cy - d); ctx.lineTo(cx - d, cy + d);
+        ctx.stroke();
+      } else if (mark === 'dc-b2f' || mark === 'dc-f2b') {
+        const cx = x + cellPx / 2, cy = y + cellPx / 2, hw = cellPx * 0.3, hh = cellPx * 0.28;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - hh); ctx.lineTo(cx + hw, cy + hh); ctx.lineTo(cx - hw, cy + hh); ctx.closePath();
+        if (mark === 'dc-f2b') {
+          ctx.fillStyle = colors['dc-f2b'];
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = colors['dc-b2f'];
+          ctx.lineWidth = 2.4;
+          ctx.lineJoin = 'round';
+          ctx.stroke();
+        }
       } else if (mark) {
         ctx.fillStyle = bgKey ? (isDark ? '#ffffff' : '#111113') : colors[mark];
         ctx.font = '700 22px sans-serif';
