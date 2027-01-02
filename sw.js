@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fsd-khata-v20';
+const CACHE_NAME = 'fsd-khata-v21';
 const ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,8 @@ const ASSETS = [
   './designs/twill.js',
   './designs/satin.js',
   './designs/fancy.js',
-  './designs/double-cloth.js'
+  './designs/double-cloth.js',
+  './designs/color-weave.js'
 ];
 
 self.addEventListener('install', (event) => {

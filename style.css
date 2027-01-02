@@ -592,6 +592,16 @@ body.dark .cell.mark-stitch { background: #ef4444; }
 .swatch-stitch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #dc2626; vertical-align: middle; }
 body.dark .swatch-stitch { background: #ef4444; }
 
+/* Color & Weave cell shading (keeps black × readable) */
+.cell.bg-orange { background: #fb923c; color: #111113 !important; }
+.cell.bg-blue { background: #60a5fa; color: #0f172a !important; }
+.cell.bg-green { background: #4ade80; color: #052e16 !important; }
+.cell.bg-red { background: #f87171; color: #111113 !important; }
+body.dark .cell.bg-orange { background: #ea580c; color: #ffffff !important; }
+body.dark .cell.bg-blue { background: #2563eb; color: #ffffff !important; }
+body.dark .cell.bg-green { background: #16a34a; color: #ffffff !important; }
+body.dark .cell.bg-red { background: #dc2626; color: #ffffff !important; }
+
 /* Freehand Draw Overlay Canvas */
 #drawOverlay {
   position: absolute;

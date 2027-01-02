@@ -50,6 +50,9 @@ const state = {
   penWidth: 2.5,
   grid: [],
   borderGrid: [],
+  bgGrid: [],
+  xThreadColors: [],
+  yThreadColors: [],
   strokes: [],
   history: [],
   historyIndex: -1,
@@ -295,9 +298,11 @@ function getCellBorderColor(bdKey) {
 function applyCellVisuals(el, r, c) {
   const mark = state.grid[r][c];
   const bdKey = state.borderGrid[r][c];
+  const bgKey = (state.bgGrid && state.bgGrid[r]) ? state.bgGrid[r][c] : null;
 
-  el.classList.remove('mark-ink', 'mark-blue', 'mark-green', 'mark-amber', 'mark-red', 'mark-purple', 'mark-stitch');
+  el.classList.remove('mark-ink', 'mark-blue', 'mark-green', 'mark-amber', 'mark-red', 'mark-purple', 'mark-stitch', 'bg-orange', 'bg-blue', 'bg-green', 'bg-red');
   el.textContent = '';
+  if (bgKey) el.classList.add(`bg-${bgKey}`);
   if (mark) {
     el.classList.add(`mark-${mark}`);
     el.textContent = mark === 'stitch' ? '' : '×';
@@ -322,6 +327,8 @@ function renderGrid() {
   yAxis.innerHTML = '';
   xAxis.innerHTML = '';
 
+  const threadHex = { orange: '#f97316', blue: '#2563eb', green: '#16a34a', red: '#dc2626' };
+
   for (let r = state.rows - 1; r >= 0; r--) {
     const yLab = document.createElement('div');
     yLab.className = 'y-label';
@@ -329,6 +336,10 @@ function renderGrid() {
     yLab.style.height = `${cellSize}px`;
     yLab.style.fontSize = `${labelFont}px`;
     yLab.textContent = getAxisLabel(r, state.rows, false);
+    const yt = state.yThreadColors && state.yThreadColors[r];
+    if (yt && threadHex[yt]) {
+      yLab.style.boxShadow = `inset 4px 0 0 ${threadHex[yt]}`;
+    }
     yLab.title = `রো ${r + 1} (ডাবল-ক্লিক: নাম্বার বদলান | সেল-বর্ডার মোডে ক্লিক: পুরো রো মার্ক)`;
     yAxis.appendChild(yLab);
 
@@ -358,6 +369,10 @@ function renderGrid() {
     xLab.style.width = `${cellSize}px`;
     xLab.style.fontSize = `${labelFont}px`;
     xLab.textContent = getAxisLabel(c, state.cols, true);
+    const xt = state.xThreadColors && state.xThreadColors[c];
+    if (xt && threadHex[xt]) {
+      xLab.style.boxShadow = `inset 0 -4px 0 ${threadHex[xt]}`;
+    }
     xLab.title = `কলাম ${c + 1} (ডাবল-ক্লিক: নাম্বার বদলান | সেল-বর্ডার মোডে ক্লিক: পুরো কলাম মার্ক)`;
     xAxis.appendChild(xLab);
   }
@@ -546,6 +561,9 @@ function resizeGrid(newCols, newRows) {
   state.rows = r;
   state.grid = nextGrid;
   state.borderGrid = nextBd;
+  state.bgGrid = [];
+  state.xThreadColors = [];
+  state.yThreadColors = [];
   state.customXLabels = {};
   state.customYLabels = {};
   pushHistory();
@@ -1460,6 +1478,9 @@ redoBtn.addEventListener('click', redo);
 clearBtn.addEventListener('click', () => {
   state.grid = createEmptyGrid(state.rows, state.cols);
   state.borderGrid = createEmptyGrid(state.rows, state.cols);
+  state.bgGrid = [];
+  state.xThreadColors = [];
+  state.yThreadColors = [];
   state.strokes = [];
   pushHistory();
   renderGrid();
@@ -1882,6 +1903,9 @@ exportBtn.addEventListener('click', () => {
     stitch: isDark ? '#ef4444' : '#dc2626'
   };
   const bdPalette = isDark ? BORDER_COLORS_DARK : BORDER_COLORS_LIGHT;
+  const bgPalette = isDark
+    ? { orange: '#ea580c', blue: '#2563eb', green: '#16a34a', red: '#dc2626' }
+    : { orange: '#fb923c', blue: '#60a5fa', green: '#4ade80', red: '#f87171' };
   const drawPalette = isDark ? DRAW_COLORS_DARK : DRAW_COLORS_LIGHT;
 
   if (designTitle.value.trim()) {
@@ -1916,11 +1940,17 @@ exportBtn.addEventListener('click', () => {
         ctx.strokeRect(x + 2, y + 2, cellPx - 4, cellPx - 4);
       }
 
+      const bgKey = (state.bgGrid && state.bgGrid[r]) ? state.bgGrid[r][c] : null;
+      if (bgKey && bgPalette[bgKey]) {
+        ctx.fillStyle = bgPalette[bgKey];
+        ctx.fillRect(x, y, cellPx, cellPx);
+      }
+
       if (mark === 'stitch') {
         ctx.fillStyle = colors.stitch;
         ctx.fillRect(x + 1, y + 1, cellPx - 2, cellPx - 2);
       } else if (mark) {
-        ctx.fillStyle = colors[mark];
+        ctx.fillStyle = bgKey ? (isDark ? '#ffffff' : '#111113') : colors[mark];
         ctx.font = '700 22px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -2693,7 +2723,9 @@ const YOUTUBE_GUIDE_URL = ''; // ইউটিউব ভিডিও লিংক
         cols: state.cols, rows: state.rows, axisMode: state.axisMode,
         designId: el('axisModeSelect').value || '',
         customXLabels: state.customXLabels, customYLabels: state.customYLabels,
-        grid: state.grid, borderGrid: state.borderGrid, strokes: state.strokes,
+        grid: state.grid, borderGrid: state.borderGrid,
+        bgGrid: state.bgGrid, xThreadColors: state.xThreadColors, yThreadColors: state.yThreadColors,
+        strokes: state.strokes,
         title: el('designTitle').value
       }));
     } catch (_) {}
@@ -2716,6 +2748,9 @@ const YOUTUBE_GUIDE_URL = ''; // ইউটিউব ভিডিও লিংক
       state.customYLabels = d.customYLabels || {};
       state.grid = d.grid;
       state.borderGrid = d.borderGrid || createEmptyGrid(d.rows, d.cols);
+      state.bgGrid = Array.isArray(d.bgGrid) ? d.bgGrid : [];
+      state.xThreadColors = Array.isArray(d.xThreadColors) ? d.xThreadColors : [];
+      state.yThreadColors = Array.isArray(d.yThreadColors) ? d.yThreadColors : [];
       state.strokes = d.strokes || [];
       el('repeatInput').value = `${d.cols}×${d.rows}`;
       el('designTitle').value = d.title || '';
@@ -2854,6 +2889,9 @@ const YOUTUBE_GUIDE_URL = ''; // ইউটিউব ভিডিও লিংক
     state.cols = res.cols;
     state.rows = res.rows;
     state.grid = res.grid;
+    state.bgGrid = Array.isArray(res.bgGrid) ? res.bgGrid : [];
+    state.xThreadColors = Array.isArray(res.xThreadColors) ? res.xThreadColors : [];
+    state.yThreadColors = Array.isArray(res.yThreadColors) ? res.yThreadColors : [];
     state.axisMode = res.axisMode || design.axisMode || 'normal';
     state.customXLabels = res.customXLabels ? { ...res.customXLabels } : {};
     state.customYLabels = res.customYLabels ? { ...res.customYLabels } : {};
