@@ -617,6 +617,14 @@ document.querySelectorAll('.cell-bd-btn').forEach(btn => {
 
 clearCellBdBtn.addEventListener('click', () => {
   state.borderGrid = createEmptyGrid(state.rows, state.cols);
+  if (typeof baseState === 'object' && baseState.A && baseState.B) {
+    baseState.A.borderGrid = createEmptyGrid(baseState.A.rows, baseState.A.cols);
+    baseState.B.borderGrid = createEmptyGrid(baseState.B.rows, baseState.B.cols);
+    if (typeof renderBaseGrid === 'function') {
+      renderBaseGrid('A');
+      renderBaseGrid('B');
+    }
+  }
   pushHistory();
   renderGrid();
   showToast('সব সেলের বর্ডার মার্ক মুছে ফেলা হয়েছে');
@@ -1470,6 +1478,10 @@ themeBtn.addEventListener('click', () => {
     ? '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg> হোয়াইট'
     : '<svg class="icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> ডার্ক';
   renderGrid();
+  if (typeof renderBaseGrid === 'function') {
+    renderBaseGrid('A');
+    renderBaseGrid('B');
+  }
   if (state.currentPlanModal) openPlanModal(state.currentPlanModal);
 });
 
@@ -2006,6 +2018,11 @@ function applyNavToolsState(cfg) {
   if ((!cfg.cellborder && state.toolMode === 'cellborder') || (!cfg.draw && state.toolMode === 'draw')) {
     setToolMode('cross');
   }
+  // When Practice Mode is OFF, turning Cell Border or Free Pen ON immediately activates it
+  if (document.body.classList.contains('view-only') && state.toolMode === 'cross') {
+    if (cfg.cellborder) setToolMode('cellborder');
+    else if (cfg.draw) setToolMode('draw');
+  }
 }
 
 function saveAndApplyNavTools() {
@@ -2022,17 +2039,42 @@ toggleFreePenSwitch.addEventListener('change', saveAndApplyNavTools);
 
 // Base Helper Grids (Base A & Base B)
 const baseState = {
-  A: { cols: 4, rows: 4, grid: createEmptyGrid(4, 4), colLabels: null, rowLabels: null },
-  B: { cols: 4, rows: 4, grid: createEmptyGrid(4, 4), colLabels: null, rowLabels: null }
+  A: { cols: 4, rows: 4, grid: createEmptyGrid(4, 4), borderGrid: createEmptyGrid(4, 4), colLabels: null, rowLabels: null },
+  B: { cols: 4, rows: 4, grid: createEmptyGrid(4, 4), borderGrid: createEmptyGrid(4, 4), colLabels: null, rowLabels: null }
 };
+
+function applyBaseCellBorderStyle(cell, bdKey) {
+  const color = getCellBorderColor(bdKey);
+  if (color) {
+    cell.style.boxShadow = `inset 0 0 0 2.25px ${color}`;
+    cell.style.position = 'relative';
+    cell.style.zIndex = '2';
+  } else {
+    cell.style.boxShadow = '';
+    cell.style.position = '';
+    cell.style.zIndex = '';
+  }
+}
+
+function toggleBaseCellBorder(b, r, c, cellEl) {
+  const chosen = state.activeCellBorder === 'none' ? null : state.activeCellBorder;
+  const next = b.borderGrid[r][c] === chosen ? null : chosen;
+  b.borderGrid[r][c] = next;
+  if (cellEl) applyBaseCellBorderStyle(cellEl, next);
+}
 
 function renderBaseGrid(key) {
   const b = baseState[key];
+  if (!b.borderGrid || b.borderGrid.length !== b.rows || (b.borderGrid[0] && b.borderGrid[0].length !== b.cols)) {
+    b.borderGrid = createEmptyGrid(b.rows, b.cols);
+  }
   const host = document.getElementById(key === 'A' ? 'baseAGridEl' : 'baseBGridEl');
   host.className = 'base-mini-wrap';
   host.style.gridTemplateColumns = '';
   host.style.gridTemplateRows = '';
   host.innerHTML = '';
+
+  const cellEls = Array.from({ length: b.rows }, () => Array(b.cols));
 
   const yAxis = document.createElement('div');
   yAxis.className = 'base-y-axis';
@@ -2041,6 +2083,16 @@ function renderBaseGrid(key) {
     const lbl = document.createElement('span');
     lbl.className = 'base-axis-num';
     lbl.textContent = (b.rowLabels && b.rowLabels[r] != null) ? b.rowLabels[r] : String(r + 1);
+    lbl.addEventListener('click', () => {
+      if (state.toolMode !== 'cellborder') return;
+      const chosen = state.activeCellBorder === 'none' ? null : state.activeCellBorder;
+      const allSame = b.borderGrid[r].every(v => v === chosen);
+      const next = allSame ? null : chosen;
+      for (let c = 0; c < b.cols; c++) {
+        b.borderGrid[r][c] = next;
+        applyBaseCellBorderStyle(cellEls[r][c], next);
+      }
+    });
     yAxis.appendChild(lbl);
   }
 
@@ -2053,7 +2105,13 @@ function renderBaseGrid(key) {
       const cell = document.createElement('div');
       cell.className = 'base-mini-cell';
       cell.textContent = b.grid[r][c] ? '×' : '';
+      applyBaseCellBorderStyle(cell, b.borderGrid[r][c]);
+      cellEls[r][c] = cell;
       cell.addEventListener('click', () => {
+        if (state.toolMode === 'cellborder') {
+          toggleBaseCellBorder(b, r, c, cell);
+          return;
+        }
         if (document.body.classList.contains('view-only')) return;
         b.grid[r][c] = b.grid[r][c] ? null : 'ink';
         cell.textContent = b.grid[r][c] ? '×' : '';
@@ -2073,6 +2131,16 @@ function renderBaseGrid(key) {
     const lbl = document.createElement('span');
     lbl.className = 'base-axis-num';
     lbl.textContent = (b.colLabels && b.colLabels[c] != null) ? b.colLabels[c] : String(c + 1);
+    lbl.addEventListener('click', () => {
+      if (state.toolMode !== 'cellborder') return;
+      const chosen = state.activeCellBorder === 'none' ? null : state.activeCellBorder;
+      const allSame = b.borderGrid.every(row => row[c] === chosen);
+      const next = allSame ? null : chosen;
+      for (let r = 0; r < b.rows; r++) {
+        b.borderGrid[r][c] = next;
+        applyBaseCellBorderStyle(cellEls[r][c], next);
+      }
+    });
     xAxis.appendChild(lbl);
   }
 
@@ -2099,6 +2167,7 @@ function bindBaseControls(key, inputId, clearBtnId) {
       baseState[key].cols = nextC;
       baseState[key].rows = nextR;
       baseState[key].grid = nextG;
+      baseState[key].borderGrid = createEmptyGrid(nextR, nextC);
       inp.value = `${nextC}×${nextR}`;
       renderBaseGrid(key);
     } else {
@@ -2135,6 +2204,7 @@ window.FSD_LOAD_BASE_DESIGNS = function (baseDesigns, showBothManual, panelTitle
       cols: a.cols,
       rows: a.rows,
       grid: cloneGrid(a.grid),
+      borderGrid: createEmptyGrid(a.rows, a.cols),
       colLabels: Array.isArray(a.colLabels) ? [...a.colLabels] : null,
       rowLabels: Array.isArray(a.rowLabels) ? [...a.rowLabels] : null
     };
@@ -2149,6 +2219,7 @@ window.FSD_LOAD_BASE_DESIGNS = function (baseDesigns, showBothManual, panelTitle
         cols: b.cols,
         rows: b.rows,
         grid: cloneGrid(b.grid),
+        borderGrid: createEmptyGrid(b.rows, b.cols),
         colLabels: Array.isArray(b.colLabels) ? [...b.colLabels] : null,
         rowLabels: Array.isArray(b.rowLabels) ? [...b.rowLabels] : null
       };
